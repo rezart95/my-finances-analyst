@@ -1,4 +1,4 @@
-# doc-show-python-sdk
+# Bank Statements Extraction
 
 A powerful and flexible Python SDK for processing PDF invoices and extracting transaction data. This codebase leverages regular expressions, Azure Document Intelligence, and LangChain's PDF loaders to reliably parse both single-page and multi-page PDF invoices and output structured data.
 
