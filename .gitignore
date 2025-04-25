@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Saved files directory
+saved_files/
+
 # C extensions
 *.so
 
@@ -77,6 +80,9 @@ target/
 
 # Jupyter Notebook
 .ipynb_checkpoints
+.ipynb
+
+*.txt
 
 # IPython
 profile_default/
