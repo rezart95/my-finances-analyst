@@ -1,11 +1,15 @@
-from fastapi import FastAPI, File, UploadFile, HTTPException
+
+from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 import os
 import sys
 from pathlib import Path
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta
+import pandas as pd
+import jwt
 
 # Add the current directory to Python path for imports
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -13,6 +17,21 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from services.document_processor import DocumentProcessor
 from models import ProcessingResponse, ProcessingStatus
 
+
+
+SECRET_KEY = "supersecretkey"  # In production, use a secure env var
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+fake_users_db = {
+    "azureuser": {
+        "username": "azureuser",
+        "full_name": "Azure User",
+        "hashed_password": "***REMOVED***",  # In production, hash passwords!
+    }
+}
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
 
 app = FastAPI(title="Bank Statement Processor", version="1.0.0")
 
@@ -23,6 +42,44 @@ async def startup_event():
     print("🚀 FastAPI server running at: http://127.0.0.1:8000")
     print("Swagger docs: http://127.0.0.1:8000/docs")
     print("==============================================")
+
+
+# --- AUTHENTICATION ---
+def authenticate_user(username: str, password: str):
+    user = fake_users_db.get(username)
+    if not user or user["hashed_password"] != password:
+        return None
+    return user
+
+def create_access_token(data: dict, expires_delta: timedelta = None):
+    to_encode = data.copy()
+    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=15))
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def get_current_user(token: str = Depends(oauth2_scheme)):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        user = fake_users_db.get(username)
+        if user is None:
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        return user
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+@app.post("/api/login")
+async def login(form_data: OAuth2PasswordRequestForm = Depends()):
+    user = authenticate_user(form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(status_code=400, detail="Incorrect username or password")
+    access_token = create_access_token(
+        data={"sub": user["username"]},
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+    return {"access_token": access_token, "token_type": "bearer", "user": user["full_name"]}
 
 # CORS middleware
 app.add_middleware(
@@ -36,25 +93,20 @@ app.add_middleware(
 # Initialize document processor
 processor = DocumentProcessor()
 
+
+# --- PROTECTED UPLOAD ---
 @app.post("/api/upload", response_model=ProcessingResponse)
-async def upload_document(file: UploadFile = File(...)):
+async def upload_document(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
     """Upload and process a PDF document."""
     if not file.filename.endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
-    
     try:
-        # Save uploaded file temporarily
         with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp_file:
             content = await file.read()
             tmp_file.write(content)
             tmp_file_path = tmp_file.name
-        
-        # Process the document (now synchronous)
         result = processor.process_document(tmp_file_path, file.filename)
-        
-        # Clean up temporary file
         os.unlink(tmp_file_path)
-        
         return ProcessingResponse(
             status=ProcessingStatus.SUCCESS,
             message="Document processed successfully",
@@ -62,24 +114,39 @@ async def upload_document(file: UploadFile = File(...)):
             output_file=result["output_file"],
             processing_time=result["processing_time"]
         )
-        
     except Exception as e:
         if 'tmp_file_path' in locals():
             os.unlink(tmp_file_path)
         raise HTTPException(status_code=500, detail=f"Processing failed: {str(e)}")
 
+
+# --- PROTECTED DOWNLOAD ---
 @app.get("/api/download/{filename}")
-async def download_file(filename: str):
+async def download_file(filename: str, user: dict = Depends(get_current_user)):
     """Download processed CSV file."""
     file_path = Path("../../saved_files") / filename
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="File not found")
-    
     return FileResponse(
         path=file_path,
         filename=filename,
         media_type='text/csv'
     )
+
+# --- SERVE CSV AS JSON TABLE ---
+@app.get("/api/table/{filename}")
+async def get_table(filename: str, user: dict = Depends(get_current_user)):
+    file_path = Path("../../saved_files") / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    try:
+        df = pd.read_csv(file_path)
+        return JSONResponse(content={
+            "columns": list(df.columns),
+            "rows": df.fillna("").values.tolist()
+        })
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to read table: {str(e)}")
 
 @app.get("/api/health")
 async def health_check():

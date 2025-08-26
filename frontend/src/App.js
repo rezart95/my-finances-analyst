@@ -1,30 +1,57 @@
-import React from 'react';
+import React, { useContext, useState } from 'react';
 import DocumentProcessor from './components/DocumentProcessor';
 import './App.css';
+import { AuthContext, AuthProvider } from './AuthContext';
+import LoginPage from './LoginPage';
+import ResultTable from './ResultTable';
+import axios from 'axios';
 
-function App() {
+function MainApp() {
+  const { token, user, logout } = useContext(AuthContext);
+  const [tableData, setTableData] = useState(null);
+  const [lastFile, setLastFile] = useState(null);
+
+  // Called by DocumentProcessor after upload
+  const handleShowTable = async (filename) => {
+    setLastFile(filename);
+    try {
+      const res = await axios.get(`http://localhost:8000/api/table/${filename}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setTableData(res.data);
+    } catch (e) {
+      setTableData(null);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd]">
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-gray-900">
-                Bank Statement Processor
-              </h1>
+              <h1 className="text-2xl font-bold text-[#0078D4]">Bank Statement Processor</h1>
             </div>
-            <div className="text-sm text-gray-500">
-              Extract transaction data from PDF statements
+            <div className="flex items-center space-x-4">
+              <span className="text-sm text-gray-600">{user}</span>
+              <button onClick={logout} className="px-3 py-1 rounded bg-[#0078D4] text-white font-semibold hover:bg-[#005A9E] transition-colors">Logout</button>
             </div>
           </div>
         </div>
       </header>
-      
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <DocumentProcessor />
+        <DocumentProcessor onShowTable={handleShowTable} />
+        {tableData && <ResultTable columns={tableData.columns} rows={tableData.rows} />}
       </main>
     </div>
   );
 }
 
-export default App;
+function App() {
+  const { token } = useContext(AuthContext);
+  return token ? <MainApp /> : <LoginPage />;
+}
+
+export default function AppWithProvider() {
+  return <AuthProvider><App /></AuthProvider>;
+}
