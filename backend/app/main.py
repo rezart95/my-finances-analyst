@@ -10,6 +10,9 @@ import tempfile
 from datetime import datetime, timedelta
 import pandas as pd
 import jwt
+from jose import JWTError
+from fastapi import Request
+import requests
 
 # Add the current directory to Python path for imports
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -44,7 +47,34 @@ async def startup_event():
     print("==============================================")
 
 
+GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"  # TODO: Replace with your real client ID
+
 # --- AUTHENTICATION ---
+def verify_google_token(id_token: str):
+    # Google's tokeninfo endpoint
+    response = requests.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}")
+    if response.status_code != 200:
+        return None
+    data = response.json()
+    if data.get("aud") != GOOGLE_CLIENT_ID:
+        return None
+    return data
+
+@app.post("/api/google-login")
+async def google_login(request: Request):
+    body = await request.json()
+    id_token = body.get("id_token")
+    if not id_token:
+        raise HTTPException(status_code=400, detail="Missing Google ID token")
+    userinfo = verify_google_token(id_token)
+    if not userinfo:
+        raise HTTPException(status_code=401, detail="Invalid Google ID token")
+    # Issue our own JWT
+    access_token = create_access_token(
+        data={"sub": userinfo["email"]},
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+    return {"access_token": access_token, "token_type": "bearer", "user": userinfo.get("name", userinfo["email"])}
 def authenticate_user(username: str, password: str):
     user = fake_users_db.get(username)
     if not user or user["hashed_password"] != password:
