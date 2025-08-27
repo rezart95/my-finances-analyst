@@ -18,7 +18,7 @@ import requests
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from services.document_processor import DocumentProcessor
-from models import ProcessingResponse, ProcessingStatus
+from processing_models import ProcessingResponse, ProcessingStatus
 
 
 
@@ -163,6 +163,7 @@ async def download_file(filename: str, user: dict = Depends(get_current_user)):
         media_type='text/csv'
     )
 
+
 # --- SERVE CSV AS JSON TABLE ---
 @app.get("/api/table/{filename}")
 async def get_table(filename: str, user: dict = Depends(get_current_user)):
@@ -177,6 +178,49 @@ async def get_table(filename: str, user: dict = Depends(get_current_user)):
         })
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to read table: {str(e)}")
+
+# --- SAVE EDITED TABLE TO DATABASE ---
+from sqlalchemy.orm import Session
+from fastapi import Body
+from models.statement import CombinedStatement
+from models.database import SessionLocal
+
+@app.post("/api/save-table")
+async def save_table(
+    payload: dict = Body(...),
+    user: dict = Depends(get_current_user)
+):
+    columns = payload.get("columns")
+    rows = payload.get("rows")
+    if not columns or not rows:
+        raise HTTPException(status_code=400, detail="Missing columns or rows")
+    # Map columns to model fields (convert to snake_case)
+    def normalize(col):
+        return col.lower().replace(" ", "_")
+    model_fields = [normalize(col) for col in columns]
+    db: Session = SessionLocal()
+    try:
+        # Clear table before saving new data (optional, or use upsert logic)
+        db.query(CombinedStatement).delete()
+        db.commit()
+        # Insert new rows
+        for row in rows:
+            data = {field: value for field, value in zip(model_fields, row)}
+            # Convert date fields if present
+            for date_field in ["transaction_date", "effective_date"]:
+                if date_field in data and data[date_field]:
+                    try:
+                        data[date_field] = pd.to_datetime(data[date_field]).date()
+                    except Exception:
+                        data[date_field] = None
+            db.add(CombinedStatement(**data))
+        db.commit()
+        return {"status": "success"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to save table: {str(e)}")
+    finally:
+        db.close()
 
 @app.get("/api/health")
 async def health_check():
