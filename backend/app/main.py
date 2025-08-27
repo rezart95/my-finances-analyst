@@ -184,6 +184,7 @@ from sqlalchemy.orm import Session
 from fastapi import Body
 from models.statement import CombinedStatement
 from models.database import SessionLocal
+from services.curate_transactions import curate_transactions
 
 
 @app.post("/api/save-table")
@@ -243,6 +244,8 @@ async def save_table(
                     data[field] = None
             db.add(CombinedStatement(**data))
         db.commit()
+        # Run ETL to populate curated table
+        curate_transactions(db)
         return {"status": "success"}
     except Exception as e:
         db.rollback()
