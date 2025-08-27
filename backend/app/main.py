@@ -120,14 +120,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 # Initialize document processor
 processor = DocumentProcessor()
-
 
 # --- PROTECTED UPLOAD ---
 @app.post("/api/upload", response_model=ProcessingResponse)
 async def upload_document(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
-    """Upload and process a PDF document."""
+    """Upload and process a PDF document asynchronously."""
     if not file.filename.endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
     try:
@@ -135,7 +135,7 @@ async def upload_document(file: UploadFile = File(...), user: dict = Depends(get
             content = await file.read()
             tmp_file.write(content)
             tmp_file_path = tmp_file.name
-        result = processor.process_document(tmp_file_path, file.filename)
+        result = await processor.process_document(tmp_file_path, file.filename)
         os.unlink(tmp_file_path)
         return ProcessingResponse(
             status=ProcessingStatus.SUCCESS,
@@ -185,6 +185,7 @@ from fastapi import Body
 from models.statement import CombinedStatement
 from models.database import SessionLocal
 
+
 @app.post("/api/save-table")
 async def save_table(
     payload: dict = Body(...),
@@ -194,25 +195,52 @@ async def save_table(
     rows = payload.get("rows")
     if not columns or not rows:
         raise HTTPException(status_code=400, detail="Missing columns or rows")
-    # Map columns to model fields (convert to snake_case)
+
     def normalize(col):
         return col.lower().replace(" ", "_")
     model_fields = [normalize(col) for col in columns]
+
+    # Get valid fields from CombinedStatement model
+    valid_fields = set(CombinedStatement.__table__.columns.keys())
+    float_fields = {"amount_posted", "transaction_amount", "amount"}
+    int_fields = set()  # No int fields except id, which is autoincrement
+    date_fields = {"transaction_date", "effective_date"}
+
+    import re
+    def clean_float(val):
+        if val is None or val == "":
+            return None
+        try:
+            # Remove currency symbols, spaces, and thousands separators
+            val = str(val)
+            val = re.sub(r"[^0-9,\.-]", "", val)  # keep digits, comma, dot, minus
+            val = val.replace(",", "")  # remove thousands separator (comma)
+            return float(val)
+        except Exception:
+            return None
+
     db: Session = SessionLocal()
     try:
-        # Clear table before saving new data (optional, or use upsert logic)
-        db.query(CombinedStatement).delete()
-        db.commit()
-        # Insert new rows
         for row in rows:
-            data = {field: value for field, value in zip(model_fields, row)}
-            # Convert date fields if present
-            for date_field in ["transaction_date", "effective_date"]:
-                if date_field in data and data[date_field]:
-                    try:
-                        data[date_field] = pd.to_datetime(data[date_field]).date()
-                    except Exception:
-                        data[date_field] = None
+            data = {}
+            for field, value in zip(model_fields, row):
+                if field not in valid_fields:
+                    continue
+                if field in float_fields:
+                    data[field] = clean_float(value)
+                elif field in date_fields:
+                    if value:
+                        try:
+                            data[field] = pd.to_datetime(value).date()
+                        except Exception:
+                            data[field] = None
+                    else:
+                        data[field] = None
+                else:
+                    data[field] = value if value not in (None, "") else None
+            for field in valid_fields:
+                if field not in data and field != "id":
+                    data[field] = None
             db.add(CombinedStatement(**data))
         db.commit()
         return {"status": "success"}
