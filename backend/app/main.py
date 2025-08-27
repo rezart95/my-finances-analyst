@@ -1,0 +1,259 @@
+
+from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+import os
+import sys
+from pathlib import Path
+import tempfile
+from datetime import datetime, timedelta
+import pandas as pd
+import jwt
+from jose import JWTError
+from fastapi import Request
+import requests
+
+# Add the current directory to Python path for imports
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+
+from services.document_processor import DocumentProcessor
+from processing_models import ProcessingResponse, ProcessingStatus
+
+
+
+SECRET_KEY = "supersecretkey"  # In production, use a secure env var
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+fake_users_db = {
+    "azureuser": {
+        "username": "azureuser",
+        "full_name": "Azure User",
+        "hashed_password": "***REMOVED***",  # In production, hash passwords!
+    }
+}
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
+
+app = FastAPI(title="Bank Statement Processor", version="1.0.0")
+
+# Print server URL and docs on startup
+@app.on_event("startup")
+async def startup_event():
+    print("==============================================")
+    print("🚀 FastAPI server running at: http://127.0.0.1:8000")
+    print("Swagger docs: http://127.0.0.1:8000/docs")
+    print("==============================================")
+
+
+GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"  # TODO: Replace with your real client ID
+
+# --- AUTHENTICATION ---
+def verify_google_token(id_token: str):
+    # Google's tokeninfo endpoint
+    response = requests.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}")
+    if response.status_code != 200:
+        return None
+    data = response.json()
+    if data.get("aud") != GOOGLE_CLIENT_ID:
+        return None
+    return data
+
+@app.post("/api/google-login")
+async def google_login(request: Request):
+    body = await request.json()
+    id_token = body.get("id_token")
+    if not id_token:
+        raise HTTPException(status_code=400, detail="Missing Google ID token")
+    userinfo = verify_google_token(id_token)
+    if not userinfo:
+        raise HTTPException(status_code=401, detail="Invalid Google ID token")
+    # Issue our own JWT
+    access_token = create_access_token(
+        data={"sub": userinfo["email"]},
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+    return {"access_token": access_token, "token_type": "bearer", "user": userinfo.get("name", userinfo["email"])}
+def authenticate_user(username: str, password: str):
+    user = fake_users_db.get(username)
+    if not user or user["hashed_password"] != password:
+        return None
+    return user
+
+def create_access_token(data: dict, expires_delta: timedelta = None):
+    to_encode = data.copy()
+    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=15))
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+def get_current_user(token: str = Depends(oauth2_scheme)):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        user = fake_users_db.get(username)
+        if user is None:
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        return user
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+
+@app.post("/api/login")
+async def login(form_data: OAuth2PasswordRequestForm = Depends()):
+    user = authenticate_user(form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(status_code=400, detail="Incorrect username or password")
+    access_token = create_access_token(
+        data={"sub": user["username"]},
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+    return {"access_token": access_token, "token_type": "bearer", "user": user["full_name"]}
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Initialize document processor
+processor = DocumentProcessor()
+
+# --- PROTECTED UPLOAD ---
+@app.post("/api/upload", response_model=ProcessingResponse)
+async def upload_document(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    """Upload and process a PDF document asynchronously."""
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp_file:
+            content = await file.read()
+            tmp_file.write(content)
+            tmp_file_path = tmp_file.name
+        result = await processor.process_document(tmp_file_path, file.filename)
+        os.unlink(tmp_file_path)
+        return ProcessingResponse(
+            status=ProcessingStatus.SUCCESS,
+            message="Document processed successfully",
+            transaction_count=result["transaction_count"],
+            output_file=result["output_file"],
+            processing_time=result["processing_time"]
+        )
+    except Exception as e:
+        if 'tmp_file_path' in locals():
+            os.unlink(tmp_file_path)
+        raise HTTPException(status_code=500, detail=f"Processing failed: {str(e)}")
+
+
+# --- PROTECTED DOWNLOAD ---
+@app.get("/api/download/{filename}")
+async def download_file(filename: str, user: dict = Depends(get_current_user)):
+    """Download processed CSV file."""
+    file_path = Path("../../saved_files") / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(
+        path=file_path,
+        filename=filename,
+        media_type='text/csv'
+    )
+
+
+# --- SERVE CSV AS JSON TABLE ---
+@app.get("/api/table/{filename}")
+async def get_table(filename: str, user: dict = Depends(get_current_user)):
+    file_path = Path("../../saved_files") / filename
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    try:
+        df = pd.read_csv(file_path)
+        return JSONResponse(content={
+            "columns": list(df.columns),
+            "rows": df.fillna("").values.tolist()
+        })
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to read table: {str(e)}")
+
+# --- SAVE EDITED TABLE TO DATABASE ---
+from sqlalchemy.orm import Session
+from fastapi import Body
+from models.statement import CombinedStatement
+from models.database import SessionLocal
+from services.curate_transactions import curate_transactions
+
+
+@app.post("/api/save-table")
+async def save_table(
+    payload: dict = Body(...),
+    user: dict = Depends(get_current_user)
+):
+    columns = payload.get("columns")
+    rows = payload.get("rows")
+    if not columns or not rows:
+        raise HTTPException(status_code=400, detail="Missing columns or rows")
+
+    def normalize(col):
+        return col.lower().replace(" ", "_")
+    model_fields = [normalize(col) for col in columns]
+
+    # Get valid fields from CombinedStatement model
+    valid_fields = set(CombinedStatement.__table__.columns.keys())
+    float_fields = {"amount_posted", "transaction_amount", "amount"}
+    int_fields = set()  # No int fields except id, which is autoincrement
+    date_fields = {"transaction_date", "effective_date"}
+
+    import re
+    def clean_float(val):
+        if val is None or val == "":
+            return None
+        try:
+            # Remove currency symbols, spaces, and thousands separators
+            val = str(val)
+            val = re.sub(r"[^0-9,\.-]", "", val)  # keep digits, comma, dot, minus
+            val = val.replace(",", "")  # remove thousands separator (comma)
+            return float(val)
+        except Exception:
+            return None
+
+    db: Session = SessionLocal()
+    try:
+        for row in rows:
+            data = {}
+            for field, value in zip(model_fields, row):
+                if field not in valid_fields:
+                    continue
+                if field in float_fields:
+                    data[field] = clean_float(value)
+                elif field in date_fields:
+                    if value:
+                        try:
+                            data[field] = pd.to_datetime(value).date()
+                        except Exception:
+                            data[field] = None
+                    else:
+                        data[field] = None
+                else:
+                    data[field] = value if value not in (None, "") else None
+            for field in valid_fields:
+                if field not in data and field != "id":
+                    data[field] = None
+            db.add(CombinedStatement(**data))
+        db.commit()
+        # Run ETL to populate curated table
+        curate_transactions(db)
+        return {"status": "success"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to save table: {str(e)}")
+    finally:
+        db.close()
+
+@app.get("/api/health")
+async def health_check():
+    """Health check endpoint."""
+    return {"status": "healthy", "timestamp": datetime.now().isoformat()}

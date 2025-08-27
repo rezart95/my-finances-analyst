@@ -1,0 +1,14 @@
+backend
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+frontend
+npm start
+
+Username: azureuser
+Password: password123
+
+
+Create Table
+cd backend && python -c "from app.models.database import Base, engine; from app.models.statement import CombinedStatement; Base.metadata.create_all(bind=engine)"
+
+cd backend; python -c "from app.models.database import Base, engine; from app.models.statement_curated import CuratedStatement; Base.metadata.create_all(bind=engine)"
