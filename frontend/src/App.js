@@ -4,6 +4,7 @@ import './App.css';
 import { AuthContext, AuthProvider } from './AuthContext';
 import LoginPage from './LoginPage';
 import ResultTable from './ResultTable';
+import AboutPage from './AboutPage';
 import axios from 'axios';
 import {
   BarChart,
@@ -22,6 +23,15 @@ import {
   Area,
   AreaChart
 } from 'recharts';
+
+const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
+
+function formatCurrency(amount) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD'
+  }).format(amount);
+}
 
 function Dashboard() {
   const { token } = useContext(AuthContext);
@@ -102,8 +112,7 @@ function Dashboard() {
   });
   const typeChartData = Object.entries(typeData)
     .map(([type, amount]) => ({ name: type, value: Math.round(amount * 100) / 100 }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 8); // Top 8 types
+    .sort((a, b) => b.value - a.value);
 
   // Top beneficiaries
   const beneficiaryData = {};
@@ -117,13 +126,13 @@ function Dashboard() {
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 10);
 
-  // Income vs Expenses over time
+  // Income vs Expenses chart
   const incomeExpenseData = {};
   data.forEach(tx => {
     if (tx.transaction_date) {
       const month = tx.transaction_date.slice(0, 7);
       if (!incomeExpenseData[month]) {
-        incomeExpenseData[month] = { month, income: 0, expenses: 0 };
+        incomeExpenseData[month] = { income: 0, expenses: 0 };
       }
       if (tx.amount_received) {
         incomeExpenseData[month].income += tx.amount_received;
@@ -133,54 +142,37 @@ function Dashboard() {
       }
     }
   });
-  const incomeExpenseChart = Object.values(incomeExpenseData)
-    .map(item => ({
-      ...item,
-      income: Math.round(item.income * 100) / 100,
-      expenses: Math.round(item.expenses * 100) / 100
+  const incomeExpenseChart = Object.entries(incomeExpenseData)
+    .map(([month, amounts]) => ({
+      month,
+      income: Math.round(amounts.income * 100) / 100,
+      expenses: Math.round(amounts.expenses * 100) / 100
     }))
     .sort((a, b) => a.month.localeCompare(b.month));
 
-  // Colors for charts
-  const COLORS = ['#0078D4', '#005A9E', '#00BCF2', '#0078D4', '#005A9E', '#00BCF2', '#0078D4', '#005A9E'];
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
-  };
-
-  return (
-    <div className="bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd] min-h-screen p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#0078D4]">
-          <h1 className="text-3xl font-bold text-[#0078D4] mb-2">Financial Dashboard</h1>
-          <p className="text-gray-600">Comprehensive analysis of your transaction data</p>
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0078D4] mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading dashboard...</p>
         </div>
+      </div>
+    );
+  }
 
-        {loading ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0078D4]"></div>
-          </div>
-        ) : error ? (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-6">
-            <h3 className="text-lg font-semibold text-red-800 mb-2">Error Loading Dashboard</h3>
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd] p-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+            <h2 className="text-xl font-semibold text-red-800 mb-4">Dashboard Error</h2>
             <p className="text-red-700 mb-4">{error}</p>
-
-            {/* Debug Information */}
-            <div className="bg-white p-4 rounded border mb-4">
-              <h4 className="font-semibold text-gray-800 mb-2">Debug Information:</h4>
-              <div className="text-sm space-y-1">
-                <p><strong>Token Status:</strong> {token ? 'Present' : 'Missing'}</p>
-                <p><strong>Token Length:</strong> {token ? `${token.length} characters` : 'N/A'}</p>
-                <p><strong>API URL:</strong> http://localhost:8000/api/curated</p>
-              </div>
+            <div className="space-y-2 text-sm text-red-600">
+              <p><strong>API URL:</strong> http://localhost:8000/api/curated</p>
             </div>
-
             {/* Test Buttons */}
-            <div className="flex space-x-3">
+            <div className="flex space-x-3 mt-4">
               <button
                 onClick={async () => {
                   try {
@@ -197,7 +189,6 @@ function Dashboard() {
               >
                 Test Backend Connection
               </button>
-
               <button
                 onClick={async () => {
                   try {
@@ -224,7 +215,6 @@ function Dashboard() {
               >
                 Test Curated Endpoint
               </button>
-
               <button
                 onClick={() => window.location.reload()}
                 className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
@@ -233,185 +223,189 @@ function Dashboard() {
               </button>
             </div>
           </div>
-        ) : (
-          <>
-            {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Total Spent</p>
-                    <p className="text-2xl font-bold text-red-600">{formatCurrency(totalSpent)}</p>
-                  </div>
-                  <div className="p-3 bg-red-100 rounded-full">
-                    <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
+        </div>
+      </div>
+    );
+  }
 
-              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Total Received</p>
-                    <p className="text-2xl font-bold text-green-600">{formatCurrency(totalReceived)}</p>
-                  </div>
-                  <div className="p-3 bg-green-100 rounded-full">
-                    <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-                    </svg>
-                  </div>
-                </div>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd] p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* KPI Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Total Spent</p>
+                <p className="text-2xl font-bold text-red-600">{formatCurrency(totalSpent)}</p>
               </div>
-
-              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Net Amount</p>
-                    <p className={`text-2xl font-bold ${netAmount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {formatCurrency(netAmount)}
-                    </p>
-                  </div>
-                  <div className="p-3 bg-blue-100 rounded-full">
-                    <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Transactions</p>
-                    <p className="text-2xl font-bold text-purple-600">{transactionCount}</p>
-                  </div>
-                  <div className="p-3 bg-purple-100 rounded-full">
-                    <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                  </div>
-                </div>
+              <div className="p-3 bg-red-100 rounded-full">
+                <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
               </div>
             </div>
+          </div>
 
-            {/* Charts Row 1 */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Monthly Spending Trend */}
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">Monthly Spending Trend</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <AreaChart data={monthlyTrend}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis tickFormatter={(value) => formatCurrency(value)} />
-                    <Tooltip formatter={(value) => formatCurrency(value)} />
-                    <Area type="monotone" dataKey="amount" stroke="#0078D4" fill="#0078D4" fillOpacity={0.3} />
-                  </AreaChart>
-                </ResponsiveContainer>
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Total Received</p>
+                <p className="text-2xl font-bold text-green-600">{formatCurrency(totalReceived)}</p>
               </div>
-
-              {/* Transaction Type Breakdown */}
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">Spending by Transaction Type</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={typeChartData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {typeChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip formatter={(value) => formatCurrency(value)} />
-                  </PieChart>
-                </ResponsiveContainer>
+              <div className="p-3 bg-green-100 rounded-full">
+                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                </svg>
               </div>
             </div>
+          </div>
 
-            {/* Charts Row 2 */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Top Beneficiaries */}
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">Top Beneficiaries</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={topBeneficiaries} layout="horizontal">
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis type="number" tickFormatter={(value) => formatCurrency(value)} />
-                    <YAxis dataKey="beneficiary" type="category" width={100} />
-                    <Tooltip formatter={(value) => formatCurrency(value)} />
-                    <Bar dataKey="amount" fill="#0078D4" />
-                  </BarChart>
-                </ResponsiveContainer>
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Net Amount</p>
+                <p className={`text-2xl font-bold ${netAmount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {formatCurrency(netAmount)}
+                </p>
               </div>
-
-              {/* Income vs Expenses */}
-              <div className="bg-white rounded-xl shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">Income vs Expenses</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <LineChart data={incomeExpenseChart}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" />
-                    <YAxis tickFormatter={(value) => formatCurrency(value)} />
-                    <Tooltip formatter={(value) => formatCurrency(value)} />
-                    <Legend />
-                    <Line type="monotone" dataKey="income" stroke="#10B981" strokeWidth={3} name="Income" />
-                    <Line type="monotone" dataKey="expenses" stroke="#EF4444" strokeWidth={3} name="Expenses" />
-                  </LineChart>
-                </ResponsiveContainer>
+              <div className="p-3 bg-blue-100 rounded-full">
+                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                </svg>
               </div>
             </div>
+          </div>
 
-            {/* Recent Transactions */}
-            <div className="bg-white rounded-xl shadow-lg p-6">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Transactions</h3>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {data.slice(0, 10).map((tx, index) => (
-                      <tr key={index} className="hover:bg-gray-50">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {tx.transaction_date || 'N/A'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {tx.description || tx.beneficiary || 'N/A'}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm">
-                          {tx.amount_spent ? (
-                            <span className="text-red-600">-{formatCurrency(tx.amount_spent)}</span>
-                          ) : tx.amount_received ? (
-                            <span className="text-green-600">+{formatCurrency(tx.amount_received)}</span>
-                          ) : (
-                            'N/A'
-                          )}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {tx.transaction_type || 'N/A'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Transactions</p>
+                <p className="text-2xl font-bold text-purple-600">{transactionCount}</p>
+              </div>
+              <div className="p-3 bg-purple-100 rounded-full">
+                <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
               </div>
             </div>
-          </>
-        )}
+          </div>
+        </div>
+
+        {/* Charts Row 1 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Monthly Spending Trend */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Monthly Spending Trend</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={monthlyTrend}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis tickFormatter={(value) => formatCurrency(value)} />
+                <Tooltip formatter={(value) => formatCurrency(value)} />
+                <Area type="monotone" dataKey="amount" stroke="#0078D4" fill="#0078D4" fillOpacity={0.3} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Transaction Type Breakdown */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Spending by Transaction Type</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <PieChart>
+                <Pie
+                  data={typeChartData}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={false}
+                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  {typeChartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip formatter={(value) => formatCurrency(value)} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Charts Row 2 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Top Beneficiaries */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Top Beneficiaries</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={topBeneficiaries} layout="horizontal">
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis type="number" tickFormatter={(value) => formatCurrency(value)} />
+                <YAxis dataKey="beneficiary" type="category" width={100} />
+                <Tooltip formatter={(value) => formatCurrency(value)} />
+                <Bar dataKey="amount" fill="#0078D4" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Income vs Expenses */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Income vs Expenses</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={incomeExpenseChart}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="month" />
+                <YAxis tickFormatter={(value) => formatCurrency(value)} />
+                <Tooltip formatter={(value) => formatCurrency(value)} />
+                <Legend />
+                <Line type="monotone" dataKey="income" stroke="#10B981" strokeWidth={3} name="Income" />
+                <Line type="monotone" dataKey="expenses" stroke="#EF4444" strokeWidth={3} name="Expenses" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Recent Transactions */}
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Transactions</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {data.slice(0, 10).map((tx, index) => (
+                  <tr key={index} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {tx.transaction_date || 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {tx.description || tx.beneficiary || 'N/A'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      {tx.amount_spent ? (
+                        <span className="text-red-600">-{formatCurrency(tx.amount_spent)}</span>
+                      ) : tx.amount_received ? (
+                        <span className="text-green-600">+{formatCurrency(tx.amount_received)}</span>
+                      ) : (
+                        'N/A'
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {tx.transaction_type || 'N/A'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -422,6 +416,7 @@ function MainApp() {
   const [tableData, setTableData] = useState(null);
   const [lastFile, setLastFile] = useState(null);
   const [activeTab, setActiveTab] = useState('processor');
+  const [showAbout, setShowAbout] = useState(false);
 
   // Called by DocumentProcessor after upload
   const handleShowTable = async (filename) => {
@@ -437,6 +432,20 @@ function MainApp() {
     }
   };
 
+  if (showAbout) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd]">
+        <header className="bg-white shadow-sm border-b w-full flex items-center justify-between h-14 px-4 sm:px-6 lg:px-8">
+          <h1 className="text-xl font-bold text-[#0078D4] flex-shrink-0 text-left">Bank Transactions Scraper</h1>
+          <button onClick={() => setShowAbout(false)} className="px-3 py-1 rounded bg-[#0078D4] text-white font-semibold hover:bg-[#005A9E] transition-colors">Back</button>
+        </header>
+        <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+          <AboutPage />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd]">
       <header className="bg-white shadow-sm border-b w-full">
@@ -445,8 +454,14 @@ function MainApp() {
             <h1 className="text-xl font-bold text-[#0078D4] flex-shrink-0 text-left">Bank Transactions Scraper</h1>
           </div>
           <div className="flex items-center space-x-4 h-full">
-            <span className="text-sm text-gray-600">{user}</span>
-            <button onClick={logout} className="px-3 py-1 rounded bg-[#0078D4] text-white font-semibold hover:bg-[#005A9E] transition-colors">Logout</button>
+            <button onClick={() => setShowAbout(true)} className="px-3 py-1 rounded bg-[#eaf1fb] text-[#0078D4] font-semibold hover:bg-[#0078D4] hover:text-white transition-colors border border-[#0078D4] h-8 flex items-center">About</button>
+            <div className="flex items-center space-x-2 px-3 py-1 bg-[#eaf1fb] text-[#0078D4] font-semibold border border-[#0078D4] rounded h-8">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span className="text-sm">{user}</span>
+            </div>
+            <button onClick={logout} className="px-3 py-1 rounded bg-[#0078D4] text-white font-semibold hover:bg-[#005A9E] transition-colors h-8 flex items-center">Logout</button>
           </div>
         </div>
         {/* Minimalistic pill tab switcher, centered to the card/main content area */}
