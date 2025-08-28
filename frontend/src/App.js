@@ -485,8 +485,15 @@ function Dashboard() {
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={avgAmountChart}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="type" angle={-45} textAnchor="end" height={80} />
-                <YAxis />
+                <XAxis
+                  dataKey="type"
+                  angle={-45}
+                  textAnchor="end"
+                  height={60}
+                  tick={{ fontSize: 9 }}
+                  interval={0}
+                />
+                <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(value) => [formatCurrency(value), 'Average Amount']} />
                 <Legend />
                 <Bar dataKey="average" fill="#10B981" name="Average Amount" />
@@ -560,8 +567,15 @@ function Dashboard() {
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={largestTransactions}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="description" angle={-45} textAnchor="end" height={100} />
-                <YAxis />
+                <XAxis
+                  dataKey="description"
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
+                  tick={{ fontSize: 9 }}
+                  interval={0}
+                />
+                <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(value) => [formatCurrency(value), 'Amount']} />
                 <Legend />
                 <Bar dataKey="amount" fill="#EF4444" name="Transaction Amount" />
@@ -584,7 +598,7 @@ function Dashboard() {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {data.slice(0, 10).map((tx, index) => (
+                {data.slice(-5).reverse().map((tx, index) => (
                   <tr key={index} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {tx.transaction_date || 'N/A'}
