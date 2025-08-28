@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 import tempfile
 from datetime import datetime, timedelta
+import time
 import pandas as pd
 import jwt
 from jose import JWTError
@@ -18,6 +19,7 @@ from fastapi import Body
 from .models.statement import CombinedStatement
 from .models.database import SessionLocal
 from .services.curate_transactions import curate_transactions
+from typing import List
 
 # Add the current directory to Python path for imports
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -163,27 +165,97 @@ processor = DocumentProcessor()
 
 # --- PROTECTED UPLOAD ---
 @app.post("/api/upload", response_model=ProcessingResponse)
-async def upload_document(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
-    """Upload and process a PDF document asynchronously."""
-    if not file.filename.endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+async def upload_document(files: List[UploadFile] = File(...), user: dict = Depends(get_current_user)):
+    """Upload and process multiple PDF documents asynchronously."""
+    if not files:
+        raise HTTPException(status_code=400, detail="No files provided")
+    if len(files) > 10:
+        raise HTTPException(status_code=400, detail="Maximum 10 files allowed")
+
+    temp_files = []
+    start_time = time.time()
+
     try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp_file:
-            content = await file.read()
-            tmp_file.write(content)
-            tmp_file_path = tmp_file.name
-        result = await processor.process_document(tmp_file_path, file.filename)
-        os.unlink(tmp_file_path)
+        # Save uploaded files to temp locations
+        for file in files:
+            if not file.filename.endswith('.pdf'):
+                raise HTTPException(status_code=400, detail=f"File {file.filename} is not a PDF")
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp_file:
+                content = await file.read()
+                tmp_file.write(content)
+                tmp_file_path = tmp_file.name
+                temp_files.append((tmp_file_path, file.filename))
+
+        # Process files concurrently for better performance
+        import asyncio
+        semaphore = asyncio.Semaphore(3)  # Limit concurrent processing to 3 files
+
+        async def process_single_file(tmp_path, orig_name):
+            async with semaphore:
+                try:
+                    result = await processor.process_document(tmp_path, orig_name)
+                    return result, tmp_path
+                except Exception as e:
+                    print(f"Error processing {orig_name}: {str(e)}")
+                    raise
+
+        # Process all files concurrently
+        tasks = [process_single_file(tmp_path, orig_name) for tmp_path, orig_name in temp_files]
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+
+        # Clean up temp files
+        for tmp_path, _ in temp_files:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+
+        # Process results
+        successful_results = []
+        output_files = []
+
+        for result in results:
+            if isinstance(result, Exception):
+                raise HTTPException(status_code=500, detail=f"Processing failed: {str(result)}")
+            result_data, tmp_path = result
+            successful_results.append(result_data)
+            output_files.append(result_data["output_file"])
+
+        total_processing_time = time.time() - start_time
+
+        # Combine results if multiple files
+        if len(output_files) > 1:
+            dfs = []
+            for of in output_files:
+                path = Path("../../saved_files") / of
+                if path.exists():
+                    df = pd.read_csv(path)
+                    dfs.append(df)
+                    path.unlink()  # Delete individual file
+
+            if dfs:
+                combined_df = pd.concat(dfs, ignore_index=True)
+                combined_filename = f"combined_transactions_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+                combined_path = Path("../../saved_files") / combined_filename
+                combined_df.to_csv(combined_path, index=False, encoding='utf-8-sig')
+                total_count = len(combined_df)
+                output_file = combined_filename
+            else:
+                raise HTTPException(status_code=500, detail="Failed to combine results")
+        else:
+            total_count = successful_results[0]["transaction_count"]
+            output_file = output_files[0]
+
         return ProcessingResponse(
             status=ProcessingStatus.SUCCESS,
-            message="Document processed successfully",
-            transaction_count=result["transaction_count"],
-            output_file=result["output_file"],
-            processing_time=result["processing_time"]
+            message=f"Successfully processed {len(files)} documents",
+            transaction_count=total_count,
+            output_file=output_file,
+            processing_time=round(total_processing_time, 2)
         )
     except Exception as e:
-        if 'tmp_file_path' in locals():
-            os.unlink(tmp_file_path)
+        # Clean up temp files on error
+        for tmp_path, _ in temp_files:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
         raise HTTPException(status_code=500, detail=f"Processing failed: {str(e)}")
 
 
