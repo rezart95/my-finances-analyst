@@ -1,4 +1,4 @@
-
+from .models.statement_curated import CuratedStatement
 from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -13,6 +13,11 @@ import jwt
 from jose import JWTError
 from fastapi import Request
 import requests
+from sqlalchemy.orm import Session
+from fastapi import Body
+from .models.statement import CombinedStatement
+from .models.database import SessionLocal
+from .services.curate_transactions import curate_transactions
 
 # Add the current directory to Python path for imports
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -180,12 +185,6 @@ async def get_table(filename: str, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=500, detail=f"Failed to read table: {str(e)}")
 
 # --- SAVE EDITED TABLE TO DATABASE ---
-from sqlalchemy.orm import Session
-from fastapi import Body
-from models.statement import CombinedStatement
-from models.database import SessionLocal
-from services.curate_transactions import curate_transactions
-
 
 @app.post("/api/save-table")
 async def save_table(
@@ -257,3 +256,34 @@ async def save_table(
 async def health_check():
     """Health check endpoint."""
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
+
+@app.get("/api/curated")
+async def get_curated_transactions(user: dict = Depends(get_current_user)):
+    db: Session = SessionLocal()
+    try:
+        rows = db.query(CuratedStatement).all()
+        # Convert SQLAlchemy objects to dicts
+        result = []
+        for row in rows:
+            result.append({
+                "id": row.id,
+                "transaction_date": row.transaction_date.isoformat() if row.transaction_date else None,
+                "effective_date": row.effective_date.isoformat() if row.effective_date else None,
+                "transaction_type": row.transaction_type,
+                "beneficiary": row.beneficiary,
+                "description": row.description,
+                "card_number": row.card_number,
+                "card_holder": row.card_holder,
+                "amount_received": row.amount_received,
+                "amount_spent": row.amount_spent,
+                "daily_transaction_number": row.daily_transaction_number,
+                "source_account": row.source_account,
+                "originator": row.originator,
+                "payer": row.payer,
+                "beneficiary_bank": row.beneficiary_bank,
+                "destination_account": row.destination_account,
+                "transaction_location": row.transaction_location
+            })
+        return result
+    finally:
+        db.close()
