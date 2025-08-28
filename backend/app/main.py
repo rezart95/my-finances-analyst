@@ -52,28 +52,48 @@ async def startup_event():
     print("==============================================")
 
 
-GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"  # TODO: Replace with your real client ID
+GOOGLE_CLIENT_ID = "369884272387-0v4mbms7748bo4v793elialngt3pne7q.apps.googleusercontent.com"  # TODO: Replace with your real client ID
 
 # --- AUTHENTICATION ---
 def verify_google_token(id_token: str):
     # Google's tokeninfo endpoint
+    print(f"Calling Google tokeninfo endpoint for client ID: {GOOGLE_CLIENT_ID}")
     response = requests.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}")
+    print(f"Google response status: {response.status_code}")
+    print(f"Google response content: {response.text}")
+
     if response.status_code != 200:
+        print(f"Google API returned error status: {response.status_code}")
         return None
+
     data = response.json()
+    print(f"Google token data: {data}")
+
     if data.get("aud") != GOOGLE_CLIENT_ID:
+        print(f"Audience mismatch! Expected: {GOOGLE_CLIENT_ID}, Got: {data.get('aud')}")
         return None
+
+    print("Google token verification successful")
     return data
 
 @app.post("/api/google-login")
 async def google_login(request: Request):
     body = await request.json()
     id_token = body.get("id_token")
+    print(f"Google login attempt - ID token present: {bool(id_token)}")
+
     if not id_token:
         raise HTTPException(status_code=400, detail="Missing Google ID token")
+
+    print(f"Verifying token with Google: {id_token[:50]}...")
     userinfo = verify_google_token(id_token)
+    print(f"Google verification result: {userinfo}")
+
     if not userinfo:
+        print("Google token verification failed")
         raise HTTPException(status_code=401, detail="Invalid Google ID token")
+
+    print(f"Google login successful for user: {userinfo.get('email')}")
     # Issue our own JWT
     access_token = create_access_token(
         data={"sub": userinfo["email"]},
@@ -98,6 +118,18 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
         username: str = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid credentials")
+
+        # Check if it's a Google user (contains @)
+        if "@" in username:
+            # For Google users, create a user object with their email
+            user = {
+                "username": username,
+                "full_name": username,  # Use email as full name for Google users
+                "hashed_password": "***REMOVED***"  # Placeholder for Google users
+            }
+            return user
+
+        # For regular users, check the fake database
         user = fake_users_db.get(username)
         if user is None:
             raise HTTPException(status_code=401, detail="Invalid credentials")
@@ -256,6 +288,15 @@ async def save_table(
 async def health_check():
     """Health check endpoint."""
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
+
+@app.get("/api/google-client-config")
+async def get_google_client_config():
+    """Get Google OAuth client configuration for debugging."""
+    return {
+        "client_id": GOOGLE_CLIENT_ID,
+        "redirect_uri": "http://localhost:3000",
+        "scope": "openid email profile"
+    }
 
 @app.get("/api/curated")
 async def get_curated_transactions(user: dict = Depends(get_current_user)):
