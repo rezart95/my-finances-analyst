@@ -19,6 +19,7 @@ from fastapi import Body
 from .models.statement import CombinedStatement
 from .models.database import SessionLocal
 from .services.curate_transactions import curate_transactions
+from .services.transaction_categorizer import categorize_existing_transactions, add_category_column_to_database
 from .services.document_processor import DocumentProcessor
 from typing import List, Optional
 import asyncio
@@ -447,6 +448,27 @@ async def get_google_client_config():
         "scope": "openid email profile"
     }
 
+@app.post("/api/categorize-transactions")
+async def trigger_categorization(user: dict = Depends(get_current_user)):
+    """Trigger transaction categorization process."""
+    try:
+        # Add category column if it doesn't exist
+        add_category_column_to_database()
+
+        # Categorize existing transactions
+        categorize_existing_transactions()
+
+        return {"status": "success", "message": "Transactions categorized successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Categorization failed: {str(e)}")
+
+@app.get("/api/categories")
+async def get_categories(user: dict = Depends(get_current_user)):
+    """Get all available categories."""
+    from .services.transaction_categorizer import TransactionCategorizer
+    categorizer = TransactionCategorizer()
+    return {"categories": list(categorizer.category_mappings.keys())}
+
 @app.get("/api/curated")
 async def get_curated_transactions(user: dict = Depends(get_current_user)):
     db: Session = SessionLocal()
@@ -458,7 +480,6 @@ async def get_curated_transactions(user: dict = Depends(get_current_user)):
             result.append({
                 "id": row.id,
                 "transaction_date": row.transaction_date.isoformat() if row.transaction_date else None,
-                "effective_date": row.effective_date.isoformat() if row.effective_date else None,
                 "transaction_type": row.transaction_type,
                 "beneficiary": row.beneficiary,
                 "description": row.description,
@@ -472,7 +493,8 @@ async def get_curated_transactions(user: dict = Depends(get_current_user)):
                 "payer": row.payer,
                 "beneficiary_bank": row.beneficiary_bank,
                 "destination_account": row.destination_account,
-                "transaction_location": row.transaction_location
+                "transaction_location": row.transaction_location,
+                "category": row.category or "Other"
             })
         return result
     finally:

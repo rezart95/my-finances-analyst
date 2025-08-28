@@ -101,17 +101,21 @@ function Dashboard() {
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-30); // Last 30 days
 
-  // Monthly spending trend
-  const monthlyData = {};
+  // Overall spending trend from earliest to latest date
+  const spendingTrend = {};
   data.forEach(tx => {
     if (tx.transaction_date && tx.amount_spent) {
-      const month = tx.transaction_date.slice(0, 7); // YYYY-MM
-      monthlyData[month] = (monthlyData[month] || 0) + tx.amount_spent;
+      const date = tx.transaction_date;
+      spendingTrend[date] = (spendingTrend[date] || 0) + tx.amount_spent;
     }
   });
-  const monthlyTrend = Object.entries(monthlyData)
-    .map(([month, amount]) => ({ month, amount: Math.round(amount * 100) / 100 }))
-    .sort((a, b) => a.month.localeCompare(b.month));
+
+  const spendingTrendChart = Object.entries(spendingTrend)
+    .map(([date, amount]) => ({
+      date,
+      amount: Math.round(amount * 100) / 100
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   // Transaction type breakdown
   const typeData = {};
@@ -124,31 +128,51 @@ function Dashboard() {
     .map(([type, amount]) => ({ name: type, value: Math.round(amount * 100) / 100 }))
     .sort((a, b) => b.value - a.value);
 
-  // Merchant category analysis (simplified categorization)
-  const merchantCategories = {};
+  // Category analysis using actual category field from database
+  const categorySpending = {};
+  const categoryIncome = {};
   data.forEach(tx => {
-    if (tx.description && tx.amount_spent) {
-      let category = 'Other';
-      const desc = tx.description.toLowerCase();
+    if (tx.category) {
+      const category = tx.category;
 
-      if (desc.includes('mcdonalds') || desc.includes('kfc') || desc.includes('restaurant')) {
-        category = 'Food & Dining';
-      } else if (desc.includes('zabka') || desc.includes('sklep') || desc.includes('market')) {
-        category = 'Groceries';
-      } else if (desc.includes('flixbus') || desc.includes('wizz air') || desc.includes('transport')) {
-        category = 'Transportation';
-      } else if (desc.includes('commission') || desc.includes('prowizja')) {
-        category = 'Fees';
-      } else if (desc.includes('fhg') || desc.includes('manekin')) {
-        category = 'Shopping';
+      // Track spending by category
+      if (tx.amount_spent) {
+        categorySpending[category] = (categorySpending[category] || 0) + tx.amount_spent;
       }
 
-      merchantCategories[category] = (merchantCategories[category] || 0) + tx.amount_spent;
+      // Track income by category
+      if (tx.amount_received) {
+        categoryIncome[category] = (categoryIncome[category] || 0) + tx.amount_received;
+      }
     }
   });
-  const merchantChartData = Object.entries(merchantCategories)
+
+  // Prepare data for spending categories chart
+  const spendingChartData = Object.entries(categorySpending)
     .map(([category, amount]) => ({ name: category, value: Math.round(amount * 100) / 100 }))
     .sort((a, b) => b.value - a.value);
+
+  // Transaction frequency by category
+  const categoryFrequency = {};
+  data.forEach(tx => {
+    if (tx.category) {
+      categoryFrequency[tx.category] = (categoryFrequency[tx.category] || 0) + 1;
+    }
+  });
+
+  const frequencyChartData = Object.entries(categoryFrequency)
+    .map(([category, count]) => ({ category, transactions: count }))
+    .sort((a, b) => b.transactions - a.transactions);
+
+  // Largest individual transactions (spending only)
+  const largestTransactions = data
+    .filter(tx => tx.amount_spent)
+    .map(tx => ({
+      description: (tx.description || tx.beneficiary || 'N/A').substring(0, 30), // Truncate for chart
+      amount: tx.amount_spent
+    }))
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, 10);
 
   // Top spending by description (merchant/store)
   const descriptionData = {};
@@ -186,29 +210,30 @@ function Dashboard() {
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 10);
 
-  // Income vs Expenses chart
-  const incomeExpenseData = {};
+  // Income vs Expenses trend (daily data)
+  const incomeExpenseTrend = {};
   data.forEach(tx => {
     if (tx.transaction_date) {
-      const month = tx.transaction_date.slice(0, 7);
-      if (!incomeExpenseData[month]) {
-        incomeExpenseData[month] = { income: 0, expenses: 0 };
+      const date = tx.transaction_date;
+      if (!incomeExpenseTrend[date]) {
+        incomeExpenseTrend[date] = { income: 0, expenses: 0 };
       }
       if (tx.amount_received) {
-        incomeExpenseData[month].income += tx.amount_received;
+        incomeExpenseTrend[date].income += tx.amount_received;
       }
       if (tx.amount_spent) {
-        incomeExpenseData[month].expenses += tx.amount_spent;
+        incomeExpenseTrend[date].expenses += tx.amount_spent;
       }
     }
   });
-  const incomeExpenseChart = Object.entries(incomeExpenseData)
-    .map(([month, amounts]) => ({
-      month,
+
+  const incomeExpenseTrendChart = Object.entries(incomeExpenseTrend)
+    .map(([date, amounts]) => ({
+      date,
       income: Math.round(amounts.income * 100) / 100,
       expenses: Math.round(amounts.expenses * 100) / 100
     }))
-    .sort((a, b) => a.month.localeCompare(b.month));
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   // Average transaction amounts by type (fixed)
   const avgTransactionAmounts = {};
@@ -394,48 +419,65 @@ function Dashboard() {
             </ResponsiveContainer>
           </div>
 
-          {/* Merchant Category Spending */}
+          {/* Spending by Category */}
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h3 className="text-lg font-semibold text-gray-800 mb-4">Spending by Category</h3>
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={merchantChartData}
+                  data={spendingChartData}
                   cx="50%"
                   cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={80}
+                  outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {merchantChartData.map((entry, index) => (
+                  {spendingChartData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip formatter={(value) => [formatCurrency(value), 'Amount']} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
           </div>
         </div>
 
+        {/* Overall Spending Trend - Full Width */}
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">Overall Spending Trend</h3>
+          <ResponsiveContainer width="100%" height={400}>
+            <LineChart data={spendingTrendChart}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis
+                dataKey="date"
+                angle={-45}
+                textAnchor="end"
+                height={100}
+                interval="preserveStartEnd"
+                tick={{ fontSize: 10 }}
+              />
+              <YAxis tick={{ fontSize: 12 }} />
+              <Tooltip
+                formatter={(value) => [formatCurrency(value), 'Amount']}
+                labelFormatter={(date) => `Date: ${date}`}
+              />
+              <Legend />
+              <Line
+                type="monotone"
+                dataKey="amount"
+                stroke="#0078D4"
+                strokeWidth={3}
+                dot={{ fill: '#0078D4', strokeWidth: 2, r: 3 }}
+                activeDot={{ r: 5, stroke: '#0078D4', strokeWidth: 2 }}
+                name="Daily Spending"
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
         {/* Charts Row 2 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Monthly Spending Trend */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Monthly Spending Trend</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={monthlyTrend}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Area type="monotone" dataKey="amount" stroke="#0078D4" fill="#0078D4" fillOpacity={0.3} name="Monthly Spending" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
 
           {/* Average Transaction Amounts */}
           <div className="bg-white rounded-xl shadow-lg p-6">
@@ -451,37 +493,78 @@ function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+
+          {/* Transaction Frequency by Category */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Transaction Frequency by Category</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={frequencyChartData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="transactions" fill="#F59E0B" name="Transaction Count" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Charts Row 3 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Income vs Expenses */}
+          {/* Income vs Expenses Trend */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Income vs Expenses</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Income vs Expenses Trend</h3>
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={incomeExpenseChart}>
+              <LineChart data={incomeExpenseTrendChart}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis />
-                <Tooltip />
+                <XAxis
+                  dataKey="date"
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
+                  interval="preserveStartEnd"
+                  tick={{ fontSize: 10 }}
+                />
+                <YAxis tick={{ fontSize: 12 }} />
+                <Tooltip
+                  formatter={(value) => [formatCurrency(value), 'Amount']}
+                  labelFormatter={(date) => `Date: ${date}`}
+                />
                 <Legend />
-                <Line type="monotone" dataKey="income" stroke="#10B981" strokeWidth={3} name="Income" />
-                <Line type="monotone" dataKey="expenses" stroke="#EF4444" strokeWidth={3} name="Expenses" />
+                <Line
+                  type="monotone"
+                  dataKey="income"
+                  stroke="#10B981"
+                  strokeWidth={3}
+                  dot={{ fill: '#10B981', strokeWidth: 2, r: 3 }}
+                  activeDot={{ r: 5, stroke: '#10B981', strokeWidth: 2 }}
+                  name="Income"
+                />
+                <Line
+                  type="monotone"
+                  dataKey="expenses"
+                  stroke="#EF4444"
+                  strokeWidth={3}
+                  dot={{ fill: '#EF4444', strokeWidth: 2, r: 3 }}
+                  activeDot={{ r: 5, stroke: '#EF4444', strokeWidth: 2 }}
+                  name="Expenses"
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
 
-          {/* Top Spending by Merchant */}
+          {/* Largest Individual Transactions */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Top Spending by Merchant</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Largest Transactions</h3>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={topDescriptions} layout="horizontal">
+              <BarChart data={largestTransactions}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="description" type="category" width={120} />
-                <Tooltip formatter={(value) => [formatCurrency(value), 'Total Spent']} />
+                <XAxis dataKey="description" angle={-45} textAnchor="end" height={100} />
+                <YAxis />
+                <Tooltip formatter={(value) => [formatCurrency(value), 'Amount']} />
                 <Legend />
-                <Bar dataKey="amount" fill="#0078D4" name="Total Spent" />
+                <Bar dataKey="amount" fill="#EF4444" name="Transaction Amount" />
               </BarChart>
             </ResponsiveContainer>
           </div>
