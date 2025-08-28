@@ -27,10 +27,7 @@ import {
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
 
 function formatCurrency(amount) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD'
-  }).format(amount);
+  return amount?.toFixed(2) || '0.00';
 }
 
 function Dashboard() {
@@ -91,6 +88,19 @@ function Dashboard() {
   const netAmount = totalReceived - totalSpent;
   const transactionCount = data.length;
 
+  // Daily transaction frequency
+  const dailyFrequency = {};
+  data.forEach(tx => {
+    if (tx.transaction_date) {
+      const date = tx.transaction_date;
+      dailyFrequency[date] = (dailyFrequency[date] || 0) + 1;
+    }
+  });
+  const dailyFrequencyChart = Object.entries(dailyFrequency)
+    .map(([date, count]) => ({ date, transactions: count }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(-30); // Last 30 days
+
   // Monthly spending trend
   const monthlyData = {};
   data.forEach(tx => {
@@ -114,15 +124,65 @@ function Dashboard() {
     .map(([type, amount]) => ({ name: type, value: Math.round(amount * 100) / 100 }))
     .sort((a, b) => b.value - a.value);
 
-  // Top beneficiaries
-  const beneficiaryData = {};
+  // Merchant category analysis (simplified categorization)
+  const merchantCategories = {};
   data.forEach(tx => {
-    if (tx.beneficiary && tx.amount_spent) {
-      beneficiaryData[tx.beneficiary] = (beneficiaryData[tx.beneficiary] || 0) + tx.amount_spent;
+    if (tx.description && tx.amount_spent) {
+      let category = 'Other';
+      const desc = tx.description.toLowerCase();
+
+      if (desc.includes('mcdonalds') || desc.includes('kfc') || desc.includes('restaurant')) {
+        category = 'Food & Dining';
+      } else if (desc.includes('zabka') || desc.includes('sklep') || desc.includes('market')) {
+        category = 'Groceries';
+      } else if (desc.includes('flixbus') || desc.includes('wizz air') || desc.includes('transport')) {
+        category = 'Transportation';
+      } else if (desc.includes('commission') || desc.includes('prowizja')) {
+        category = 'Fees';
+      } else if (desc.includes('fhg') || desc.includes('manekin')) {
+        category = 'Shopping';
+      }
+
+      merchantCategories[category] = (merchantCategories[category] || 0) + tx.amount_spent;
     }
   });
-  const topBeneficiaries = Object.entries(beneficiaryData)
-    .map(([beneficiary, amount]) => ({ beneficiary, amount: Math.round(amount * 100) / 100 }))
+  const merchantChartData = Object.entries(merchantCategories)
+    .map(([category, amount]) => ({ name: category, value: Math.round(amount * 100) / 100 }))
+    .sort((a, b) => b.value - a.value);
+
+  // Top spending by description (merchant/store)
+  const descriptionData = {};
+  data.forEach(tx => {
+    if (tx.description && tx.amount_spent) {
+      // Clean up description for better grouping (remove location details)
+      let cleanDesc = tx.description;
+      // Remove common location patterns
+      cleanDesc = cleanDesc.replace(/\s+\d+\s+[A-Za-z\s]+$/, ''); // Remove "38 Warszaw" type endings
+      cleanDesc = cleanDesc.replace(/\s+Z\d+\s+K\.\d+\s+[A-Z\s]+$/, ''); // Remove "Z6860 K.1 WARSZAW" type endings
+      cleanDesc = cleanDesc.replace(/\s+\d{4}X+\d{4}$/, ''); // Remove card number endings
+      
+      // Group similar merchants
+      if (cleanDesc.toLowerCase().includes('mcdonalds') || cleanDesc.toLowerCase().includes('mc donalds')) {
+        cleanDesc = 'McDonalds';
+      } else if (cleanDesc.toLowerCase().includes('zabka')) {
+        cleanDesc = 'Żabka';
+      } else if (cleanDesc.toLowerCase().includes('kfc')) {
+        cleanDesc = 'KFC';
+      } else if (cleanDesc.toLowerCase().includes('flixbus')) {
+        cleanDesc = 'Flixbus';
+      } else if (cleanDesc.toLowerCase().includes('wizz air') || cleanDesc.toLowerCase().includes('wizzair')) {
+        cleanDesc = 'Wizz Air';
+      } else if (cleanDesc.toLowerCase().includes('jana pawła ii') || cleanDesc.toLowerCase().includes('jana pawla ii')) {
+        cleanDesc = 'Jana Pawła II';
+      } else if (cleanDesc.toLowerCase().includes('fhg')) {
+        cleanDesc = 'FHG';
+      }
+      
+      descriptionData[cleanDesc] = (descriptionData[cleanDesc] || 0) + tx.amount_spent;
+    }
+  });
+  const topDescriptions = Object.entries(descriptionData)
+    .map(([description, amount]) => ({ description, amount: Math.round(amount * 100) / 100 }))
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 10);
 
@@ -149,6 +209,31 @@ function Dashboard() {
       expenses: Math.round(amounts.expenses * 100) / 100
     }))
     .sort((a, b) => a.month.localeCompare(b.month));
+
+  // Average transaction amounts by type (fixed)
+  const avgTransactionAmounts = {};
+  const transactionCounts = {};
+  data.forEach(tx => {
+    if (tx.transaction_type && (tx.amount_spent || tx.amount_received)) {
+      const amount = tx.amount_spent || tx.amount_received || 0;
+      if (amount > 0) { // Only count transactions with positive amounts
+        if (!avgTransactionAmounts[tx.transaction_type]) {
+          avgTransactionAmounts[tx.transaction_type] = 0;
+          transactionCounts[tx.transaction_type] = 0;
+        }
+        avgTransactionAmounts[tx.transaction_type] += amount;
+        transactionCounts[tx.transaction_type] += 1;
+      }
+    }
+  });
+  const avgAmountChart = Object.entries(avgTransactionAmounts)
+    .map(([type, total]) => ({
+      type: type.length > 20 ? type.substring(0, 20) + '...' : type, // Truncate long type names
+      average: Math.round((total / transactionCounts[type]) * 100) / 100,
+      count: transactionCounts[type]
+    }))
+    .filter(item => item.count > 0) // Only show types with transactions
+    .sort((a, b) => b.average - a.average);
 
   if (loading) {
     return (
@@ -294,27 +379,28 @@ function Dashboard() {
 
         {/* Charts Row 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Monthly Spending Trend */}
+          {/* Daily Transaction Frequency */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Monthly Spending Trend</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Daily Transaction Frequency</h3>
             <ResponsiveContainer width="100%" height={300}>
-              <AreaChart data={monthlyTrend}>
+              <BarChart data={dailyFrequencyChart}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" />
-                <YAxis tickFormatter={(value) => formatCurrency(value)} />
-                <Tooltip formatter={(value) => formatCurrency(value)} />
-                <Area type="monotone" dataKey="amount" stroke="#0078D4" fill="#0078D4" fillOpacity={0.3} />
-              </AreaChart>
+                <XAxis dataKey="date" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Bar dataKey="transactions" fill="#0078D4" name="Transactions" />
+              </BarChart>
             </ResponsiveContainer>
           </div>
 
-          {/* Transaction Type Breakdown */}
+          {/* Merchant Category Spending */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Spending by Transaction Type</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Spending by Category</h3>
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={typeChartData}
+                  data={merchantChartData}
                   cx="50%"
                   cy="50%"
                   labelLine={false}
@@ -323,11 +409,12 @@ function Dashboard() {
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {typeChartData.map((entry, index) => (
+                  {merchantChartData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value) => formatCurrency(value)} />
+                <Tooltip />
+                <Legend />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -335,20 +422,39 @@ function Dashboard() {
 
         {/* Charts Row 2 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Top Beneficiaries */}
+          {/* Monthly Spending Trend */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Top Beneficiaries</h3>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Monthly Spending Trend</h3>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={topBeneficiaries} layout="horizontal">
+              <AreaChart data={monthlyTrend}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" tickFormatter={(value) => formatCurrency(value)} />
-                <YAxis dataKey="beneficiary" type="category" width={100} />
-                <Tooltip formatter={(value) => formatCurrency(value)} />
-                <Bar dataKey="amount" fill="#0078D4" />
-              </BarChart>
+                <XAxis dataKey="month" />
+                <YAxis />
+                <Tooltip />
+                <Legend />
+                <Area type="monotone" dataKey="amount" stroke="#0078D4" fill="#0078D4" fillOpacity={0.3} name="Monthly Spending" />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
 
+          {/* Average Transaction Amounts */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Average Transaction Amounts by Type</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={avgAmountChart}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="type" angle={-45} textAnchor="end" height={80} />
+                <YAxis />
+                <Tooltip formatter={(value) => [formatCurrency(value), 'Average Amount']} />
+                <Legend />
+                <Bar dataKey="average" fill="#10B981" name="Average Amount" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Charts Row 3 */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Income vs Expenses */}
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h3 className="text-lg font-semibold text-gray-800 mb-4">Income vs Expenses</h3>
@@ -356,12 +462,27 @@ function Dashboard() {
               <LineChart data={incomeExpenseChart}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
-                <YAxis tickFormatter={(value) => formatCurrency(value)} />
-                <Tooltip formatter={(value) => formatCurrency(value)} />
+                <YAxis />
+                <Tooltip />
                 <Legend />
                 <Line type="monotone" dataKey="income" stroke="#10B981" strokeWidth={3} name="Income" />
                 <Line type="monotone" dataKey="expenses" stroke="#EF4444" strokeWidth={3} name="Expenses" />
               </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Top Spending by Merchant */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">Top Spending by Merchant</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={topDescriptions} layout="horizontal">
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis type="number" />
+                <YAxis dataKey="description" type="category" width={120} />
+                <Tooltip formatter={(value) => [formatCurrency(value), 'Total Spent']} />
+                <Legend />
+                <Bar dataKey="amount" fill="#0078D4" name="Total Spent" />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
