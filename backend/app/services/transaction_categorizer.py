@@ -18,33 +18,46 @@ class TransactionCategorizer:
             "Fast Food": [
                 "mcdonalds", "kfc"
             ],
+            "Drinks": [
+                "Startbucks"
+            ],
             "Groceries": [
-                "zabka", "sklep szulbborska", "spolem", "miedzy bulkami"
+                "zabka", "sklep szulbborska", "biedronka", "piekarnie", "piekarnia", "kwg food", "spolem wss wola sklep",
+                "miedzy bulkami"
             ],
-            "Travel": [
-                "wizz air", "flixbus", "welcome airport"
+            "Shop": [
+                "tiger"
             ],
-            "Dining": [
-                "bar wne uw labmasters", "gosciniec", "piekarnie lubaszka",
+            "Restaurants": [
+                "bar wne uw labmasters", "gosciniec", "piekarnie lubaszka", "fhg manekin"
                 "piekarnia k. i a. ci"
+            ],
+            "Flights": [
+                "wizz air"
+            ],
+            "Transport": [
+                "flixbus"
             ],
             "Electronics": [
                 "media markt"
             ],
-            "Banking": [
-                "opłata za wydanie zaświadczenia", "prowizja-transakcja karta"
+            "Services": [
+                "opłata za wydanie zaświadczenia", "prowizja-transakcja karta", "welcome airport", "poczta polska"
             ],
             "Government": [
                 "zus", "external transfer zus"
             ],
-            "Income": [
-                "jana pawła ii"
+            "Cash Deposit": [
+                "jana pawła ii", "wplata wlasna"
             ],
-            "Mobile": [
+            "Internet Bill": [
                 "doladowania.play.pl"
             ],
-            "Services": [
-                "fhg manekin radoszaw kowarszaw"  # Business/personal services
+            "Furnitures": [
+                "ikea"
+            ],
+            "Rent": [
+                "Krzysztof Karwowski Olsztyn"
             ],
             "Other": []  # Catch-all category
         }
@@ -66,10 +79,10 @@ class TransactionCategorizer:
         # Clean the description
         clean_desc = description.lower().strip()
 
-        # First, try keyword matching
-        category = self._categorize_by_keywords(clean_desc)
-        if category != "Other":
-            return category
+        # Try keyword matching using category_mappings
+        for keyword, category in self.keyword_to_category.items():
+            if keyword in clean_desc:
+                return category
 
         # If keyword matching fails and we have OpenAI API key, try AI categorization
         if openai.api_key:
@@ -81,94 +94,56 @@ class TransactionCategorizer:
 
         return "Other"
 
-    def _categorize_by_keywords(self, description: str) -> str:
-        """Categorize using keyword matching based on your actual transaction data."""
-        # Direct keyword matches
-        for keyword, category in self.keyword_to_category.items():
-            if keyword in description:
-                return category
 
-        # Pattern-based matching for your specific data
-        if re.search(r'\b(mcdonalds|kfc)\b', description, re.IGNORECASE):
-            return "Fast Food"
 
-        if re.search(r'\b(zabka|sklep szulbborska|spolem|miedzy bulkami)\b', description, re.IGNORECASE):
-            return "Groceries"
+    # def _categorize_by_ai(self, description: str, transaction_type: str = None) -> str:
+    #     """Categorize using OpenAI's GPT model."""
+    #     try:
+    #         categories = list(self.category_mappings.keys())
 
-        if re.search(r'\b(wizz air|flixbus|welcome airport)\b', description, re.IGNORECASE):
-            return "Travel"
+    #         prompt = f"""
+    #         Categorize this bank transaction description into one of these categories based on your actual transaction data:
+    #         - Fast Food (McDonald's, KFC, etc.)
+    #         - Groceries (Zabka, shops, etc.)
+    #         - Travel (Wizz Air, buses, airports, etc.)
+    #         - Dining (bars, restaurants, bakeries, etc.)
+    #         - Electronics (Media Markt, etc.)
+    #         - Banking (fees, commissions, etc.)
+    #         - Government (ZUS, taxes, etc.)
+    #         - Income (salary, transfers, etc.)
+    #         - Mobile (phone top-ups, etc.)
+    #         - Services (various services)
+    #         - Other (anything else)
 
-        if re.search(r'\b(bar wne uw|bar|gosciniec|piekarnie|piekarnia)\b', description, re.IGNORECASE):
-            return "Dining"
+    #         Transaction Description: "{description}"
+    #         Transaction Type: "{transaction_type or 'Unknown'}"
 
-        if re.search(r'\b(media markt)\b', description, re.IGNORECASE):
-            return "Electronics"
+    #         Return only the category name, nothing else.
+    #         If you're not sure, return "Other".
+    #         """
 
-        if re.search(r'\b(opłata|prowizja)\b', description, re.IGNORECASE):
-            return "Banking"
+    #         client = openai.OpenAI(api_key=openai.api_key)
+    #         response = client.chat.completions.create(
+    #             model="gpt-3.5-turbo",
+    #             messages=[
+    #                 {"role": "system", "content": "You are a financial transaction categorizer. Be precise and consistent."},
+    #                 {"role": "user", "content": prompt}
+    #             ],
+    #             max_tokens=50,
+    #             temperature=0.1
+    #         )
 
-        if re.search(r'\b(zus|external transfer zus)\b', description, re.IGNORECASE):
-            return "Government"
+    #         ai_category = response.choices[0].message.content.strip()
 
-        if re.search(r'\b(jana pawła ii)\b', description, re.IGNORECASE):
-            return "Income"
+    #         # Validate that the AI returned a valid category
+    #         if ai_category in categories:
+    #             return ai_category
 
-        if re.search(r'\b(doladowania\.play\.pl)\b', description, re.IGNORECASE):
-            return "Mobile"
+    #         return "Other"
 
-        if re.search(r'\b(fhg manekin|radosław kowarszaw)\b', description, re.IGNORECASE):
-            return "Services"
-
-        return "Other"
-
-    def _categorize_by_ai(self, description: str, transaction_type: str = None) -> str:
-        """Categorize using OpenAI's GPT model."""
-        try:
-            categories = list(self.category_mappings.keys())
-
-            prompt = f"""
-            Categorize this bank transaction description into one of these categories based on your actual transaction data:
-            - Fast Food (McDonald's, KFC, etc.)
-            - Groceries (Zabka, shops, etc.)
-            - Travel (Wizz Air, buses, airports, etc.)
-            - Dining (bars, restaurants, bakeries, etc.)
-            - Electronics (Media Markt, etc.)
-            - Banking (fees, commissions, etc.)
-            - Government (ZUS, taxes, etc.)
-            - Income (salary, transfers, etc.)
-            - Mobile (phone top-ups, etc.)
-            - Services (various services)
-            - Other (anything else)
-
-            Transaction Description: "{description}"
-            Transaction Type: "{transaction_type or 'Unknown'}"
-
-            Return only the category name, nothing else.
-            If you're not sure, return "Other".
-            """
-
-            client = openai.OpenAI(api_key=openai.api_key)
-            response = client.chat.completions.create(
-                model="gpt-3.5-turbo",
-                messages=[
-                    {"role": "system", "content": "You are a financial transaction categorizer. Be precise and consistent."},
-                    {"role": "user", "content": prompt}
-                ],
-                max_tokens=50,
-                temperature=0.1
-            )
-
-            ai_category = response.choices[0].message.content.strip()
-
-            # Validate that the AI returned a valid category
-            if ai_category in categories:
-                return ai_category
-
-            return "Other"
-
-        except Exception as e:
-            print(f"AI categorization failed: {e}")
-            return "Other"
+    #     except Exception as e:
+    #         print(f"AI categorization failed: {e}")
+    #         return "Other"
 
     def batch_categorize(self, transactions: List[Dict]) -> List[Dict]:
         """Categorize multiple transactions efficiently."""
