@@ -19,13 +19,38 @@ from fastapi import Body
 from .models.statement import CombinedStatement
 from .models.database import SessionLocal
 from .services.curate_transactions import curate_transactions
-from typing import List
+from .services.document_processor import DocumentProcessor
+from typing import List, Optional
+import asyncio
+import uuid
+from pydantic import BaseModel
+from enum import Enum
 
-# Add the current directory to Python path for imports
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# Progress tracking store
+progress_store = {}
 
-from services.document_processor import DocumentProcessor
-from processing_models import ProcessingResponse, ProcessingStatus
+class ProcessingStatus(str, Enum):
+    SUCCESS = "success"
+    ERROR = "error"
+    PROCESSING = "processing"
+
+class ProcessingResponse(BaseModel):
+    status: ProcessingStatus
+    message: str
+    transaction_count: int = 0
+    output_file: str = ""
+    processing_time: float = 0.0
+    progress_id: Optional[str] = None
+
+class ProgressResponse(BaseModel):
+    progress_id: str
+    total_files: int
+    completed_files: int
+    failed_files: int
+    current_file: Optional[str] = None
+    status: str
+    completed_files_list: List[str] = []
+    failed_files_list: List[str] = []
 
 
 
@@ -163,6 +188,15 @@ app.add_middleware(
 # Initialize document processor
 processor = DocumentProcessor()
 
+# --- PROGRESS TRACKING ---
+@app.get("/api/progress/{progress_id}", response_model=ProgressResponse)
+async def get_progress(progress_id: str):
+    """Get progress of file processing."""
+    if progress_id not in progress_store:
+        raise HTTPException(status_code=404, detail="Progress ID not found")
+
+    return ProgressResponse(**progress_store[progress_id])
+
 # --- PROTECTED UPLOAD ---
 @app.post("/api/upload", response_model=ProcessingResponse)
 async def upload_document(files: List[UploadFile] = File(...), user: dict = Depends(get_current_user)):
@@ -171,6 +205,19 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
         raise HTTPException(status_code=400, detail="No files provided")
     if len(files) > 10:
         raise HTTPException(status_code=400, detail="Maximum 10 files allowed")
+
+    # Create progress tracking
+    progress_id = str(uuid.uuid4())
+    progress_store[progress_id] = {
+        "progress_id": progress_id,
+        "total_files": len(files),
+        "completed_files": 0,
+        "failed_files": 0,
+        "current_file": None,
+        "status": "processing",
+        "completed_files_list": [],
+        "failed_files_list": []
+    }
 
     temp_files = []
     start_time = time.time()
@@ -186,20 +233,35 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
                 tmp_file_path = tmp_file.name
                 temp_files.append((tmp_file_path, file.filename))
 
-        # Process files concurrently for better performance
-        import asyncio
+        # Process files concurrently with progress tracking
         semaphore = asyncio.Semaphore(3)  # Limit concurrent processing to 3 files
 
         async def process_single_file(tmp_path, orig_name):
+            # Update current file being processed
+            progress_store[progress_id]["current_file"] = orig_name
+            print(f"Starting processing: {orig_name}")
+
             async with semaphore:
                 try:
                     result = await processor.process_document(tmp_path, orig_name)
+
+                    # Update progress on completion
+                    progress_store[progress_id]["completed_files"] += 1
+                    progress_store[progress_id]["completed_files_list"].append(orig_name)
+                    progress_store[progress_id]["current_file"] = None
+                    print(f"Completed processing: {orig_name} - {progress_store[progress_id]['completed_files']}/{len(temp_files)} files done")
+
                     return result, tmp_path
                 except Exception as e:
+                    # Update progress on failure
+                    progress_store[progress_id]["failed_files"] += 1
+                    progress_store[progress_id]["failed_files_list"].append(orig_name)
+                    progress_store[progress_id]["current_file"] = None
                     print(f"Error processing {orig_name}: {str(e)}")
                     raise
 
         # Process all files concurrently
+        print(f"Starting concurrent processing of {len(temp_files)} files...")
         tasks = [process_single_file(tmp_path, orig_name) for tmp_path, orig_name in temp_files]
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -214,12 +276,21 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
 
         for result in results:
             if isinstance(result, Exception):
-                raise HTTPException(status_code=500, detail=f"Processing failed: {str(result)}")
+                # Error already logged in process_single_file
+                continue
             result_data, tmp_path = result
             successful_results.append(result_data)
             output_files.append(result_data["output_file"])
 
         total_processing_time = time.time() - start_time
+
+        # Update final progress status
+        progress_store[progress_id]["status"] = "completed"
+
+        # Log completion summary
+        print(f"Processing complete: {len(successful_results)}/{len(temp_files)} files successful")
+        if progress_store[progress_id]["failed_files"] > 0:
+            print(f"Failed files: {', '.join(progress_store[progress_id]['failed_files_list'])}")
 
         # Combine results if multiple files
         if len(output_files) > 1:
@@ -241,24 +312,30 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
             else:
                 raise HTTPException(status_code=500, detail="Failed to combine results")
         else:
-            total_count = successful_results[0]["transaction_count"]
-            output_file = output_files[0]
+            total_count = successful_results[0]["transaction_count"] if successful_results else 0
+            output_file = output_files[0] if output_files else ""
+
+        success_message = f"Successfully processed {len(successful_results)}/{len(temp_files)} documents"
+        if progress_store[progress_id]["failed_files"] > 0:
+            success_message += f" ({progress_store[progress_id]['failed_files']} failed)"
 
         return ProcessingResponse(
             status=ProcessingStatus.SUCCESS,
-            message=f"Successfully processed {len(files)} documents",
+            message=success_message,
             transaction_count=total_count,
             output_file=output_file,
-            processing_time=round(total_processing_time, 2)
+            processing_time=round(total_processing_time, 2),
+            progress_id=progress_id
         )
     except Exception as e:
+        # Update progress on error
+        progress_store[progress_id]["status"] = "error"
+
         # Clean up temp files on error
         for tmp_path, _ in temp_files:
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
         raise HTTPException(status_code=500, detail=f"Processing failed: {str(e)}")
-
-
 # --- PROTECTED DOWNLOAD ---
 @app.get("/api/download/{filename}")
 async def download_file(filename: str, user: dict = Depends(get_current_user)):
