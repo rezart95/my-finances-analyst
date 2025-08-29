@@ -16,34 +16,37 @@ class TransactionCategorizer:
         # Define category mappings with keywords - based on your actual data
         self.category_mappings = {
             "Fast Food": [
-                "mcdonalds", "kfc", "RESTAURACJA SUBWAY", "kebab king", "sapko kebab", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
+                "mcdonalds", "kfc", "RESTAURACJA SUBWAY", "kebab king", "SAPKO-KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
                 "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "KUCHNIA TYBETANSKA", "Okienko",
-                "www.fitboxy.pl", "SEN VIET", "Sapko Order",
+                "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER 17", "DUY HUNG DAN NGUYEN",
+                "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF",
 
             ],
             "Drinks": [
                 "Startbucks", "pwip", "green coffee", "pewex", "poziomy", "mex bistro", "pijana wisnia", "KATANE", "BANIALUKA", 
                 "B.O.H.O COFFEE AND BAR", "TEATRO CUBANO", "AD OPERA", "PAWILON 31", "SZKLANKI", "ESZEWERIA", "SZPRYCER", "PL.2012+",
                 "RAFAL RYCHLEWSKI BAR", "COYOTE BAR", "Alcool Money", "LAKA BAR", "KLUB JAS AND MALGOSIA", "Bulwary Wislane Pawilon",
-                "Szerokie Bary", "BIERHALLE", "COSTA", "Lagardere Duty Free KRK", 
+                "Szerokie Bary", "BIERHALLE", "COSTA", "Vodka Klar Bar", "Swiat ALKOHOLI", "CROQUE & BEER", "RESORT", "AURA", 
+                "AKWARIUM SKWER HOOVERA", "Ze Ho Ho", "Opera Club", "PO2IOMY"
+
             ],
             "Groceries": [
                 "zabka", "sklep szulbborska", "biedronka", "piekarnie", "piekarnia", "kwg food", "spolem wss wola sklep",
                 "miedzy bulkami", "piekarnie lubaszka", "lidl", "carrefour", "ZLOTY ORZECH", "7 days", "Biedronka shopping",
                 "KUCHNIE SWIATA", "VINCENT BOULANGERIE", "CARREFOUR HIPERMARKET", "MANUFAKTURA CUKIERKO", "ZAKLAD CUKIERNICZY",
-                
-            ],
-            "Shop": [
-                "tiger"
+                "zakupy biedronka", "SKLEP", "PUTKA SLOMINSKIEGO", "CARREFOUR EXPRESS", "RUCH", "AUTOMATY UVP",, "AUTOMATY MM CONCEPT",
             ],
             "Personal Care": [
                 "rossmann",
             ],
             "Dinner": [
-                "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "orzo", "U Szwejka", "Jeff's", "MEZZALIANS", "Pizza",
+                "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "ORZO PEOPLE MUSIC", "U Szwejka", "Jeff's", "MEZZALIANS", "Pizza",
                 "Leket e pizzes", "TOP RESTAURACJE_MODEL", "RESTAURACJA PAROS", "MEATING POINT", "RISTORANTE SEMOLINO", "SOFRA CAFE & RESTAURANT",
                 "BUBBLE WAFFLE", "BULKA Z MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
-                "PIACH i WODA", "51 TGIF Bill", "SOL Y SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma",
+                "PIACH i WODA", "51 TGIF Bill", "SOL Y SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
+                "LOKMA", "Restaurant", "Miss Kimchi", "MUNJA", "AIOLI-CANTINE", "PORTO BELLO", "PIWPAW BEER HEAVEN", "VEGAN RAMEN SHOP",
+                "RESTAURACJA ENJOY", "RESTAURACJA SI", "RESTAURACJA PANKEJK",
+
 
             ],
             "Flights": [
@@ -53,10 +56,11 @@ class TransactionCategorizer:
                 "WILLA ELA MONIKA URBANS",
             ],
             "Transport": [
-                "flixbus", "bolt", "panek car sharing", "Panek",
+                "flixbus", "bolt", "panek car sharing", "Panek", "INNOGYGO",
             ],
             "Public Transport": [
-                "mpsa", "biletomat mza", "automaty mm", "ticket number", "Bileta Trenit", "20 min N strefa", "bilet.intercity.pl", "AUT BILET",
+                "mpsa", "biletomat mza", "ticket number", "Bileta Trenit", "20 min N strefa", "bilet.intercity.pl", "AUT BILET",
+                "MENNICA AUTOMAT", "BILETOMAT TW", "jedenslad.pl"
 
             ],
             "Online Shopping": [
@@ -64,20 +68,22 @@ class TransactionCategorizer:
             ],
             "Services": [
                 "opłata za wydanie zaświadczenia", "prowizja-transakcja karta", "welcome airport", "poczta polska", "2THELOO",
-                "second payment", "FunFotos", "TERMINAL 1", 
+                "second payment", "FunFotos", "TERMINAL 1", "Lagardere Duty Free KRK", "AB FOTO", "PP WARSZAWA", "PASSMYINTERVIEW",
+                "PRALNIA CHEMICZNA",
             ],
             "Legal Services": [
                 "KANC. NOTARIALNA KURCIN", "P24-Y92-B18-Y10",
             ],
             "Education": [
                 "UDEMY: ONLINE COURSES", "UDEMY ONLINE COURSES", "Czesne Rezart Abazi", "Oplata za powtarzanie szkolenia POW I Rezart Abazi",
-                "oplata za dyplom w jezyku angielski m na studiach I i II stopnia Rezart Abazi", "Czesne Rezart Abazi rata"
+                "oplata za dyplom w jezyku angielski m na studiach I i II stopnia Rezart Abazi", "Czesne Rezart Abazi rata", "PAYSEND",
+                "PAYPAL *FREELANCER", "Czesne semestr letni"
             ],
             "Government": [
-                "zus", "external transfer zus", "zakład ubezpieczeń społecznych", "ubezpieczeń społecznych", "WYDZ. SPRAW CUDZOZIEMC", 
-                "Gmina Miejska", "opłata skarbowa za wydanie zaswiadc zenia o zameldowaniu", "opłata dodatkowa (WND 01327)",
-                "Wydanie karty pobytu", "SPP",
-
+                "WYDZ. SPRAW CUDZOZIEMC", "Gmina Miejska", "opłata skarbowa za wydanie zaswiadc zenia o zameldowaniu", "opłata dodatkowa (WND 01327)",
+                "Wydanie karty pobytu", "oplata skarbowa za pelnomocnictwo", "oplata skarbowa od wniosku o udziel enie zezwolenia",
+                "zaświadczenie o niezaleganiu w poda tkach", "Opłata za uwierzytelnienie podpisu", "Opłata za wydanie karty pobytu", "DLSK",
+                "Opłata skarbowa za apostille", "Składka ZUS",
             ],
             "Subscriptions": [
                 "Netflix Payment", "*GOODGAME", 
@@ -85,24 +91,25 @@ class TransactionCategorizer:
             "Utilities": [
                 "www.upc.pl", "doladowania.play.pl", "orange.pl", "EBS SPOLKA", 
             ],
-            "Furnitures": [
-                "ikea", "IKEA PILLOW QUILT", 
+            "Furniture & Decoration": [
+                "ikea", "IKEA PILLOW QUILT", "Leroy Merlin", "tiger",
             ],
             "Rent": [
-                "Krzysztof Karwowski Olsztyn", "Rent Payment", "Bills Payment", "Media Cost",
+                "Krzysztof Karwowski Olsztyn", "Rent Payment", "Bills Payment", "Media Cost", "Połowa depozytu", "czynsz", "kaucja",
             ],
             "Car Expenses": [
-                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia"
+                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia", "JAROSLAW KOC HERMES", "SPP"
             ],
             "Medical Expenses": [
                 "CENTRUM DENTAL ESTHETI", "APTEKA", "STOMATOLOGIA LEK.DENT", "ODONTO", "VISION EXPRESS", "SUPER-PHARM",
-                "SYNEVO SP. Z O.O.", "www.medistore.com.pl",
+                "SYNEVO SP. Z O.O.", "www.medistore.com.pl", "MILY USMIECH", "Ziko Apteka", "DOZ APTEKA DBAM", "ZUS Contribution",
+                "zakład ubezpieczeń społecznych"
             ],
             "Physical Activities": [
                 "squash4you"
             ],
             "Hairdresser": [
-                "SALON FRYZJERSKI"
+                "SALON FRYZJERSKI", "Alchemic", 
             ],
             "Loan Payments": [
                 "SPŁ.RATY-REGULARNA"
@@ -111,15 +118,17 @@ class TransactionCategorizer:
                 "wynagrodzenie", "SWIADCZENIE ZFSS", "WYNAGRODZENIE",
             ],
             "Outdoor Activities": [
-                "kinoteka muliplex", "laczynaspilka.pl", "Suntago",
+                "kinoteka muliplex", "laczynaspilka.pl", "Suntago", "Studio Tanca Agni30282", "PELNA KULTURA",
             ],
             "Clothes" : [
-                "DECATHLON",
+                "DECATHLON", "INTERSPORT POLSKA", "EOBUWIE.PL",
             ],   
-            "Other": [
-                "ASY", "gopos_grupa aib", "HB INVESTMENTS 2 WARSZAW", "MENNICA AUTOMAT 1068", "*Fundacja Reka", 
-                "STUDIO TECNICO ING.", "JUSTMA SP.Z.O.O.", "Z032", "BABAJAGA Dawid Nowak",
-            ]
+            "Unable to define": [
+                "ASY", "gopos_grupa aib", "HB INVESTMENTS 2 WARSZAW", "*Fundacja Reka", "STUDIO TECNICO ING.", 
+                "JUSTMA SP.Z.O.O.", "Z032", "BABAJAGA Dawid Nowak", "MARTICA Marta Majek", "JOLANTA WISNIEWSKA",
+                "Spoldzielnia Pracy SpecWARSZAW", "LILIYA VIALICHKA",
+            ],
+            "Other": []
         }
 
         # Create reverse mapping for quick lookup
