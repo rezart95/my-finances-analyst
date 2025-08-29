@@ -15,11 +15,22 @@ class TransactionCategorizer:
 
         # Define category mappings with keywords - based on your actual data
         self.category_mappings = {
+            # Food & Dining
             "Fast Food": [
                 "mcdonalds", "kfc", "RESTAURACJA SUBWAY", "kebab king", "SAPKO-KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
                 "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "KUCHNIA TYBETANSKA", "Okienko",
                 "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER 17", "DUY HUNG DAN NGUYEN",
                 "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF",
+
+            ],
+            "Dinner": [
+                "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "ORZO PEOPLE MUSIC", "U Szwejka", "Jeff's", "MEZZALIANS", "Pizza",
+                "Leket e pizzes", "TOP RESTAURACJE_MODEL", "RESTAURACJA PAROS", "MEATING POINT", "RISTORANTE SEMOLINO", "SOFRA CAFE & RESTAURANT",
+                "BUBBLE WAFFLE", "BULKA Z MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
+                "PIACH i WODA", "51 TGIF Bill", "SOL Y SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
+                "LOKMA", "Restaurant", "Miss Kimchi", "MUNJA", "AIOLI-CANTINE", "PORTO BELLO", "PIWPAW BEER HEAVEN", "VEGAN RAMEN SHOP",
+                "RESTAURACJA ENJOY", "RESTAURACJA SI", "RESTAURACJA PANKEJK",
+
 
             ],
             "Drinks": [
@@ -34,26 +45,12 @@ class TransactionCategorizer:
                 "zabka", "sklep szulbborska", "biedronka", "piekarnie", "piekarnia", "kwg food", "spolem wss wola sklep",
                 "miedzy bulkami", "piekarnie lubaszka", "lidl", "carrefour", "ZLOTY ORZECH", "7 days", "Biedronka shopping",
                 "KUCHNIE SWIATA", "VINCENT BOULANGERIE", "CARREFOUR HIPERMARKET", "MANUFAKTURA CUKIERKO", "ZAKLAD CUKIERNICZY",
-                "zakupy biedronka", "SKLEP", "PUTKA SLOMINSKIEGO", "CARREFOUR EXPRESS", "RUCH", "AUTOMATY UVP",, "AUTOMATY MM CONCEPT",
+                "zakupy biedronka", "SKLEP", "PUTKA SLOMINSKIEGO", "CARREFOUR EXPRESS", "RUCH", "AUTOMATY UVP", "AUTOMATY MM CONCEPT",
             ],
-            "Personal Care": [
-                "rossmann",
-            ],
-            "Dinner": [
-                "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "ORZO PEOPLE MUSIC", "U Szwejka", "Jeff's", "MEZZALIANS", "Pizza",
-                "Leket e pizzes", "TOP RESTAURACJE_MODEL", "RESTAURACJA PAROS", "MEATING POINT", "RISTORANTE SEMOLINO", "SOFRA CAFE & RESTAURANT",
-                "BUBBLE WAFFLE", "BULKA Z MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
-                "PIACH i WODA", "51 TGIF Bill", "SOL Y SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
-                "LOKMA", "Restaurant", "Miss Kimchi", "MUNJA", "AIOLI-CANTINE", "PORTO BELLO", "PIWPAW BEER HEAVEN", "VEGAN RAMEN SHOP",
-                "RESTAURACJA ENJOY", "RESTAURACJA SI", "RESTAURACJA PANKEJK",
-
-
-            ],
+            
+            # Transportation
             "Flights": [
                 "wizz air", "RYANAIR",
-            ],
-            "Accommodation": [
-                "WILLA ELA MONIKA URBANS",
             ],
             "Transport": [
                 "flixbus", "bolt", "panek car sharing", "Panek", "INNOGYGO",
@@ -63,42 +60,27 @@ class TransactionCategorizer:
                 "MENNICA AUTOMAT", "BILETOMAT TW", "jedenslad.pl"
 
             ],
+            "Car Expenses": [
+                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia", "JAROSLAW KOC HERMES", "SPP"
+            ],
+            
+            # Shopping
             "Online Shopping": [
                 "media markt", "allegro.pl", "PAYPAL *FREELANCER", "Sonic toothbrush", 
             ],
-            "Services": [
-                "opłata za wydanie zaświadczenia", "prowizja-transakcja karta", "welcome airport", "poczta polska", "2THELOO",
-                "second payment", "FunFotos", "TERMINAL 1", "Lagardere Duty Free KRK", "AB FOTO", "PP WARSZAWA", "PASSMYINTERVIEW",
-                "PRALNIA CHEMICZNA",
-            ],
-            "Legal Services": [
-                "KANC. NOTARIALNA KURCIN", "P24-Y92-B18-Y10",
-            ],
-            "Education": [
-                "UDEMY: ONLINE COURSES", "UDEMY ONLINE COURSES", "Czesne Rezart Abazi", "Oplata za powtarzanie szkolenia POW I Rezart Abazi",
-                "oplata za dyplom w jezyku angielski m na studiach I i II stopnia Rezart Abazi", "Czesne Rezart Abazi rata", "PAYSEND",
-                "PAYPAL *FREELANCER", "Czesne semestr letni"
-            ],
-            "Government": [
-                "WYDZ. SPRAW CUDZOZIEMC", "Gmina Miejska", "opłata skarbowa za wydanie zaswiadc zenia o zameldowaniu", "opłata dodatkowa (WND 01327)",
-                "Wydanie karty pobytu", "oplata skarbowa za pelnomocnictwo", "oplata skarbowa od wniosku o udziel enie zezwolenia",
-                "zaświadczenie o niezaleganiu w poda tkach", "Opłata za uwierzytelnienie podpisu", "Opłata za wydanie karty pobytu", "DLSK",
-                "Opłata skarbowa za apostille", "Składka ZUS",
-            ],
-            "Subscriptions": [
-                "Netflix Payment", "*GOODGAME", 
-            ],
-            "Utilities": [
-                "www.upc.pl", "doladowania.play.pl", "orange.pl", "EBS SPOLKA", 
+            "Clothes" : [
+                "DECATHLON", "INTERSPORT POLSKA", "EOBUWIE.PL",
             ],
             "Furniture & Decoration": [
                 "ikea", "IKEA PILLOW QUILT", "Leroy Merlin", "tiger",
             ],
-            "Rent": [
-                "Krzysztof Karwowski Olsztyn", "Rent Payment", "Bills Payment", "Media Cost", "Połowa depozytu", "czynsz", "kaucja",
+            
+            # Personal Care & Health
+            "Personal Care": [
+                "rossmann",
             ],
-            "Car Expenses": [
-                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia", "JAROSLAW KOC HERMES", "SPP"
+            "Hairdresser": [
+                "SALON FRYZJERSKI", "Alchemic", 
             ],
             "Medical Expenses": [
                 "CENTRUM DENTAL ESTHETI", "APTEKA", "STOMATOLOGIA LEK.DENT", "ODONTO", "VISION EXPRESS", "SUPER-PHARM",
@@ -108,21 +90,58 @@ class TransactionCategorizer:
             "Physical Activities": [
                 "squash4you"
             ],
-            "Hairdresser": [
-                "SALON FRYZJERSKI", "Alchemic", 
+            
+            # Housing
+            "Accommodation": [
+                "WILLA ELA MONIKA URBANS",
             ],
+            "Rent": [
+                "Krzysztof Karwowski Olsztyn", "Rent Payment", "Bills Payment", "Media Cost", "Połowa depozytu", "czynsz", "kaucja",
+            ],
+            
+            # Services
+            "Services": [
+                "opłata za wydanie zaświadczenia", "prowizja-transakcja karta", "welcome airport", "poczta polska", "2THELOO",
+                "second payment", "FunFotos", "TERMINAL 1", "Lagardere Duty Free KRK", "AB FOTO", "PP WARSZAWA", "PASSMYINTERVIEW",
+                "PRALNIA CHEMICZNA",
+            ],
+            "Legal Services": [
+                "KANC. NOTARIALNA KURCIN", "P24-Y92-B18-Y10",
+            ],
+            
+            # Finance
             "Loan Payments": [
                 "SPŁ.RATY-REGULARNA"
             ],
             "Salary": [
                 "wynagrodzenie", "SWIADCZENIE ZFSS", "WYNAGRODZENIE",
             ],
+            
+            # Government & Education
+            "Government": [
+                "WYDZ. SPRAW CUDZOZIEMC", "Gmina Miejska", "opłata skarbowa za wydanie zaswiadc zenia o zameldowaniu", "opłata dodatkowa (WND 01327)",
+                "Wydanie karty pobytu", "oplata skarbowa za pelnomocnictwo", "oplata skarbowa od wniosku o udziel enie zezwolenia",
+                "zaświadczenie o niezaleganiu w poda tkach", "Opłata za uwierzytelnienie podpisu", "Opłata za wydanie karty pobytu", "DLSK",
+                "Opłata skarbowa za apostille", "Składka ZUS",
+            ],
+            "Education": [
+                "UDEMY: ONLINE COURSES", "UDEMY ONLINE COURSES", "Czesne Rezart Abazi", "Oplata za powtarzanie szkolenia POW I Rezart Abazi",
+                "oplata za dyplom w jezyku angielski m na studiach I i II stopnia Rezart Abazi", "Czesne Rezart Abazi rata", "PAYSEND",
+                "PAYPAL *FREELANCER", "Czesne semestr letni"
+            ],
+            
+            # Utilities & Entertainment
+            "Utilities": [
+                "www.upc.pl", "doladowania.play.pl", "orange.pl", "EBS SPOLKA", 
+            ],
+            "Subscriptions": [
+                "Netflix Payment", "*GOODGAME", 
+            ],
             "Outdoor Activities": [
                 "kinoteka muliplex", "laczynaspilka.pl", "Suntago", "Studio Tanca Agni30282", "PELNA KULTURA",
             ],
-            "Clothes" : [
-                "DECATHLON", "INTERSPORT POLSKA", "EOBUWIE.PL",
-            ],   
+            
+            # Miscellaneous
             "Unable to define": [
                 "ASY", "gopos_grupa aib", "HB INVESTMENTS 2 WARSZAW", "*Fundacja Reka", "STUDIO TECNICO ING.", 
                 "JUSTMA SP.Z.O.O.", "Z032", "BABAJAGA Dawid Nowak", "MARTICA Marta Majek", "JOLANTA WISNIEWSKA",
