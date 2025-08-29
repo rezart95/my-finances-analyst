@@ -1,4 +1,4 @@
-from .models.statement_curated import CuratedStatement
+from .models.statement_curated import MillenniumTransactionCurated
 from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -16,7 +16,7 @@ from fastapi import Request
 import requests
 from sqlalchemy.orm import Session
 from fastapi import Body
-from .models.statement import CombinedStatement
+from .models.statement import MillenniumTransactionRaw
 from .models.database import SessionLocal
 from .services.curate_transactions import curate_transactions
 from .services.transaction_categorizer import add_category_column_to_database, recategorize_all_transactions
@@ -201,11 +201,11 @@ async def get_progress(progress_id: str):
 # --- PROTECTED UPLOAD ---
 @app.post("/api/upload", response_model=ProcessingResponse)
 async def upload_document(files: List[UploadFile] = File(...), user: dict = Depends(get_current_user)):
-    """Upload and process multiple PDF documents asynchronously."""
+    """Upload and process multiple PDF documents synchronously."""
     if not files:
         raise HTTPException(status_code=400, detail="No files provided")
-    if len(files) > 10:
-        raise HTTPException(status_code=400, detail="Maximum 10 files allowed")
+    if len(files) > 50:
+        raise HTTPException(status_code=400, detail="Maximum 50 files allowed")
 
     # Create progress tracking
     progress_id = str(uuid.uuid4())
@@ -234,54 +234,44 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
                 tmp_file_path = tmp_file.name
                 temp_files.append((tmp_file_path, file.filename))
 
-        # Process files concurrently with progress tracking
-        semaphore = asyncio.Semaphore(3)  # Limit concurrent processing to 3 files
+        # Process files synchronously (one by one) to ensure no data loss
+        successful_results = []
+        output_files = []
 
-        async def process_single_file(tmp_path, orig_name):
-            # Update current file being processed
-            progress_store[progress_id]["current_file"] = orig_name
-            print(f"Starting processing: {orig_name}")
+        print(f"Starting synchronous processing of {len(temp_files)} files...")
 
-            async with semaphore:
-                try:
-                    result = await processor.process_document(tmp_path, orig_name)
+        for i, (tmp_path, orig_name) in enumerate(temp_files, 1):
+            try:
+                # Update current file being processed
+                progress_store[progress_id]["current_file"] = orig_name
+                print(f"Processing file {i}/{len(temp_files)}: {orig_name}")
 
-                    # Update progress on completion
-                    progress_store[progress_id]["completed_files"] += 1
-                    progress_store[progress_id]["completed_files_list"].append(orig_name)
-                    progress_store[progress_id]["current_file"] = None
-                    print(f"Completed processing: {orig_name} - {progress_store[progress_id]['completed_files']}/{len(temp_files)} files done")
+                # Process synchronously - no async/await here for safety
+                result = processor.process_document_sync(tmp_path, orig_name)
 
-                    return result, tmp_path
-                except Exception as e:
-                    # Update progress on failure
-                    progress_store[progress_id]["failed_files"] += 1
-                    progress_store[progress_id]["failed_files_list"].append(orig_name)
-                    progress_store[progress_id]["current_file"] = None
-                    print(f"Error processing {orig_name}: {str(e)}")
-                    raise
+                successful_results.append(result)
+                output_files.append(result["output_file"])
 
-        # Process all files concurrently
-        print(f"Starting concurrent processing of {len(temp_files)} files...")
-        tasks = [process_single_file(tmp_path, orig_name) for tmp_path, orig_name in temp_files]
-        results = await asyncio.gather(*tasks, return_exceptions=True)
+                # Update progress
+                progress_store[progress_id]["completed_files"] += 1
+                progress_store[progress_id]["completed_files_list"].append(orig_name)
+                print(f"✓ Completed: {orig_name} - {result['transaction_count']} transactions found")
+
+            except Exception as e:
+                # Log the error but don't fail the entire batch
+                error_msg = f"Error processing {orig_name}: {str(e)}"
+                print(f"✗ {error_msg}")
+
+                progress_store[progress_id]["failed_files"] += 1
+                progress_store[progress_id]["failed_files_list"].append(orig_name)
+
+                # Continue with next file instead of failing completely
+                continue
 
         # Clean up temp files
         for tmp_path, _ in temp_files:
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
-
-        # Process results
-        successful_results = []
-        output_files = []
-
-        for result in results:
-            if isinstance(result, Exception):
-                # Error already logged in process_single_file
-                continue
-            result_data, tmp_path = result
-            successful_results.append(result_data)
-            output_files.append(result_data["output_file"])
 
         total_processing_time = time.time() - start_time
 
@@ -301,6 +291,7 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
                 if path.exists():
                     df = pd.read_csv(path)
                     dfs.append(df)
+                    print(f"Loaded {len(df)} transactions from {of}")
                     path.unlink()  # Delete individual file
 
             if dfs:
@@ -310,6 +301,7 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
                 combined_df.to_csv(combined_path, index=False, encoding='utf-8-sig')
                 total_count = len(combined_df)
                 output_file = combined_filename
+                print(f"Combined {len(dfs)} files into {total_count} total transactions")
             else:
                 raise HTTPException(status_code=500, detail="Failed to combine results")
         else:
@@ -382,8 +374,8 @@ async def save_table(
         return col.lower().replace(" ", "_")
     model_fields = [normalize(col) for col in columns]
 
-    # Get valid fields from CombinedStatement model
-    valid_fields = set(CombinedStatement.__table__.columns.keys())
+    # Get valid fields from MillenniumTransactionRaw model
+    valid_fields = set(MillenniumTransactionRaw.__table__.columns.keys())
     float_fields = {"amount_posted", "transaction_amount", "amount"}
     int_fields = set()  # No int fields except id, which is autoincrement
     date_fields = {"transaction_date", "effective_date"}
@@ -404,7 +396,7 @@ async def save_table(
     db: Session = SessionLocal()
     try:
         # Check for existing transactions to avoid duplicates
-        existing_transactions = db.query(CombinedStatement).all()
+        existing_transactions = db.query(MillenniumTransactionRaw).all()
         existing_signatures = set()
 
         for existing in existing_transactions:
@@ -458,7 +450,7 @@ async def save_table(
 
             # Only add if this transaction doesn't already exist
             if current_signature not in existing_signatures:
-                db.add(CombinedStatement(**data))
+                db.add(MillenniumTransactionRaw(**data))
                 new_rows_count += 1
                 existing_signatures.add(current_signature)
 
@@ -527,7 +519,7 @@ async def get_categories(user: dict = Depends(get_current_user)):
 async def get_curated_transactions(user: dict = Depends(get_current_user)):
     db: Session = SessionLocal()
     try:
-        rows = db.query(CuratedStatement).all()
+        rows = db.query(MillenniumTransactionCurated).all()
         # Convert SQLAlchemy objects to dicts
         result = []
         for row in rows:

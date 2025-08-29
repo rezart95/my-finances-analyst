@@ -6,7 +6,7 @@ from datetime import datetime
 import openai
 from sqlalchemy.orm import Session
 from app.models.database import SessionLocal
-from app.models.statement_curated import CuratedStatement
+from app.models.statement_curated import MillenniumTransactionCurated
 
 class TransactionCategorizer:
     def __init__(self):
@@ -17,7 +17,7 @@ class TransactionCategorizer:
         self.category_mappings = {
             # Food & Dining
             "Fast Food": [
-                "mcdonalds", "kfc", "RESTAURACJA SUBWAY", "kebab king", "SAPKO-KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
+                "mcdonalds", "kfc", "Subway zlote tarasy", "RESTAURACJA SUBWAY", "kebab king", "SAPKO-KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
                 "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "Okienko",
                 "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER 17", "DUY HUNG DAN NGUYEN",
                 "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF",
@@ -198,20 +198,32 @@ class TransactionCategorizer:
 
             prompt = f"""
             Categorize this bank transaction description into one of these categories based on your actual transaction data:
-            - Fast Food (McDonald's, KFC, etc.)
-            - Drinks (Starbucks, etc.)
-            - Groceries (Zabka, Biedronka, shops, etc.)
-            - Shop (Tiger, etc.)
-            - Restaurants (bars, restaurants, bakeries, etc.)
-            - Flights (Wizz Air, etc.)
-            - Transport (Flixbus, etc.)
-            - Electronics (Media Markt, etc.)
+            - Fast Food (McDonald's, KFC, hamburgers, etc.)
+            - Dinner (restaurants, bars, cafes, pizza, etc.)
+            - Drinks (coffee shops, bars, alcohol, etc.)
+            - Groceries (supermarkets, shops, Zabka, Biedronka, etc.)
+            - Flights (airlines, airports, Wizz Air, Ryanair, etc.)
+            - Transport (buses, taxis, ride sharing, Flixbus, Bolt, etc.)
+            - Public Transport (tickets, trains, trams, buses, etc.)
+            - Car Expenses (fuel, insurance, car washes, etc.)
+            - Online Shopping (e-commerce, Allegro, Media Markt, etc.)
+            - Clothes (fashion stores, Decathlon, sports wear, etc.)
+            - Furniture & Decoration (IKEA, home goods, Leroy Merlin, etc.)
+            - Personal Care (cosmetics, pharmacies, Rossmann, etc.)
+            - Hairdresser (salons, beauty services, etc.)
+            - Medical Expenses (doctors, hospitals, pharmacies, etc.)
+            - Physical Activities (gyms, sports, fitness, etc.)
+            - Accommodation (hotels, motels, lodging, etc.)
+            - Rent (apartment payments, landlord, etc.)
             - Services (fees, commissions, post office, etc.)
-            - Government (ZUS, taxes, etc.)
-            - Cash Deposit (ATM deposits, etc.)
-            - Internet Bill (phone top-ups, etc.)
-            - Furnitures (IKEA, etc.)
-            - Rent (landlord payments, etc.)
+            - Legal Services (notaries, lawyers, legal fees, etc.)
+            - Loan Payments (credit payments, installments, etc.)
+            - Salary (income, wages, benefits, etc.)
+            - Government (taxes, ZUS, administrative fees, etc.)
+            - Education (courses, tuition, Udemy, etc.)
+            - Utilities (internet, phone, electricity, etc.)
+            - Subscriptions (Netflix, streaming, memberships, etc.)
+            - Outdoor Activities (cinemas, theaters, events, etc.)
             - Other (anything else)
 
             Transaction Description: "{description}"
@@ -223,7 +235,7 @@ class TransactionCategorizer:
 
             client = openai.OpenAI(api_key=openai.api_key)
             response = client.chat.completions.create(
-                model="gpt-5-nano-2025-08-07",
+                model="gpt-3.5-turbo",
                 messages=[
                     {"role": "system", "content": "You are a financial transaction categorizer. Be precise and consistent."},
                     {"role": "user", "content": prompt}
@@ -336,7 +348,7 @@ def recategorize_all_transactions(db: Session = None):
 
     try:
         # Get all transactions
-        transactions = db.query(CuratedStatement).all()
+        transactions = db.query(MillenniumTransactionCurated).all()
 
         if not transactions:
             print("No transactions found.")
@@ -374,7 +386,7 @@ def recategorize_all_transactions(db: Session = None):
             db.close()
 
 def add_category_column_to_database():
-    """Add category column to the CuratedStatement table if it doesn't exist."""
+    """Add category column to the MillenniumTransactionCurated table if it doesn't exist."""
     db = SessionLocal()
     try:
         # Check if category column exists
@@ -402,47 +414,3 @@ def add_category_column_to_database():
         db.rollback()
     finally:
         db.close()
-
-if __name__ == "__main__":
-    # Example usage
-    categorizer = TransactionCategorizer()
-
-    # Test transactions
-    test_transactions = [
-        {"description": "MCDONALDS", "transaction_type": "PAYMENT CARD TRANSACTION", "beneficiary": None},
-        {"description": "ZABKA Z6860 K", "transaction_type": "PAYMENT CARD TRANSACTION", "beneficiary": None},
-        {"description": "WIZZ AIR", "transaction_type": "PAYMENT CARD TRANSACTION", "beneficiary": None},
-        {"description": "BAR WNE UW LABMASTERS", "transaction_type": "PAYMENT CARD TRANSACTION", "beneficiary": None},
-        {"description": "OPŁATA ZA WYDANIE ZAŚWIADCZENIA", "transaction_type": "FEE", "beneficiary": None},
-        # Test beneficiary-based categorization
-        {"description": "DOMESTIC TRANSFER", "transaction_type": "EXTERNAL TRANSFER", "beneficiary": "Krzysztof Karwowski Olsztyn, Nienackiego 3"},
-        {"description": "DOMESTIC TRANSFER", "transaction_type": "EXTERNAL TRANSFER ZUS", "beneficiary": "Zakład Ubezpieczeń Społecznych"},
-    ]
-
-    categorized = categorizer.batch_categorize(test_transactions)
-
-    for transaction in categorized:
-        print(f"{transaction['description']} -> {transaction['category']}")
-
-    # Test debug functionality
-    print("\n--- Debug Information ---")
-    for transaction in test_transactions:
-        debug_info = categorizer.debug_categorization(
-            transaction['description'],
-            transaction.get('beneficiary', ''),
-            transaction.get('transaction_type', '')
-        )
-        print(f"Description: '{transaction['description']}'")
-        if transaction.get('beneficiary'):
-            print(f"Beneficiary: '{transaction['beneficiary']}'")
-        print(f"Category: {debug_info['final_category']}")
-        print(f"Matched Field: {debug_info['matched_field']}")
-        if debug_info['matched_keyword']:
-            print(f"Matched Keyword: '{debug_info['matched_keyword']}'")
-        print("---")
-
-    # Add category column to database
-    add_category_column_to_database()
-
-    # Re-categorize all transactions with updated logic
-    recategorize_all_transactions()
