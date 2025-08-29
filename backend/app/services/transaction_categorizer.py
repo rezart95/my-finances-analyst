@@ -18,7 +18,7 @@ class TransactionCategorizer:
             # Food & Dining
             "Fast Food": [
                 "mcdonalds", "kfc", "RESTAURACJA SUBWAY", "kebab king", "SAPKO-KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
-                "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "KUCHNIA TYBETANSKA", "Okienko",
+                "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "Okienko",
                 "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER 17", "DUY HUNG DAN NGUYEN",
                 "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF",
 
@@ -34,7 +34,7 @@ class TransactionCategorizer:
 
             ],
             "Drinks": [
-                "Startbucks", "pwip", "green coffee", "pewex", "poziomy", "mex bistro", "pijana wisnia", "KATANE", "BANIALUKA", 
+                "starbucks", "pwip", "green coffee", "pewex", "poziomy", "mex bistro", "pijana wisnia", "KATANE", "BANIALUKA", 
                 "B.O.H.O COFFEE AND BAR", "TEATRO CUBANO", "AD OPERA", "PAWILON 31", "SZKLANKI", "ESZEWERIA", "SZPRYCER", "PL.2012+",
                 "RAFAL RYCHLEWSKI BAR", "COYOTE BAR", "Alcool Money", "LAKA BAR", "KLUB JAS AND MALGOSIA", "Bulwary Wislane Pawilon",
                 "Szerokie Bary", "BIERHALLE", "COSTA", "Vodka Klar Bar", "Swiat ALKOHOLI", "CROQUE & BEER", "RESORT", "AURA", 
@@ -53,7 +53,7 @@ class TransactionCategorizer:
                 "wizz air", "RYANAIR",
             ],
             "Transport": [
-                "flixbus", "bolt", "panek car sharing", "Panek", "INNOGYGO",
+                "flixbus", "bolt", "panek car sharing", "INNOGYGO",
             ],
             "Public Transport": [
                 "mpsa", "biletomat mza", "ticket number", "Bileta Trenit", "20 min N strefa", "bilet.intercity.pl", "AUT BILET",
@@ -84,7 +84,7 @@ class TransactionCategorizer:
             ],
             "Medical Expenses": [
                 "CENTRUM DENTAL ESTHETI", "APTEKA", "STOMATOLOGIA LEK.DENT", "ODONTO", "VISION EXPRESS", "SUPER-PHARM",
-                "SYNEVO SP. Z O.O.", "www.medistore.com.pl", "MILY USMIECH", "Ziko Apteka", "DOZ APTEKA DBAM", "ZUS Contribution",
+                "SYNEVO SP. Z O.O.", "www.medistore.com.pl", "MILY USMIECH", "Ziko Apteka", "DOZ APTEKA DBAM",
                 "zakład ubezpieczeń społecznych"
             ],
             "Physical Activities": [
@@ -114,7 +114,7 @@ class TransactionCategorizer:
                 "SPŁ.RATY-REGULARNA"
             ],
             "Salary": [
-                "wynagrodzenie", "SWIADCZENIE ZFSS", "WYNAGRODZENIE",
+                "wynagrodzenie", "SWIADCZENIE ZFSS",
             ],
             
             # Government & Education
@@ -122,7 +122,7 @@ class TransactionCategorizer:
                 "WYDZ. SPRAW CUDZOZIEMC", "Gmina Miejska", "opłata skarbowa za wydanie zaswiadc zenia o zameldowaniu", "opłata dodatkowa (WND 01327)",
                 "Wydanie karty pobytu", "oplata skarbowa za pelnomocnictwo", "oplata skarbowa od wniosku o udziel enie zezwolenia",
                 "zaświadczenie o niezaleganiu w poda tkach", "Opłata za uwierzytelnienie podpisu", "Opłata za wydanie karty pobytu", "DLSK",
-                "Opłata skarbowa za apostille", "Składka ZUS",
+                "Opłata skarbowa za apostille", "Składka ZUS", "ZUS Contribution",
             ],
             "Education": [
                 "UDEMY: ONLINE COURSES", "UDEMY ONLINE COURSES", "Czesne Rezart Abazi", "Oplata za powtarzanie szkolenia POW I Rezart Abazi",
@@ -223,7 +223,7 @@ class TransactionCategorizer:
 
             client = openai.OpenAI(api_key=openai.api_key)
             response = client.chat.completions.create(
-                model="gpt-3.5-turbo",
+                model="gpt-5-nano-2025-08-07",
                 messages=[
                     {"role": "system", "content": "You are a financial transaction categorizer. Be precise and consistent."},
                     {"role": "user", "content": prompt}
