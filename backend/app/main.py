@@ -19,7 +19,7 @@ from fastapi import Body
 from .models.statement import CombinedStatement
 from .models.database import SessionLocal
 from .services.curate_transactions import curate_transactions
-from .services.transaction_categorizer import categorize_existing_transactions, add_category_column_to_database
+from .services.transaction_categorizer import add_category_column_to_database, recategorize_all_transactions
 from .services.document_processor import DocumentProcessor
 from typing import List, Optional
 import asyncio
@@ -403,6 +403,25 @@ async def save_table(
 
     db: Session = SessionLocal()
     try:
+        # Check for existing transactions to avoid duplicates
+        existing_transactions = db.query(CombinedStatement).all()
+        existing_signatures = set()
+
+        for existing in existing_transactions:
+            # Create signature based on key fields
+            amt = existing.amount_posted if existing.amount_posted is not None else existing.amount
+            signature = (
+                existing.transaction_date,
+                existing.description,
+                existing.beneficiary,
+                amt,
+                existing.transaction_type,
+                existing.source_account
+            )
+            existing_signatures.add(signature)
+
+        new_rows_count = 0
+
         for row in rows:
             data = {}
             for field, value in zip(model_fields, row):
@@ -420,14 +439,38 @@ async def save_table(
                         data[field] = None
                 else:
                     data[field] = value if value not in (None, "") else None
+
+            # Fill missing fields with None
             for field in valid_fields:
                 if field not in data and field != "id":
                     data[field] = None
-            db.add(CombinedStatement(**data))
-        db.commit()
-        # Run ETL to populate curated table
+
+            # Create signature for current row
+            amt = data.get('amount_posted') or data.get('amount')
+            current_signature = (
+                data.get('transaction_date'),
+                data.get('description'),
+                data.get('beneficiary'),
+                amt,
+                data.get('transaction_type'),
+                data.get('source_account')
+            )
+
+            # Only add if this transaction doesn't already exist
+            if current_signature not in existing_signatures:
+                db.add(CombinedStatement(**data))
+                new_rows_count += 1
+                existing_signatures.add(current_signature)
+
+        if new_rows_count > 0:
+            db.commit()
+            print(f"Added {new_rows_count} new transactions to database")
+        else:
+            print("No new transactions to add")
+
+        # Run ETL to populate curated table (only processes new transactions now)
         curate_transactions(db)
-        return {"status": "success"}
+        return {"status": "success", "message": f"Processed {new_rows_count} new transactions"}
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Failed to save table: {str(e)}")
@@ -455,12 +498,23 @@ async def trigger_categorization(user: dict = Depends(get_current_user)):
         # Add category column if it doesn't exist
         add_category_column_to_database()
 
-        # Categorize existing transactions
-        categorize_existing_transactions()
+        # Re-categorize all transactions with updated beneficiary-aware logic
+        recategorize_all_transactions()
 
         return {"status": "success", "message": "Transactions categorized successfully"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Categorization failed: {str(e)}")
+
+@app.post("/api/recategorize-transactions")
+async def trigger_recategorization(user: dict = Depends(get_current_user)):
+    """Re-categorize all transactions with updated logic."""
+    try:
+        # Re-categorize all transactions with updated beneficiary-aware logic
+        recategorize_all_transactions()
+
+        return {"status": "success", "message": "Transactions re-categorized successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Re-categorization failed: {str(e)}")
 
 @app.get("/api/categories")
 async def get_categories(user: dict = Depends(get_current_user)):
