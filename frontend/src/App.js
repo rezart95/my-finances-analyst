@@ -680,7 +680,14 @@ function MainApp() {
       <header className="bg-white shadow-sm border-b w-full">
         <div className="flex items-center justify-between h-14 px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex-1 flex items-center h-full">
-            <h1 className="text-xl font-bold text-[#0078D4] flex-shrink-0 text-left">Bank Transactions Scraper</h1>
+            <h1 className="text-xl font-bold text-[#0078D4] flex-shrink-0 text-left flex items-center gap-2">
+              {/* Classic zooming lens (magnifying glass) icon */}
+              <svg className="w-6 h-6 text-[#0078D4]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7">
+                <circle cx="11" cy="11" r="7" stroke="#0078D4" strokeWidth="1.7" fill="none" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="#0078D4" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              My Finances Auditor
+            </h1>
           </div>
           <div className="flex items-center space-x-4 h-full">
             <button onClick={() => setShowAbout(true)} className="px-3 py-1 rounded bg-[#eaf1fb] text-[#0078D4] font-semibold hover:bg-[#0078D4] hover:text-white transition-colors border border-[#0078D4] h-8 flex items-center">About</button>
