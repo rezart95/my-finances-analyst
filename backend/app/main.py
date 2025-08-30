@@ -371,9 +371,33 @@ async def save_table(
     payload: dict = Body(...),
     user: dict = Depends(get_current_user)
 ):
-    columns = payload.get("columns")
-    rows = payload.get("rows")
+    print(f"DEBUG: Received payload: {payload}")
+
+    # Handle different payload formats
+    if "table_data" in payload:
+        # Frontend is sending array of objects
+        table_data = payload.get("table_data")
+        if not table_data or not isinstance(table_data, list):
+            raise HTTPException(status_code=400, detail="Invalid table_data format")
+
+        # Extract columns from first row
+        if not table_data:
+            raise HTTPException(status_code=400, detail="No data to save")
+
+        columns = list(table_data[0].keys())
+        rows = [list(row.values()) for row in table_data]
+
+        print(f"DEBUG: Converted table_data format - columns: {columns}")
+        print(f"DEBUG: rows count: {len(rows)}")
+    else:
+        # Original format with columns and rows
+        columns = payload.get("columns")
+        rows = payload.get("rows")
+        print(f"DEBUG: Original format - columns: {columns}")
+        print(f"DEBUG: rows: {rows}")
+
     if not columns or not rows:
+        print(f"DEBUG: Missing columns or rows - columns: {bool(columns)}, rows: {bool(rows)}")
         raise HTTPException(status_code=400, detail="Missing columns or rows")
 
     def normalize(col):
