@@ -610,6 +610,7 @@ function Dashboard() {
   );
 }
 
+
 function MainApp() {
   const { token, user, logout } = useContext(AuthContext);
   const [tableData, setTableData] = useState(null);
@@ -619,7 +620,7 @@ function MainApp() {
 
   // Called by DocumentProcessor after upload
   const handleShowTable = async (filename) => {
-    setTableData(null); // Reset table before fetching new data
+    setTableData(null); // Immediately clear table when new files are uploaded
     setLastFile(filename);
     try {
       const res = await axios.get(`http://localhost:8000/api/table/${filename}`, {
@@ -629,6 +630,35 @@ function MainApp() {
     } catch (e) {
       setTableData(null);
     }
+  };
+
+  // Called by ResultTable when unsaved state changes
+  const handleUnsavedChange = (unsaved) => {
+    setTableUnsaved(unsaved);
+  };
+
+  // Handle user confirming to discard unsaved changes
+  const confirmDiscardUnsaved = async () => {
+    setShowUnsavedWarning(false);
+    if (pendingShowTable) {
+      setTableData(null);
+      setLastFile(pendingShowTable);
+      try {
+        const res = await axios.get(`http://localhost:8000/api/table/${pendingShowTable}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setTableData(res.data);
+      } catch (e) {
+        setTableData(null);
+      }
+      setPendingShowTable(null);
+    }
+  };
+
+  // Handle user cancelling upload (keep old table)
+  const cancelDiscardUnsaved = () => {
+    setShowUnsavedWarning(false);
+    setPendingShowTable(null);
   };
 
   if (showAbout) {
@@ -694,7 +724,7 @@ function MainApp() {
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         {activeTab === 'processor' && (
           <>
-            <DocumentProcessor onShowTable={handleShowTable} />
+            <DocumentProcessor onShowTable={handleShowTable} onFilesSelected={() => setTableData(null)} />
             {tableData && (
               <ResultTable
                 columns={tableData.columns}
