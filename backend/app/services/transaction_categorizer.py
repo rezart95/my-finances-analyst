@@ -38,7 +38,7 @@ class TransactionCategorizer:
                 "B.O.H.O COFFEE AND BAR", "TEATRO CUBANO", "AD OPERA", "PAWILON 31", "SZKLANKI", "ESZEWERIA", "SZPRYCER", "PL.2012+",
                 "RAFAL RYCHLEWSKI BAR", "COYOTE BAR", "Alcool Money", "LAKA BAR", "KLUB JAS AND MALGOSIA", "Bulwary Wislane Pawilon",
                 "Szerokie Bary", "BIERHALLE", "COSTA", "Vodka Klar Bar", "Swiat ALKOHOLI", "CROQUE & BEER", "RESORT", "AURA", 
-                "AKWARIUM SKWER HOOVERA", "Ze Ho Ho", "Opera Club", "PO2IOMY"
+                "AKWARIUM SKWER HOOVERA", "Ze Ho Ho", "Opera Club", "PO2IOMY", "GREEN CAFFE NERO", "PAWILON POL"
 
             ],
             "Groceries": [
@@ -46,6 +46,7 @@ class TransactionCategorizer:
                 "miedzy bulkami", "piekarnie lubaszka", "lidl", "carrefour", "ZLOTY ORZECH", "7 days", "Biedronka shopping",
                 "KUCHNIE SWIATA", "VINCENT BOULANGERIE", "CARREFOUR HIPERMARKET", "MANUFAKTURA CUKIERKO", "ZAKLAD CUKIERNICZY",
                 "zakupy biedronka", "SKLEP", "PUTKA SLOMINSKIEGO", "CARREFOUR EXPRESS", "RUCH", "AUTOMATY UVP", "AUTOMATY MM CONCEPT",
+                "TGIF Bill",
             ],
             
             # Transportation
@@ -132,13 +133,13 @@ class TransactionCategorizer:
             
             # Utilities & Entertainment
             "Utilities": [
-                "www.upc.pl", "doladowania.play.pl", "orange.pl", "EBS SPOLKA", 
+                "www.upc.pl", "doladowania.play.pl", "orange.pl", "EBS SPOLKA", "DOTPAY.PL" 
             ],
             "Subscriptions": [
                 "Netflix Payment", "*GOODGAME", 
             ],
             "Outdoor Activities": [
-                "kinoteka muliplex", "laczynaspilka.pl", "Suntago", "Studio Tanca Agni30282", "PELNA KULTURA",
+                "kinoteka multiplex sp.", "laczynaspilka.pl", "Suntago", "Studio Tanca Agni30282", "PELNA KULTURA",
             ],
             
             # Miscellaneous

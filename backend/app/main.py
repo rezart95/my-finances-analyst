@@ -205,8 +205,12 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
     """Upload and process multiple PDF documents synchronously."""
     if not files:
         raise HTTPException(status_code=400, detail="No files provided")
-    if len(files) > 50:
-        raise HTTPException(status_code=400, detail="Maximum 50 files allowed")
+    if len(files) > 200:
+        raise HTTPException(status_code=400, detail="Maximum 200 files allowed")
+
+    print(f"📁 DEBUG: Received {len(files)} files from frontend:")
+    for i, file in enumerate(files, 1):
+        print(f"  {i}. {file.filename}")
 
     # Create progress tracking
     progress_id = str(uuid.uuid4())
