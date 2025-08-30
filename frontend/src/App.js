@@ -38,25 +38,13 @@ function Dashboard() {
 
   useEffect(() => {
     const fetchData = async () => {
-      console.log('Dashboard: Starting to fetch data...');
-      console.log('Dashboard: Token available:', !!token);
-
       try {
         const response = await axios.get('http://localhost:8000/api/curated', {
           headers: { Authorization: `Bearer ${token}` }
         });
 
-        console.log('Dashboard: API response received:', response);
-        console.log('Dashboard: Data length:', response.data?.length || 'N/A');
-
         setData(response.data);
-        console.log('Dashboard: Data set successfully');
       } catch (e) {
-        console.error('Dashboard: Error fetching data:', e);
-        console.error('Dashboard: Error response:', e.response);
-        console.error('Dashboard: Error status:', e.response?.status);
-        console.error('Dashboard: Error data:', e.response?.data);
-
         let errorMessage = 'Failed to fetch dashboard data';
         if (e.response?.status === 401) {
           errorMessage = 'Authentication failed. Please log in again.';
@@ -77,7 +65,6 @@ function Dashboard() {
     if (token) {
       fetchData();
     } else {
-      console.log('Dashboard: No token available, skipping fetch');
       setLoading(false);
     }
   }, [token]);
@@ -286,12 +273,9 @@ function Dashboard() {
               <button
                 onClick={async () => {
                   try {
-                    console.log('Testing health endpoint...');
                     const healthResponse = await axios.get('http://localhost:8000/api/health');
-                    console.log('Health check successful:', healthResponse.data);
                     alert('✅ Backend is reachable! Health check passed.');
                   } catch (e) {
-                    console.error('Health check failed:', e);
                     alert('❌ Backend not reachable. Check if server is running.');
                   }
                 }}
@@ -302,16 +286,13 @@ function Dashboard() {
               <button
                 onClick={async () => {
                   try {
-                    console.log('Testing curated endpoint with auth...');
                     const curatedResponse = await axios.get('http://localhost:8000/api/curated', {
                       headers: { Authorization: `Bearer ${token}` }
                     });
-                    console.log('Curated endpoint successful:', curatedResponse.data);
                     alert(`✅ Curated endpoint works! Found ${curatedResponse.data.length} transactions.`);
                     // Reload the dashboard
                     window.location.reload();
                   } catch (e) {
-                    console.error('Curated endpoint failed:', e);
                     if (e.response?.status === 401) {
                       alert('❌ Authentication failed. Please log out and log back in.');
                     } else if (e.response?.status === 500) {

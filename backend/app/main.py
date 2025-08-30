@@ -238,13 +238,14 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
         successful_results = []
         output_files = []
 
-        print(f"Starting synchronous processing of {len(temp_files)} files...")
+        print(f"🚀 Starting batch processing of {len(temp_files)} files...")
+        batch_start_time = time.time()
 
         for i, (tmp_path, orig_name) in enumerate(temp_files, 1):
+            file_start_time = time.time()
             try:
                 # Update current file being processed
                 progress_store[progress_id]["current_file"] = orig_name
-                print(f"Processing file {i}/{len(temp_files)}: {orig_name}")
 
                 # Process synchronously - no async/await here for safety
                 result = processor.process_document_sync(tmp_path, orig_name)
@@ -252,15 +253,21 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
                 successful_results.append(result)
                 output_files.append(result["output_file"])
 
+                file_processing_time = time.time() - file_start_time
+                elapsed_total = time.time() - batch_start_time
+                avg_time_per_file = elapsed_total / i
+                estimated_remaining = avg_time_per_file * (len(temp_files) - i)
+
                 # Update progress
                 progress_store[progress_id]["completed_files"] += 1
                 progress_store[progress_id]["completed_files_list"].append(orig_name)
-                print(f"✓ Completed: {orig_name} - {result['transaction_count']} transactions found")
+
+                print(f"⏱️  Elapsed: {round(elapsed_total, 2)}s | Est. remaining: {round(estimated_remaining, 2)}s")
+                print(f"📊 Progress: {progress_store[progress_id]['completed_files']}/{len(temp_files)} files ({(progress_store[progress_id]['completed_files']/len(temp_files)*100):.1f}%)")
+                print(f"✅ File {i}/{len(temp_files)} completed in {round(file_processing_time, 2)}s")
 
             except Exception as e:
-                # Log the error but don't fail the entire batch
-                error_msg = f"Error processing {orig_name}: {str(e)}"
-                print(f"✗ {error_msg}")
+                file_processing_time = time.time() - file_start_time
 
                 progress_store[progress_id]["failed_files"] += 1
                 progress_store[progress_id]["failed_files_list"].append(orig_name)
@@ -277,11 +284,10 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
 
         # Update final progress status
         progress_store[progress_id]["status"] = "completed"
+        batch_total_time = time.time() - batch_start_time
 
         # Log completion summary
-        print(f"Processing complete: {len(successful_results)}/{len(temp_files)} files successful")
-        if progress_store[progress_id]["failed_files"] > 0:
-            print(f"Failed files: {', '.join(progress_store[progress_id]['failed_files_list'])}")
+        print(f"🎉 Batch processing complete! Total time: {round(batch_total_time, 2)}s")
 
         # Combine results if multiple files
         if len(output_files) > 1:
@@ -413,6 +419,7 @@ async def save_table(
             existing_signatures.add(signature)
 
         new_rows_count = 0
+        potential_duplicates = []
 
         for row in rows:
             data = {}
@@ -448,11 +455,14 @@ async def save_table(
                 data.get('source_account')
             )
 
-            # Only add if this transaction doesn't already exist
-            if current_signature not in existing_signatures:
-                db.add(MillenniumTransactionRaw(**data))
-                new_rows_count += 1
-                existing_signatures.add(current_signature)
+            # Check if this would be a duplicate (for logging purposes)
+            if current_signature in existing_signatures:
+                potential_duplicates.append(data)
+
+            # Add all transactions regardless of duplicates
+            db.add(MillenniumTransactionRaw(**data))
+            new_rows_count += 1
+            existing_signatures.add(current_signature)
 
         if new_rows_count > 0:
             db.commit()
@@ -460,9 +470,33 @@ async def save_table(
         else:
             print("No new transactions to add")
 
+        # Log potential duplicates
+        if potential_duplicates:
+            print(f"⚠️  Found {len(potential_duplicates)} potential duplicate transactions (but all were saved):")
+            for i, dup in enumerate(potential_duplicates, 1):
+                print(f"  {i}. Date: {dup.get('transaction_date')}, "
+                      f"Description: {dup.get('description')}, "
+                      f"Beneficiary: {dup.get('beneficiary')}, "
+                      f"Amount: {dup.get('amount_posted') or dup.get('amount')}, "
+                      f"Type: {dup.get('transaction_type')}, "
+                      f"Account: {dup.get('source_account')}")
+        else:
+            print("✅ No potential duplicate transactions found")
+
+        # Get curated table count before ETL
+        curated_before = db.query(MillenniumTransactionCurated).count()
+
         # Run ETL to populate curated table (only processes new transactions now)
         curate_transactions(db)
-        return {"status": "success", "message": f"Processed {new_rows_count} new transactions"}
+
+        # Get curated table count after ETL
+        curated_after = db.query(MillenniumTransactionCurated).count()
+        curated_added = curated_after - curated_before
+
+        print(f"📊 ETL Processing: Added {curated_added} transactions to curated table")
+        print(f"📈 Total transactions in curated table: {curated_after}")
+
+        return {"status": "success", "message": f"Processed {new_rows_count} transactions, {len(potential_duplicates)} potential duplicates found (all saved), {curated_added} added to curated table"}
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Failed to save table: {str(e)}")

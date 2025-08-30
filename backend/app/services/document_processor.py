@@ -95,13 +95,10 @@ class DocumentProcessor:
             df.to_csv(output_path, index=False, encoding='utf-8-sig')
             processing_time = time.time() - start_time
 
-            print(f"✓ Successfully processed {original_filename}: {len(df)} transactions in {round(processing_time, 2)}s")
-
             return {
                 "transaction_count": len(df),
                 "output_file": output_filename,
                 "processing_time": round(processing_time, 2)
             }
         except Exception as e:
-            print(f"✗ Error processing {original_filename}: {str(e)}")
             raise
