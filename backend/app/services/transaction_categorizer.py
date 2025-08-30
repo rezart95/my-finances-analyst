@@ -57,7 +57,7 @@ class TransactionCategorizer:
             ],
             "Public Transport": [
                 "mpsa", "biletomat mza", "ticket number", "Bileta Trenit", "20 min N strefa", "bilet.intercity.pl", "AUT BILET",
-                "MENNICA AUTOMAT", "BILETOMAT TW", "jedenslad.pl"
+                "MENNICA AUTOMAT", "BILETOMAT TW", "jedenslad.pl", "Konstancin-jeziorna", "Mobile-Traffic-Data"
 
             ],
             "Car Expenses": [

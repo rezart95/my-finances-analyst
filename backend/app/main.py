@@ -77,6 +77,7 @@ async def startup_event():
     print("==============================================")
     print("🚀 FastAPI server running at: http://127.0.0.1:8000")
     print("Swagger docs: http://127.0.0.1:8000/docs")
+    print("⚡ Azure S0 tier: 100 calls/minute rate limit")
     print("==============================================")
 
 
@@ -288,6 +289,7 @@ async def upload_document(files: List[UploadFile] = File(...), user: dict = Depe
 
         # Log completion summary
         print(f"🎉 Batch processing complete! Total time: {round(batch_total_time, 2)}s")
+        print(f"📞 Total Azure API calls made: {len(temp_files)}")
 
         # Combine results if multiple files
         if len(output_files) > 1:
