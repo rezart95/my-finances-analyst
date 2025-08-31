@@ -19,8 +19,8 @@ class TransactionCategorizer:
             "Fast Food": [
                 "mcdonalds", "kfc", "Subway zlote tarasy", "RESTAURACJA SUBWAY", "kebab king", "SAPKO-KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
                 "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "Okienko",
-                "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER 17", "DUY HUNG DAN NGUYEN",
-                "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF",
+                "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER POL", "DUY HUNG DAN NGUYEN",
+                "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF", "SKUBACZ.PL", "DONER KEBAP POL"
 
             ],
             "Dinner": [
@@ -29,16 +29,16 @@ class TransactionCategorizer:
                 "BUBBLE WAFFLE", "BULKA Z MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
                 "PIACH i WODA", "51 TGIF Bill", "SOL Y SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
                 "LOKMA", "Restaurant", "Miss Kimchi", "MUNJA", "AIOLI-CANTINE", "PORTO BELLO", "PIWPAW BEER HEAVEN", "VEGAN RAMEN SHOP",
-                "RESTAURACJA ENJOY", "RESTAURACJA SI", "RESTAURACJA PANKEJK",
+                "RESTAURACJA ENJOY", "RESTAURACJA SI", "RESTAURACJA PANKEJK", "BAR GRILL & MORE"
 
 
             ],
             "Drinks": [
                 "starbucks", "pwip", "green coffee", "pewex", "poziomy", "mex bistro", "pijana wisnia", "KATANE", "BANIALUKA", 
-                "B.O.H.O COFFEE AND BAR", "TEATRO CUBANO", "AD OPERA", "PAWILON 31", "SZKLANKI", "ESZEWERIA", "SZPRYCER", "PL.2012+",
+                "B.O.H.O COFFEE AND BAR", "TEATRO CUBANO", "AD OPERA", "PAWILON", "SZKLANKI", "ESZEWERIA", "SZPRYCER", "PL.2012+",
                 "RAFAL RYCHLEWSKI BAR", "COYOTE BAR", "Alcool Money", "LAKA BAR", "KLUB JAS AND MALGOSIA", "Bulwary Wislane Pawilon",
                 "Szerokie Bary", "BIERHALLE", "COSTA", "Vodka Klar Bar", "Swiat ALKOHOLI", "CROQUE & BEER", "RESORT", "AURA", 
-                "AKWARIUM SKWER HOOVERA", "Ze Ho Ho", "Opera Club", "PO2IOMY", "GREEN CAFFE NERO", "PAWILON POL"
+                "AKWARIUM SKWER HOOVERA", "Ze Ho Ho", "Opera Club", "PO2IOMY", "GREEN CAFFE NERO POL", "PAWILON POL"
 
             ],
             "Groceries": [
@@ -51,7 +51,7 @@ class TransactionCategorizer:
             
             # Transportation
             "Flights": [
-                "wizz air", "RYANAIR",
+                "wizz air", "RYANAIR", "TERMINAL POL"
             ],
             "Transport": [
                 "flixbus", "bolt", "panek car sharing", "INNOGYGO",
@@ -62,12 +62,12 @@ class TransactionCategorizer:
 
             ],
             "Car Expenses": [
-                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia", "JAROSLAW KOC HERMES", "SPP"
+                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia", "JAROSLAW KOC HERMES", "SPP", "ORLEN POL"
             ],
             
             # Shopping
             "Online Shopping": [
-                "media markt", "allegro.pl", "PAYPAL *FREELANCER", "Sonic toothbrush", 
+                "media markt", "allegro.pl", "PAYPAL *FREELANCER", "Sonic toothbrush", "PAYU*ALLEGRO"
             ],
             "Clothes" : [
                 "DECATHLON", "INTERSPORT POLSKA", "EOBUWIE.PL",
@@ -93,7 +93,7 @@ class TransactionCategorizer:
             ],
             
             # Housing
-            "Accommodation": [
+            "Travel Accomodation": [
                 "WILLA ELA MONIKA URBANS",
             ],
             "Rent": [
@@ -139,7 +139,7 @@ class TransactionCategorizer:
                 "Netflix Payment", "*GOODGAME", 
             ],
             "Outdoor Activities": [
-                "kinoteka multiplex sp.", "laczynaspilka.pl", "Suntago", "Studio Tanca Agni30282", "PELNA KULTURA",
+                "kinoteka multiplex sp.", "laczynaspilka.pl", "Suntago", "Studio Tanca Agni30282", "PELNA KULTURA", "PADDLE.NET"
             ],
             
             # Miscellaneous

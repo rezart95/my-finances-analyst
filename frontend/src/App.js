@@ -69,183 +69,203 @@ function Dashboard() {
     }
   }, [token]);
 
-  // Calculate KPIs
-  const totalSpent = data.reduce((sum, tx) => sum + (tx.amount_spent || 0), 0);
-  const totalReceived = data.reduce((sum, tx) => sum + (tx.amount_received || 0), 0);
-  const netAmount = totalReceived - totalSpent;
-  const transactionCount = data.length;
+  // Filter data for complete years (2020 and 2021)
+  const data2020 = data.filter(tx => tx.transaction_date && tx.transaction_date.startsWith('2020'));
+  const data2021 = data.filter(tx => tx.transaction_date && tx.transaction_date.startsWith('2021'));
+  
+  // Calculate main KPIs for both years
+  const totalSpent2020 = data2020.reduce((sum, tx) => sum + (tx.amount_spent || 0), 0);
+  const totalSpent2021 = data2021.reduce((sum, tx) => sum + (tx.amount_spent || 0), 0);
+  const spendingIncrease = totalSpent2021 - totalSpent2020;
+  const spendingIncreasePercent = totalSpent2020 > 0 ? ((spendingIncrease / totalSpent2020) * 100) : 0;
 
-  // Daily transaction frequency
-  const dailyFrequency = {};
-  data.forEach(tx => {
-    if (tx.transaction_date) {
-      const date = tx.transaction_date;
-      dailyFrequency[date] = (dailyFrequency[date] || 0) + 1;
-    }
-  });
-  const dailyFrequencyChart = Object.entries(dailyFrequency)
-    .map(([date, count]) => ({ date, transactions: count }))
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(-30); // Last 30 days
-
-  // Overall spending trend from earliest to latest date
-  const spendingTrend = {};
-  data.forEach(tx => {
-    if (tx.transaction_date && tx.amount_spent) {
-      const date = tx.transaction_date;
-      spendingTrend[date] = (spendingTrend[date] || 0) + tx.amount_spent;
-    }
-  });
-
-  const spendingTrendChart = Object.entries(spendingTrend)
-    .map(([date, amount]) => ({
-      date,
-      amount: Math.round(amount * 100) / 100
-    }))
-    .sort((a, b) => a.date.localeCompare(b.date));
-
-  // Transaction type breakdown
-  const typeData = {};
-  data.forEach(tx => {
-    if (tx.transaction_type && tx.amount_spent) {
-      typeData[tx.transaction_type] = (typeData[tx.transaction_type] || 0) + tx.amount_spent;
-    }
-  });
-  const typeChartData = Object.entries(typeData)
-    .map(([type, amount]) => ({ name: type, value: Math.round(amount * 100) / 100 }))
-    .sort((a, b) => b.value - a.value);
-
-  // Category analysis using actual category field from database
-  const categorySpending = {};
-  const categoryIncome = {};
-  data.forEach(tx => {
-    if (tx.category) {
-      const category = tx.category;
-
-      // Track spending by category
-      if (tx.amount_spent) {
-        categorySpending[category] = (categorySpending[category] || 0) + tx.amount_spent;
+  // **1. Year-over-Year Category Price Analysis**
+  const categoryAnalysis = {};
+  
+  // Process 2020 data
+  data2020.forEach(tx => {
+    if (tx.category && tx.amount_spent) {
+      if (!categoryAnalysis[tx.category]) {
+        categoryAnalysis[tx.category] = { spending2020: 0, spending2021: 0, count2020: 0, count2021: 0 };
       }
-
-      // Track income by category
-      if (tx.amount_received) {
-        categoryIncome[category] = (categoryIncome[category] || 0) + tx.amount_received;
+      categoryAnalysis[tx.category].spending2020 += tx.amount_spent;
+      categoryAnalysis[tx.category].count2020 += 1;
+    }
+  });
+  
+  // Process 2021 data
+  data2021.forEach(tx => {
+    if (tx.category && tx.amount_spent) {
+      if (!categoryAnalysis[tx.category]) {
+        categoryAnalysis[tx.category] = { spending2020: 0, spending2021: 0, count2020: 0, count2021: 0 };
       }
+      categoryAnalysis[tx.category].spending2021 += tx.amount_spent;
+      categoryAnalysis[tx.category].count2021 += 1;
     }
   });
 
-  // Prepare data for spending categories chart
-  const spendingChartData = Object.entries(categorySpending)
-    .map(([category, amount]) => ({ name: category, value: Math.round(amount * 100) / 100 }))
-    .sort((a, b) => b.value - a.value);
+  // Calculate price increases by category
+  const priceIncreaseByCategory = Object.entries(categoryAnalysis)
+    .map(([category, data]) => {
+      const avg2020 = data.count2020 > 0 ? data.spending2020 / data.count2020 : 0;
+      const avg2021 = data.count2021 > 0 ? data.spending2021 / data.count2021 : 0;
+      const increasePercent = avg2020 > 0 ? ((avg2021 - avg2020) / avg2020) * 100 : 0;
+      
+      return {
+        category,
+        avg2020: Math.round(avg2020 * 100) / 100,
+        avg2021: Math.round(avg2021 * 100) / 100,
+        increasePercent: Math.round(increasePercent * 100) / 100,
+        totalSpent2020: Math.round(data.spending2020 * 100) / 100,
+        totalSpent2021: Math.round(data.spending2021 * 100) / 100,
+        transactions2020: data.count2020,
+        transactions2021: data.count2021
+      };
+    })
+    .filter(item => item.transactions2020 >= 3 && item.transactions2021 >= 3) // Only categories with sufficient data
+    .sort((a, b) => Math.abs(b.increasePercent) - Math.abs(a.increasePercent));
 
-  // Transaction frequency by category
-  const categoryFrequency = {};
-  data.forEach(tx => {
-    if (tx.category) {
-      categoryFrequency[tx.category] = (categoryFrequency[tx.category] || 0) + 1;
-    }
-  });
+  // **2. Merchant Price Comparison (Top merchants only)**
+  const merchantAnalysis = {};
+  
+  // Helper function to clean merchant names
+  const cleanMerchantName = (description) => {
+    if (!description) return 'Unknown';
+    
+    let cleaned = description.toUpperCase();
+    
+    // Group similar merchants
+    if (cleaned.includes('MCDONALDS') || cleaned.includes('MC DONALDS')) return 'McDonald\'s';
+    if (cleaned.includes('ZABKA')) return 'Żabka';
+    if (cleaned.includes('KFC')) return 'KFC';
+    if (cleaned.includes('LIDL')) return 'Lidl';
+    if (cleaned.includes('BIEDRONKA')) return 'Biedronka';
+    if (cleaned.includes('IKEA')) return 'IKEA';
+    if (cleaned.includes('MEDIA MARKT')) return 'Media Markt';
+    if (cleaned.includes('STARBUCKS')) return 'Starbucks';
+    if (cleaned.includes('SUBWAY')) return 'Subway';
+    if (cleaned.includes('BOLT')) return 'Bolt';
+    if (cleaned.includes('WIZZ AIR') || cleaned.includes('WIZZAIR')) return 'Wizz Air';
+    
+    // Return first 15 characters for other merchants
+    return cleaned.substring(0, 15);
+  };
 
-  const frequencyChartData = Object.entries(categoryFrequency)
-    .map(([category, count]) => ({ category, transactions: count }))
-    .sort((a, b) => b.transactions - a.transactions);
-
-  // Largest individual transactions (spending only)
-  const largestTransactions = data
-    .filter(tx => tx.amount_spent)
-    .map(tx => ({
-      description: (tx.description || tx.beneficiary || 'N/A').substring(0, 30), // Truncate for chart
-      amount: tx.amount_spent
-    }))
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, 10);
-
-  // Top spending by description (merchant/store)
-  const descriptionData = {};
-  data.forEach(tx => {
+  // Process all transactions for merchant analysis
+  [...data2020, ...data2021].forEach(tx => {
     if (tx.description && tx.amount_spent) {
-      // Clean up description for better grouping (remove location details)
-      let cleanDesc = tx.description;
-      // Remove common location patterns
-      cleanDesc = cleanDesc.replace(/\s+\d+\s+[A-Za-z\s]+$/, ''); // Remove "38 Warszaw" type endings
-      cleanDesc = cleanDesc.replace(/\s+Z\d+\s+K\.\d+\s+[A-Z\s]+$/, ''); // Remove "Z6860 K.1 WARSZAW" type endings
-      cleanDesc = cleanDesc.replace(/\s+\d{4}X+\d{4}$/, ''); // Remove card number endings
+      const merchant = cleanMerchantName(tx.description);
+      const year = tx.transaction_date.startsWith('2020') ? '2020' : '2021';
       
-      // Group similar merchants
-      if (cleanDesc.toLowerCase().includes('mcdonalds') || cleanDesc.toLowerCase().includes('mc donalds')) {
-        cleanDesc = 'McDonalds';
-      } else if (cleanDesc.toLowerCase().includes('zabka')) {
-        cleanDesc = 'Żabka';
-      } else if (cleanDesc.toLowerCase().includes('kfc')) {
-        cleanDesc = 'KFC';
-      } else if (cleanDesc.toLowerCase().includes('flixbus')) {
-        cleanDesc = 'Flixbus';
-      } else if (cleanDesc.toLowerCase().includes('wizz air') || cleanDesc.toLowerCase().includes('wizzair')) {
-        cleanDesc = 'Wizz Air';
-      } else if (cleanDesc.toLowerCase().includes('jana pawła ii') || cleanDesc.toLowerCase().includes('jana pawla ii')) {
-        cleanDesc = 'Jana Pawła II';
-      } else if (cleanDesc.toLowerCase().includes('fhg')) {
-        cleanDesc = 'FHG';
+      if (!merchantAnalysis[merchant]) {
+        merchantAnalysis[merchant] = { 
+          spending2020: 0, spending2021: 0, 
+          count2020: 0, count2021: 0,
+          category: tx.category 
+        };
       }
       
-      descriptionData[cleanDesc] = (descriptionData[cleanDesc] || 0) + tx.amount_spent;
-    }
-  });
-  const topDescriptions = Object.entries(descriptionData)
-    .map(([description, amount]) => ({ description, amount: Math.round(amount * 100) / 100 }))
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, 10);
-
-  // Income vs Expenses trend (daily data)
-  const incomeExpenseTrend = {};
-  data.forEach(tx => {
-    if (tx.transaction_date) {
-      const date = tx.transaction_date;
-      if (!incomeExpenseTrend[date]) {
-        incomeExpenseTrend[date] = { income: 0, expenses: 0 };
-      }
-      if (tx.amount_received) {
-        incomeExpenseTrend[date].income += tx.amount_received;
-      }
-      if (tx.amount_spent) {
-        incomeExpenseTrend[date].expenses += tx.amount_spent;
+      if (year === '2020') {
+        merchantAnalysis[merchant].spending2020 += tx.amount_spent;
+        merchantAnalysis[merchant].count2020 += 1;
+      } else {
+        merchantAnalysis[merchant].spending2021 += tx.amount_spent;
+        merchantAnalysis[merchant].count2021 += 1;
       }
     }
   });
 
-  const incomeExpenseTrendChart = Object.entries(incomeExpenseTrend)
-    .map(([date, amounts]) => ({
-      date,
-      income: Math.round(amounts.income * 100) / 100,
-      expenses: Math.round(amounts.expenses * 100) / 100
+  const merchantPriceComparison = Object.entries(merchantAnalysis)
+    .map(([merchant, data]) => {
+      const avg2020 = data.count2020 > 0 ? data.spending2020 / data.count2020 : 0;
+      const avg2021 = data.count2021 > 0 ? data.spending2021 / data.count2021 : 0;
+      const increasePercent = avg2020 > 0 ? ((avg2021 - avg2020) / avg2020) * 100 : 0;
+      
+      return {
+        merchant,
+        avg2020: Math.round(avg2020 * 100) / 100,
+        avg2021: Math.round(avg2021 * 100) / 100,
+        increasePercent: Math.round(increasePercent * 100) / 100,
+        category: data.category,
+        totalTransactions: data.count2020 + data.count2021
+      };
+    })
+    .filter(item => item.totalTransactions >= 6 && item.avg2020 > 0 && item.avg2021 > 0)
+    .sort((a, b) => Math.abs(b.increasePercent) - Math.abs(a.increasePercent))
+    .slice(0, 12);
+
+  // **3. Monthly Spending Trend Comparison**
+  const monthlySpending = {};
+  
+  // Initialize all months
+  for (let year of [2020, 2021]) {
+    for (let month = 1; month <= 12; month++) {
+      const monthKey = `${year}-${month.toString().padStart(2, '0')}`;
+      monthlySpending[monthKey] = 0;
+    }
+  }
+  
+  // Aggregate spending by month
+  [...data2020, ...data2021].forEach(tx => {
+    if (tx.transaction_date && tx.amount_spent) {
+      const monthKey = tx.transaction_date.substring(0, 7); // YYYY-MM
+      if (monthlySpending.hasOwnProperty(monthKey)) {
+        monthlySpending[monthKey] += tx.amount_spent;
+      }
+    }
+  });
+
+  const monthlyTrendData = Object.entries(monthlySpending)
+    .map(([month, amount]) => ({
+      month: month.substring(5) + '/' + month.substring(0, 4), // MM/YYYY format
+      year: month.substring(0, 4),
+      amount: Math.round(amount * 100) / 100,
+      fullDate: month
     }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => a.fullDate.localeCompare(b.fullDate));
 
-  // Average transaction amounts by type (fixed)
-  const avgTransactionAmounts = {};
-  const transactionCounts = {};
-  data.forEach(tx => {
-    if (tx.transaction_type && (tx.amount_spent || tx.amount_received)) {
-      const amount = tx.amount_spent || tx.amount_received || 0;
-      if (amount > 0) { // Only count transactions with positive amounts
-        if (!avgTransactionAmounts[tx.transaction_type]) {
-          avgTransactionAmounts[tx.transaction_type] = 0;
-          transactionCounts[tx.transaction_type] = 0;
-        }
-        avgTransactionAmounts[tx.transaction_type] += amount;
-        transactionCounts[tx.transaction_type] += 1;
+  // **4. Most Impacted Essential Categories**
+  const essentialCategories = ['Groceries', 'Fast Food', 'Transport', 'Utilities', 'Dinner'];
+  const essentialImpactData = priceIncreaseByCategory
+    .filter(item => essentialCategories.includes(item.category))
+    .map(item => ({
+      category: item.category,
+      increase: item.increasePercent,
+      impact: item.increasePercent > 0 ? 'Price Increase' : 'Price Decrease'
+    }));
+
+  // **5. Transaction Volume Changes**
+  const volumeAnalysis = {};
+  
+  // Count transactions by category for both years
+  [...data2020, ...data2021].forEach(tx => {
+    if (tx.category && tx.amount_spent) {
+      const year = tx.transaction_date.startsWith('2020') ? '2020' : '2021';
+      
+      if (!volumeAnalysis[tx.category]) {
+        volumeAnalysis[tx.category] = { count2020: 0, count2021: 0 };
+      }
+      
+      if (year === '2020') {
+        volumeAnalysis[tx.category].count2020 += 1;
+      } else {
+        volumeAnalysis[tx.category].count2021 += 1;
       }
     }
   });
-  const avgAmountChart = Object.entries(avgTransactionAmounts)
-    .map(([type, total]) => ({
-      type: type.length > 20 ? type.substring(0, 20) + '...' : type, // Truncate long type names
-      average: Math.round((total / transactionCounts[type]) * 100) / 100,
-      count: transactionCounts[type]
-    }))
-    .filter(item => item.count > 0) // Only show types with transactions
-    .sort((a, b) => b.average - a.average);
+
+  const volumeChangeData = Object.entries(volumeAnalysis)
+    .map(([category, data]) => {
+      const changePercent = data.count2020 > 0 ? ((data.count2021 - data.count2020) / data.count2020) * 100 : 0;
+      return {
+        category,
+        count2020: data.count2020,
+        count2021: data.count2021,
+        changePercent: Math.round(changePercent * 100) / 100
+      };
+    })
+    .filter(item => item.count2020 >= 3 && item.count2021 >= 3)
+    .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent));
 
   if (loading) {
     return (
@@ -322,46 +342,57 @@ function Dashboard() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd] p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* KPI Cards */}
+        
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">
+            Price Increase Analysis: 2020 vs 2021
+          </h1>
+          <p className="text-lg text-gray-600">
+            Understanding how COVID-19 pandemic affected your spending patterns and costs
+          </p>
+        </div>
+
+        {/* Key Insights KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Spent</p>
-                <p className="text-2xl font-bold text-red-600">{formatCurrency(totalSpent)}</p>
+                <p className="text-sm font-medium text-gray-600">2020 Total Spending</p>
+                <p className="text-2xl font-bold text-blue-600">{formatCurrency(totalSpent2020)}</p>
               </div>
-              <div className="p-3 bg-red-100 rounded-full">
-                <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-3 bg-blue-100 rounded-full">
+                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">2021 Total Spending</p>
+                <p className="text-2xl font-bold text-orange-600">{formatCurrency(totalSpent2021)}</p>
+              </div>
+              <div className="p-3 bg-orange-100 rounded-full">
+                <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-red-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Received</p>
-                <p className="text-2xl font-bold text-green-600">{formatCurrency(totalReceived)}</p>
-              </div>
-              <div className="p-3 bg-green-100 rounded-full">
-                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-gray-600">Net Amount</p>
-                <p className={`text-2xl font-bold ${netAmount >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {formatCurrency(netAmount)}
+                <p className="text-sm font-medium text-gray-600">Total Increase</p>
+                <p className={`text-2xl font-bold ${spendingIncrease >= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  {spendingIncrease >= 0 ? '+' : ''}{formatCurrency(spendingIncrease)}
                 </p>
               </div>
-              <div className="p-3 bg-blue-100 rounded-full">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-3 bg-red-100 rounded-full">
+                <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                 </svg>
               </div>
@@ -371,233 +402,270 @@ function Dashboard() {
           <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Transactions</p>
-                <p className="text-2xl font-bold text-purple-600">{transactionCount}</p>
+                <p className="text-sm font-medium text-gray-600">Spending Increase</p>
+                <p className={`text-2xl font-bold ${spendingIncreasePercent >= 0 ? 'text-red-600' : 'text-green-600'}`}>
+                  {spendingIncreasePercent >= 0 ? '+' : ''}{spendingIncreasePercent.toFixed(1)}%
+                </p>
               </div>
               <div className="p-3 bg-purple-100 rounded-full">
                 <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Charts Row 1 */}
+        {/* Charts Row 1: Category Price Increases and Monthly Trends */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Daily Transaction Frequency */}
+          {/* Category Price Increases */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Daily Transaction Frequency</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={dailyFrequencyChart}>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              📈 Which Categories Got More Expensive?
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">Average transaction amount comparison between 2020 and 2021</p>
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={priceIncreaseByCategory.slice(0, 8)}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="date" />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="transactions" fill="#0078D4" name="Transactions" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Spending by Category */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Spending by Category</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={spendingChartData}
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {spendingChartData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(value) => [formatCurrency(value), 'Amount']} />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Overall Spending Trend - Full Width */}
-        <div className="bg-white rounded-xl shadow-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Overall Spending Trend</h3>
-          <ResponsiveContainer width="100%" height={400}>
-            <LineChart data={spendingTrendChart}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis
-                dataKey="date"
-                angle={-45}
-                textAnchor="end"
-                height={100}
-                interval="preserveStartEnd"
-                tick={{ fontSize: 10 }}
-              />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip
-                formatter={(value) => [formatCurrency(value), 'Amount']}
-                labelFormatter={(date) => `Date: ${date}`}
-              />
-              <Legend />
-              <Line
-                type="monotone"
-                dataKey="amount"
-                stroke="#0078D4"
-                strokeWidth={3}
-                dot={{ fill: '#0078D4', strokeWidth: 2, r: 3 }}
-                activeDot={{ r: 5, stroke: '#0078D4', strokeWidth: 2 }}
-                name="Daily Spending"
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Charts Row 2 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-          {/* Average Transaction Amounts */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Average Transaction Amounts by Type</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={avgAmountChart}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="type"
-                  angle={-45}
-                  textAnchor="end"
-                  height={60}
-                  tick={{ fontSize: 9 }}
+                <XAxis 
+                  dataKey="category" 
+                  angle={-45} 
+                  textAnchor="end" 
+                  height={100} 
+                  tick={{ fontSize: 10 }}
                   interval={0}
                 />
                 <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(value) => [formatCurrency(value), 'Average Amount']} />
+                <Tooltip 
+                  formatter={(value, name) => {
+                    if (name === 'increasePercent') return [`${value}%`, 'Price Change'];
+                    return [formatCurrency(value), name];
+                  }}
+                />
                 <Legend />
-                <Bar dataKey="average" fill="#10B981" name="Average Amount" />
+                <Bar dataKey="avg2020" fill="#3B82F6" name="2020 Avg" />
+                <Bar dataKey="avg2021" fill="#F97316" name="2021 Avg" />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          {/* Transaction Frequency by Category */}
+          {/* Monthly Spending Comparison */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Transaction Frequency by Category</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={frequencyChartData}>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              📅 Monthly Spending: 2020 vs 2021
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">How your monthly spending patterns changed</p>
+            <ResponsiveContainer width="100%" height={350}>
+              <LineChart data={monthlyTrendData}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="category" angle={-45} textAnchor="end" height={80} />
-                <YAxis />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="transactions" fill="#F59E0B" name="Transaction Count" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Charts Row 3 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Income vs Expenses Trend */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Income vs Expenses Trend</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={incomeExpenseTrendChart}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="date"
+                <XAxis 
+                  dataKey="month"
+                  tick={{ fontSize: 10 }}
                   angle={-45}
                   textAnchor="end"
                   height={80}
-                  interval="preserveStartEnd"
-                  tick={{ fontSize: 10 }}
                 />
                 <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip
-                  formatter={(value) => [formatCurrency(value), 'Amount']}
-                  labelFormatter={(date) => `Date: ${date}`}
+                <Tooltip 
+                  formatter={(value) => [formatCurrency(value), 'Amount Spent']}
                 />
                 <Legend />
-                <Line
-                  type="monotone"
-                  dataKey="income"
-                  stroke="#10B981"
+                <Line 
+                  type="monotone" 
+                  dataKey="amount" 
+                  stroke="#3B82F6" 
                   strokeWidth={3}
-                  dot={{ fill: '#10B981', strokeWidth: 2, r: 3 }}
-                  activeDot={{ r: 5, stroke: '#10B981', strokeWidth: 2 }}
-                  name="Income"
-                />
-                <Line
-                  type="monotone"
-                  dataKey="expenses"
-                  stroke="#EF4444"
-                  strokeWidth={3}
-                  dot={{ fill: '#EF4444', strokeWidth: 2, r: 3 }}
-                  activeDot={{ r: 5, stroke: '#EF4444', strokeWidth: 2 }}
-                  name="Expenses"
+                  dot={(props) => {
+                    const { payload } = props;
+                    const color = payload.year === '2020' ? '#3B82F6' : '#F97316';
+                    return <dot {...props} fill={color} stroke={color} strokeWidth={2} r={4} />;
+                  }}
+                  name="Monthly Spending"
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
+        </div>
 
-          {/* Largest Individual Transactions */}
+        {/* Charts Row 2: Merchant Comparison and Essential Categories Impact */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Merchant Price Comparison */}
           <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">Largest Transactions</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={largestTransactions}>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              🏪 Which Stores Raised Prices the Most?
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">Average transaction price changes at your most visited merchants</p>
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={merchantPriceComparison}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="description"
-                  angle={-45}
-                  textAnchor="end"
-                  height={80}
+                <XAxis 
+                  dataKey="merchant" 
+                  angle={-45} 
+                  textAnchor="end" 
+                  height={100} 
                   tick={{ fontSize: 9 }}
                   interval={0}
                 />
                 <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(value) => [formatCurrency(value), 'Amount']} />
+                <Tooltip 
+                  formatter={(value, name) => {
+                    if (name === 'increasePercent') return [`${value}%`, 'Price Change'];
+                    return [formatCurrency(value), name === 'avg2020' ? '2020 Average' : '2021 Average'];
+                  }}
+                />
                 <Legend />
-                <Bar dataKey="amount" fill="#EF4444" name="Transaction Amount" />
+                <Bar dataKey="avg2020" fill="#10B981" name="2020 Price" />
+                <Bar dataKey="avg2021" fill="#EF4444" name="2021 Price" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Essential Categories Impact */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              🛒 Essential Categories Price Impact
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">How essential daily spending categories were affected</p>
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={essentialImpactData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="category" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 12 }} />
+                <Tooltip formatter={(value) => [`${value}%`, 'Price Change']} />
+                <Legend />
+                <Bar 
+                  dataKey="increase" 
+                  fill={(entry) => entry > 0 ? "#EF4444" : "#10B981"}
+                  name="Price Change %"
+                >
+                  {essentialImpactData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.increase > 0 ? "#EF4444" : "#10B981"} />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Recent Transactions */}
+        {/* Charts Row 3: Transaction Volume Changes */}
+        <div className="grid grid-cols-1 gap-6">
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              📊 Did You Change Your Shopping Habits?
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">Transaction volume changes by category (behavior adaptation to price increases)</p>
+            <ResponsiveContainer width="100%" height={400}>
+              <BarChart data={volumeChangeData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis 
+                  dataKey="category" 
+                  angle={-45} 
+                  textAnchor="end" 
+                  height={80} 
+                  tick={{ fontSize: 11 }}
+                />
+                <YAxis tick={{ fontSize: 12 }} />
+                <Tooltip 
+                  formatter={(value, name) => {
+                    if (name === 'changePercent') return [`${value}%`, 'Volume Change'];
+                    return [value, name === 'count2020' ? '2020 Transactions' : '2021 Transactions'];
+                  }}
+                />
+                <Legend />
+                <Bar dataKey="count2020" fill="#3B82F6" name="2020 Transactions" />
+                <Bar dataKey="count2021" fill="#F97316" name="2021 Transactions" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Summary Insights */}
         <div className="bg-white rounded-xl shadow-lg p-6">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Transactions</h3>
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">
+            💡 Key Business Insights
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h4 className="font-semibold text-blue-800 mb-2">Overall Impact</h4>
+              <p className="text-sm text-blue-700">
+                Your total spending {spendingIncreasePercent >= 0 ? 'increased' : 'decreased'} by{' '}
+                <span className="font-bold">{Math.abs(spendingIncreasePercent).toFixed(1)}%</span> from 2020 to 2021,
+                representing a <span className="font-bold">{formatCurrency(Math.abs(spendingIncrease))}</span> change.
+              </p>
+            </div>
+            
+            <div className="bg-orange-50 p-4 rounded-lg">
+              <h4 className="font-semibold text-orange-800 mb-2">Most Affected Category</h4>
+              <p className="text-sm text-orange-700">
+                {priceIncreaseByCategory.length > 0 ? (
+                  <>
+                    <span className="font-bold">{priceIncreaseByCategory[0].category}</span> saw the biggest change with{' '}
+                    <span className="font-bold">
+                      {priceIncreaseByCategory[0].increasePercent > 0 ? '+' : ''}
+                      {priceIncreaseByCategory[0].increasePercent.toFixed(1)}%
+                    </span> price change per transaction.
+                  </>
+                ) : (
+                  'Not enough data for category analysis.'
+                )}
+              </p>
+            </div>
+            
+            <div className="bg-green-50 p-4 rounded-lg">
+              <h4 className="font-semibold text-green-800 mb-2">Behavioral Changes</h4>
+              <p className="text-sm text-green-700">
+                {volumeChangeData.length > 0 ? (
+                  <>
+                    You {volumeChangeData[0].changePercent > 0 ? 'increased' : 'decreased'} your{' '}
+                    <span className="font-bold">{volumeChangeData[0].category}</span> transactions by{' '}
+                    <span className="font-bold">{Math.abs(volumeChangeData[0].changePercent).toFixed(1)}%</span>,
+                    suggesting adaptation to market changes.
+                  </>
+                ) : (
+                  'Transaction patterns remained relatively stable.'
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Detailed Data Table */}
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">📋 Detailed Category Analysis</h3>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">2020 Avg</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">2021 Avg</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price Change</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">2020 Total</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">2021 Total</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {data.slice(-5).reverse().map((tx, index) => (
+                {priceIncreaseByCategory.slice(0, 10).map((item, index) => (
                   <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {tx.transaction_date || 'N/A'}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                      {item.category}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {tx.description || tx.beneficiary || 'N/A'}
+                      {formatCurrency(item.avg2020)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {formatCurrency(item.avg2021)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      {tx.amount_spent ? (
-                        <span className="text-red-600">-{formatCurrency(tx.amount_spent)}</span>
-                      ) : tx.amount_received ? (
-                        <span className="text-green-600">+{formatCurrency(tx.amount_received)}</span>
-                      ) : (
-                        'N/A'
-                      )}
+                      <span className={`${item.increasePercent >= 0 ? 'text-red-600' : 'text-green-600'} font-medium`}>
+                        {item.increasePercent >= 0 ? '+' : ''}{item.increasePercent.toFixed(1)}%
+                      </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {tx.transaction_type || 'N/A'}
+                      {formatCurrency(item.totalSpent2020)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {formatCurrency(item.totalSpent2021)}
                     </td>
                   </tr>
                 ))}
