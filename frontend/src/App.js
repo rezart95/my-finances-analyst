@@ -381,7 +381,7 @@ function Dashboard() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0078D4] mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#6366F1] mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading 2020-2021 spending analysis...</p>
         </div>
       </div>
@@ -409,7 +409,7 @@ function Dashboard() {
                     alert('❌ Backend not reachable. Check if server is running.');
                   }
                 }}
-                className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                className="px-4 py-2 bg-[#6366F1] text-white rounded hover:bg-[#4F46E5] transition-colors"
               >
                 Test Backend Connection
               </button>
@@ -432,13 +432,13 @@ function Dashboard() {
                     }
                   }
                 }}
-                className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition-colors"
+                className="px-4 py-2 bg-[#8B5CF6] text-white rounded hover:bg-[#7C3AED] transition-colors"
               >
                 Test Curated Endpoint
               </button>
               <button
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+                className="px-4 py-2 bg-[#06B6D4] text-white rounded hover:bg-[#0891B2] transition-colors"
               >
                 Retry Dashboard
               </button>
@@ -468,56 +468,56 @@ function Dashboard() {
 
         {/* Key 2020-2021 Comparison KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#6366F1]">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">2020 Total Spending</p>
-                <p className="text-2xl font-bold text-blue-600">{formatCurrency(totalSpent2020)}</p>
+                <p className="text-2xl font-bold text-[#6366F1]">{formatCurrency(totalSpent2020)}</p>
               </div>
-              <div className="p-3 bg-blue-100 rounded-full">
-                <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-3 bg-[#6366F1] bg-opacity-10 rounded-full">
+                <svg className="w-6 h-6 text-[#6366F1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#8B5CF6]">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">2021 Total Spending</p>
-                <p className="text-2xl font-bold text-purple-600">{formatCurrency(totalSpent2021)}</p>
+                <p className="text-2xl font-bold text-[#8B5CF6]">{formatCurrency(totalSpent2021)}</p>
               </div>
-              <div className="p-3 bg-purple-100 rounded-full">
-                <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-3 bg-[#8B5CF6] bg-opacity-10 rounded-full">
+                <svg className="w-6 h-6 text-[#8B5CF6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#06B6D4]">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Rent as % of Salary (2021)</p>
-                <p className="text-2xl font-bold text-indigo-600">{salaryVsRentAnalysis.rentPercentage2021.toFixed(1)}%</p>
+                <p className="text-2xl font-bold text-[#06B6D4]">{salaryVsRentAnalysis.rentPercentage2021.toFixed(1)}%</p>
               </div>
-              <div className="p-3 bg-indigo-100 rounded-full">
-                <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-3 bg-[#06B6D4] bg-opacity-10 rounded-full">
+                <svg className="w-6 h-6 text-[#06B6D4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#F59E0B]">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Transactions (2020-2021)</p>
-                <p className="text-2xl font-bold text-orange-600">{rawData2020.length + rawData2021.length}</p>
+                <p className="text-2xl font-bold text-[#F59E0B]">{rawData2020.length + rawData2021.length}</p>
               </div>
-              <div className="p-3 bg-orange-100 rounded-full">
-                <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-3 bg-[#F59E0B] bg-opacity-10 rounded-full">
+                <svg className="w-6 h-6 text-[#F59E0B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -587,8 +587,8 @@ function Dashboard() {
                   }}
                 />
                 <Legend />
-                <Bar dataKey="avg2020" fill="#2563EB" name="2020 Avg" />
-                <Bar dataKey="avg2021" fill="#059669" name="2021 Avg" />
+                <Bar dataKey="avg2020" fill="#6366F1" name="2020 Avg" />
+                <Bar dataKey="avg2021" fill="#8B5CF6" name="2021 Avg" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -623,7 +623,7 @@ function Dashboard() {
                 <Legend />
                 <Bar
                   dataKey="frequency"
-                  fill="#2563EB"
+                  fill="#06B6D4"
                   name="Transaction Count"
                 />
               </BarChart>
@@ -828,16 +828,16 @@ function Dashboard() {
                   }}
                 />
                 <Legend />
-                <Bar yAxisId="amount" dataKey="salary" fill="#059669" name="Salary" />
+                <Bar yAxisId="amount" dataKey="salary" fill="#06B6D4" name="Salary" />
                 <Bar yAxisId="amount" dataKey="rent" fill="#F59E0B" name="Rent" />
                 <Line
                   yAxisId="percentage"
                   type="monotone"
                   dataKey="rentPercentage"
-                  stroke="#7C3AED"
+                  stroke="#EC4899"
                   strokeWidth={3}
                   name="Rent % of Salary"
-                  dot={{ fill: '#7C3AED', strokeWidth: 2, r: 6 }}
+                  dot={{ fill: '#EC4899', strokeWidth: 2, r: 6 }}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -860,39 +860,39 @@ function Dashboard() {
             💡 2020 vs 2021 Spending Insights
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-blue-800 mb-2">Overall Spending Trend</h4>
-              <p className="text-sm text-blue-700">
+            <div className="bg-[#6366F1] bg-opacity-10 p-4 rounded-lg">
+              <h4 className="font-semibold text-[#6366F1] mb-2">Overall Spending Trend</h4>
+              <p className="text-sm text-[#6366F1]">
                 Total spending {spendingChange2021 >= 0 ? 'increased' : 'decreased'} by{' '}
                 <span className="font-bold">{Math.abs(spendingChange2021).toFixed(1)}%</span> from 2020 to 2021,
                 reflecting post-pandemic economic recovery.
               </p>
             </div>
 
-            <div className="bg-green-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-green-800 mb-2">Top Transaction Frequencies</h4>
-              <p className="text-sm text-green-700">
+            <div className="bg-[#8B5CF6] bg-opacity-10 p-4 rounded-lg">
+              <h4 className="font-semibold text-[#8B5CF6] mb-2">Top Transaction Frequencies</h4>
+              <p className="text-sm text-[#8B5CF6]">
                 {topFrequencyMerchants.length > 0 ? `BOLT leads with ${topFrequencyMerchants[0]?.frequency} transactions, followed by BIEDRONKA with ${topFrequencyMerchants[1]?.frequency} transactions, showing your most frequently used services.` : 'Transaction frequency analysis shows your spending patterns.'}
               </p>
             </div>
 
-            <div className="bg-orange-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-orange-800 mb-2">Grocery Market Leaders</h4>
-              <p className="text-sm text-orange-700">
+            <div className="bg-[#06B6D4] bg-opacity-10 p-4 rounded-lg">
+              <h4 className="font-semibold text-[#06B6D4] mb-2">Grocery Market Leaders</h4>
+              <p className="text-sm text-[#06B6D4]">
                 {shopAnalysis.filter(s => s.category === 'Groceries').length > 0 ? `Biedronka leads grocery spending with ${formatCurrency(shopAnalysis.filter(s => s.category === 'Groceries')[0]?.spending2021 || 0)} in 2021.` : 'Grocery spending shows stable patterns with established market leaders.'}
               </p>
             </div>
 
-            <div className="bg-purple-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-purple-800 mb-2">Pandemic Purchases</h4>
-              <p className="text-sm text-purple-700">
+            <div className="bg-[#F59E0B] bg-opacity-10 p-4 rounded-lg">
+              <h4 className="font-semibold text-[#F59E0B] mb-2">Pandemic Purchases</h4>
+              <p className="text-sm text-[#F59E0B]">
                 Medical expenses, furniture, and online shopping surged in 2020 for WFH setup, with ${formatCurrency(pandemicPurchasesData.reduce((sum, item) => sum + item.spending2020, 0))} spent vs ${formatCurrency(pandemicPurchasesData.reduce((sum, item) => sum + item.spending2021, 0))} in 2021.
               </p>
             </div>
 
-            <div className="bg-yellow-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-yellow-800 mb-2">High-Frequency Consumption</h4>
-              <p className="text-sm text-yellow-700">
+            <div className="bg-[#EC4899] bg-opacity-10 p-4 rounded-lg">
+              <h4 className="font-semibold text-[#EC4899] mb-2">High-Frequency Consumption</h4>
+              <p className="text-sm text-[#EC4899]">
                 Fast food, restaurants, drinks, and groceries show lockdown impact with ${formatCurrency(highFrequencyConsumptionData.reduce((sum, item) => sum + item.spending2020, 0))} in 2020 vs ${formatCurrency(highFrequencyConsumptionData.reduce((sum, item) => sum + item.spending2021, 0))} in 2021.
               </p>
             </div>
@@ -1088,8 +1088,8 @@ function MainApp() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd]">
         <header className="bg-white shadow-sm border-b w-full flex items-center justify-between h-14 px-4 sm:px-6 lg:px-8">
-          <h1 className="text-xl font-bold text-[#0078D4] flex-shrink-0 text-left">Bank Transactions Scraper</h1>
-          <button onClick={() => setShowAbout(false)} className="px-3 py-1 rounded bg-[#0078D4] text-white font-semibold hover:bg-[#005A9E] transition-colors">Back</button>
+          <h1 className="text-xl font-bold text-[#6366F1] flex-shrink-0 text-left">Bank Transactions Scraper</h1>
+          <button onClick={() => setShowAbout(false)} className="px-3 py-1 rounded bg-[#6366F1] text-white font-semibold hover:bg-[#4F46E5] transition-colors">Back</button>
         </header>
         <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <AboutPage />
@@ -1103,35 +1103,35 @@ function MainApp() {
       <header className="bg-white shadow-sm border-b w-full">
         <div className="flex items-center justify-between h-14 px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex-1 flex items-center h-full">
-            <h1 className="text-xl font-bold text-[#0078D4] flex-shrink-0 text-left flex items-center gap-2">
+            <h1 className="text-xl font-bold text-[#6366F1] flex-shrink-0 text-left flex items-center gap-2">
               {/* Classic zooming lens (magnifying glass) icon */}
-              <svg className="w-6 h-6 text-[#0078D4]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7">
-                <circle cx="11" cy="11" r="7" stroke="#0078D4" strokeWidth="1.7" fill="none" />
-                <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="#0078D4" strokeWidth="1.7" strokeLinecap="round" />
+              <svg className="w-6 h-6 text-[#6366F1]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7">
+                <circle cx="11" cy="11" r="7" stroke="#6366F1" strokeWidth="1.7" fill="none" />
+                <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="#6366F1" strokeWidth="1.7" strokeLinecap="round" />
               </svg>
               My Finances Auditor
             </h1>
           </div>
           <div className="flex items-center space-x-4 h-full">
-            <button onClick={() => setShowAbout(true)} className="px-3 py-1 rounded bg-[#eaf1fb] text-[#0078D4] font-semibold hover:bg-[#0078D4] hover:text-white transition-colors border border-[#0078D4] h-8 flex items-center">About</button>
-            <div className="flex items-center space-x-2 px-3 py-1 bg-[#eaf1fb] text-[#0078D4] font-semibold border border-[#0078D4] rounded h-8">
+            <button onClick={() => setShowAbout(true)} className="px-3 py-1 rounded bg-[#6366F1] bg-opacity-10 text-[#6366F1] font-semibold hover:bg-[#6366F1] hover:text-white transition-colors border border-[#6366F1] h-8 flex items-center">About</button>
+            <div className="flex items-center space-x-2 px-3 py-1 bg-[#6366F1] bg-opacity-10 text-[#6366F1] font-semibold border border-[#6366F1] rounded h-8">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
               <span className="text-sm">{user}</span>
             </div>
-            <button onClick={logout} className="px-3 py-1 rounded bg-[#0078D4] text-white font-semibold hover:bg-[#005A9E] transition-colors h-8 flex items-center">Logout</button>
+            <button onClick={logout} className="px-3 py-1 rounded bg-[#6366F1] text-white font-semibold hover:bg-[#4F46E5] transition-colors h-8 flex items-center">Logout</button>
           </div>
         </div>
         {/* Minimalistic pill tab switcher, centered to the card/main content area */}
         <div className="flex justify-center w-full mt-1">
           <div className="max-w-2xl w-full flex justify-center mx-auto">
-            <div className="flex bg-[#eaf1fb] rounded-full p-1 shadow-inner">
+            <div className="flex bg-[#6366F1] bg-opacity-10 rounded-full p-1 shadow-inner">
               <button
                 className={`px-5 py-1 rounded-full font-semibold transition-colors duration-200 focus:outline-none ${
                   activeTab === 'processor'
-                    ? 'bg-[#0078D4] text-white shadow-lg'
-                    : 'text-[#0078D4] hover:bg-[#dbeafe]'
+                    ? 'bg-[#6366F1] text-white shadow-lg'
+                    : 'text-[#6366F1] hover:bg-[#6366F1] hover:bg-opacity-20'
                 }`}
                 onClick={() => setActiveTab('processor')}
               >
@@ -1140,8 +1140,8 @@ function MainApp() {
               <button
                 className={`px-5 py-1 rounded-full font-semibold transition-colors duration-200 focus:outline-none ml-2 ${
                   activeTab === 'dashboard'
-                    ? 'bg-[#0078D4] text-white shadow-lg'
-                    : 'text-[#0078D4] hover:bg-[#dbeafe]'
+                    ? 'bg-[#6366F1] text-white shadow-lg'
+                    : 'text-[#6366F1] hover:bg-[#6366F1] hover:bg-opacity-20'
                 }`}
                 onClick={() => setActiveTab('dashboard')}
               >
