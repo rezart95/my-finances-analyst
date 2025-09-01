@@ -456,14 +456,14 @@ function Dashboard() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            📊 2020 vs 2021 Spending Analysis
+            My 2020 vs 2021 Spending Analysis
           </h1>
           <p className="text-lg text-gray-600 mb-2">
-            Comprehensive comparison of essential spending patterns during pandemic recovery
+            Comprehensive comparison of essential spending patterns during my life in Warsaw, Poland
           </p>
-          <p className="text-sm text-gray-500">
+          {/* <p className="text-sm text-gray-500">
             Analyzing {data2020.length + data2021.length} transactions from {rawData2020.length + rawData2021.length} total records (filtered for essential categories)
-          </p>
+          </p> */}
         </div>
 
         {/* Key 2020-2021 Comparison KPIs */}
@@ -499,10 +499,8 @@ function Dashboard() {
           <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Rent as % of Salary</p>
+                <p className="text-sm font-medium text-gray-600">Rent as % of Salary (2021)</p>
                 <p className="text-2xl font-bold text-indigo-600">{salaryVsRentAnalysis.rentPercentage2021.toFixed(1)}%</p>
-                <p className="text-xs text-gray-500">2021: {formatCurrency(salaryVsRentAnalysis.rent2021)} rent / {formatCurrency(salaryVsRentAnalysis.salary2021)} salary</p>
-                <p className="text-xs text-gray-400 mt-1">2020: {salaryVsRentAnalysis.rentPercentage2020.toFixed(1)}% ({formatCurrency(salaryVsRentAnalysis.rent2020)} / {formatCurrency(salaryVsRentAnalysis.salary2020)})</p>
               </div>
               <div className="p-3 bg-indigo-100 rounded-full">
                 <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -515,10 +513,8 @@ function Dashboard() {
           <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Total Transactions 2020-2021</p>
+                <p className="text-sm font-medium text-gray-600">Transactions (2020-2021)</p>
                 <p className="text-2xl font-bold text-orange-600">{rawData2020.length + rawData2021.length}</p>
-                <p className="text-xs text-gray-500">{rawData2020.length} in 2020 + {rawData2021.length} in 2021</p>
-                <p className="text-xs text-gray-400 mt-1">Analyzing: {data2020.length + data2021.length} filtered transactions</p>
               </div>
               <div className="p-3 bg-orange-100 rounded-full">
                 <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -549,7 +545,8 @@ function Dashboard() {
                 />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip
-                  formatter={(value) => [formatCurrency(value), 'Amount Spent']}
+                  formatter={(value, name) => [formatCurrency(value), 'Monthly Spending']}
+                  labelFormatter={(label) => `Month: ${label}`}
                 />
                 <Legend />
                 <Line
@@ -557,23 +554,8 @@ function Dashboard() {
                   dataKey="amount"
                   stroke="#6366F1"
                   strokeWidth={3}
-                  dot={(props) => {
-                    const { payload } = props;
-                    return payload.year === '2020' ? <dot {...props} fill="#6366F1" stroke="#6366F1" strokeWidth={2} r={4} /> : <div />;
-                  }}
-                  name="2020 Spending"
-                  connectNulls={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="amount"
-                  stroke="#8B5CF6"
-                  strokeWidth={3}
-                  dot={(props) => {
-                    const { payload } = props;
-                    return payload.year === '2021' ? <dot {...props} fill="#8B5CF6" stroke="#8B5CF6" strokeWidth={2} r={4} /> : <div />;
-                  }}
-                  name="2021 Spending"
+                  dot={{ fill: "#6366F1", stroke: "#6366F1", strokeWidth: 2, r: 4 }}
+                  name="Monthly Spending Trend"
                   connectNulls={false}
                 />
               </LineChart>
