@@ -17,17 +17,17 @@ class TransactionCategorizer:
         self.category_mappings = {
             # Food & Dining
             "Fast Food": [
-                "mcdonalds", "kfc", "Subway zlote tarasy", "RESTAURACJA SUBWAY", "kebab king", "SAPKO-KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
+                "mcdonalds", "kfc", "Subway zlote tarasy", "SUBWAY", "kebab king", "SAPKO KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
                 "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "Okienko",
-                "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER POL", "DUY HUNG DAN NGUYEN",
-                "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF", "SKUBACZ.PL", "DONER KEBAP POL"
+                "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER", "DUY HUNG DAN NGUYEN",
+                "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF", "SKUBACZ.PL", "DONER KEBAP", "SAPKO ORDER"
 
             ],
-            "Dinner": [
-                "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "ORZO PEOPLE MUSIC", "U Szwejka", "Jeff's", "MEZZALIANS", "Pizza",
+            "Restaurants": [
+                "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "ORZO PEOPLE MUSIC", "U Szwejka", "JEFF' /GALERIA", "MEZZALIANS", "Pizza",
                 "Leket e pizzes", "TOP RESTAURACJE_MODEL", "RESTAURACJA PAROS", "MEATING POINT", "RISTORANTE SEMOLINO", "SOFRA CAFE & RESTAURANT",
-                "BUBBLE WAFFLE", "BULKA Z MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
-                "PIACH i WODA", "51 TGIF Bill", "SOL Y SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
+                "BUBBLE WAFFLE", "BULKA MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
+                "PIACH i WODA", "51 TGIF Bill", "SOL SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
                 "LOKMA", "Restaurant", "Miss Kimchi", "MUNJA", "AIOLI-CANTINE", "PORTO BELLO", "PIWPAW BEER HEAVEN", "VEGAN RAMEN SHOP",
                 "RESTAURACJA ENJOY", "RESTAURACJA SI", "RESTAURACJA PANKEJK", "BAR GRILL & MORE"
 
@@ -38,7 +38,7 @@ class TransactionCategorizer:
                 "B.O.H.O COFFEE AND BAR", "TEATRO CUBANO", "AD OPERA", "PAWILON", "SZKLANKI", "ESZEWERIA", "SZPRYCER", "PL.2012+",
                 "RAFAL RYCHLEWSKI BAR", "COYOTE BAR", "Alcool Money", "LAKA BAR", "KLUB JAS AND MALGOSIA", "Bulwary Wislane Pawilon",
                 "Szerokie Bary", "BIERHALLE", "COSTA", "Vodka Klar Bar", "Swiat ALKOHOLI", "CROQUE & BEER", "RESORT", "AURA", 
-                "AKWARIUM SKWER HOOVERA", "Ze Ho Ho", "Opera Club", "PO2IOMY", "GREEN CAFFE NERO POL", "PAWILON POL"
+                "AKWARIUM SKWER HOOVERA", "Ze Ho Ho", "Opera Club", "PO2IOMY", "GREEN CAFFE NERO", "PAWILON", "... COFFEE AND BAR"
 
             ],
             "Groceries": [
@@ -46,31 +46,32 @@ class TransactionCategorizer:
                 "miedzy bulkami", "piekarnie lubaszka", "lidl", "carrefour", "ZLOTY ORZECH", "7 days", "Biedronka shopping",
                 "KUCHNIE SWIATA", "VINCENT BOULANGERIE", "CARREFOUR HIPERMARKET", "MANUFAKTURA CUKIERKO", "ZAKLAD CUKIERNICZY",
                 "zakupy biedronka", "SKLEP", "PUTKA SLOMINSKIEGO", "CARREFOUR EXPRESS", "RUCH", "AUTOMATY UVP", "AUTOMATY MM CONCEPT",
-                "TGIF Bill",
+                "TGIF Bill", "BIEDRONKA", "DAYS"
             ],
             
             # Transportation
             "Flights": [
-                "wizz air", "RYANAIR", "TERMINAL POL"
+                "wizz air", "RYANAIR", "TERMINAL"
             ],
             "Transport": [
-                "flixbus", "bolt", "panek car sharing", "INNOGYGO",
+                "flixbus", "bolt", "panek car sharing", "INNOGYGO", "PANEK THANK"
             ],
             "Public Transport": [
                 "mpsa", "biletomat mza", "ticket number", "Bileta Trenit", "20 min N strefa", "bilet.intercity.pl", "AUT BILET",
-                "MENNICA AUTOMAT", "BILETOMAT TW", "jedenslad.pl", "Konstancin-jeziorna", "Mobile-Traffic-Data"
+                "MENNICA AUTOMAT", "BILETOMAT", "jedenslad.pl", "Konstancin-jeziorna", "Mobile-Traffic-Data"
 
             ],
             "Car Expenses": [
-                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia", "JAROSLAW KOC HERMES", "SPP", "ORLEN POL"
+                "lotos", "ORLEN STACJA", "SHELL", "Dotyczy umowy ubezpieczenia", "JAROSLAW KOC HERMES", "SPP", "ORLEN",
+                "OPŁATA DODATKOWA (WND 01327", "HAIR CUT + CAR REPAIR"
             ],
             
             # Shopping
             "Online Shopping": [
-                "media markt", "allegro.pl", "PAYPAL *FREELANCER", "Sonic toothbrush", "PAYU*ALLEGRO"
+                "media markt", "allegro.pl", "PAYPAL *FREELANCER", "SONIC TOOTHBRUSH KOTKU", "ALLEGRO", "ALLEGRO ALLEGRO"
             ],
             "Clothes" : [
-                "DECATHLON", "INTERSPORT POLSKA", "EOBUWIE.PL",
+                "DECATHLON", "INTERSPORT POLSKA", "EOBUWIE",
             ],
             "Furniture & Decoration": [
                 "ikea", "IKEA PILLOW QUILT", "Leroy Merlin", "tiger",
@@ -85,7 +86,7 @@ class TransactionCategorizer:
             ],
             "Medical Expenses": [
                 "CENTRUM DENTAL ESTHETI", "APTEKA", "STOMATOLOGIA LEK.DENT", "ODONTO", "VISION EXPRESS", "SUPER-PHARM",
-                "SYNEVO SP. Z O.O.", "www.medistore.com.pl", "MILY USMIECH", "Ziko Apteka", "DOZ APTEKA DBAM",
+                "SYNEVO", "www.medistore.com.pl", "MILY USMIECH", "Ziko Apteka", "DOZ APTEKA DBAM",
                 "zakład ubezpieczeń społecznych"
             ],
             "Physical Activities": [
@@ -94,7 +95,7 @@ class TransactionCategorizer:
             
             # Housing
             "Travel Accomodation": [
-                "WILLA ELA MONIKA URBANS",
+                "WILLA ELA MONIKA URBANS", "HOSTEL"
             ],
             "Rent": [
                 "Krzysztof Karwowski Olsztyn", "Rent Payment", "Bills Payment", "Media Cost", "Połowa depozytu", "czynsz", "kaucja",
@@ -103,7 +104,7 @@ class TransactionCategorizer:
             # Services
             "Services": [
                 "opłata za wydanie zaświadczenia", "prowizja-transakcja karta", "welcome airport", "poczta polska", "2THELOO",
-                "second payment", "FunFotos", "TERMINAL 1", "Lagardere Duty Free KRK", "AB FOTO", "PP WARSZAWA", "PASSMYINTERVIEW",
+                "second payment", "FunFotos", "TERMINAL 1", "Lagardere Duty Free KRK", "AB FOTO", "PP ST", "PASSMYINTERVIEW",
                 "PRALNIA CHEMICZNA",
             ],
             "Legal Services": [
@@ -120,31 +121,41 @@ class TransactionCategorizer:
             
             # Government & Education
             "Government": [
-                "WYDZ. SPRAW CUDZOZIEMC", "Gmina Miejska", "opłata skarbowa za wydanie zaswiadc zenia o zameldowaniu", "opłata dodatkowa (WND 01327)",
-                "Wydanie karty pobytu", "oplata skarbowa za pelnomocnictwo", "oplata skarbowa od wniosku o udziel enie zezwolenia",
-                "zaświadczenie o niezaleganiu w poda tkach", "Opłata za uwierzytelnienie podpisu", "Opłata za wydanie karty pobytu", "DLSK",
-                "Opłata skarbowa za apostille", "Składka ZUS", "ZUS Contribution",
+            "WYDZ. SPRAW CUDZOZIEMC", 
+            "Gmina Miejska",
+            "Wydanie karty pobytu", 
+            "oplata skarbowa za pelnomocnictwo", 
+            "zaświadczenie o niezaleganiu w poda tkach", 
+            "Opłata za uwierzytelnienie podpisu", 
+            "Opłata za wydanie karty pobytu", "DLSK",
+            "Opłata skarbowa za apostille", "Składka ZUS", "ZUS Contribution",
+            "OPLATA SKARBOWA OD WNIOSKU UDZIEL ENIE ZEZWOLENIA NA POBYT CZASOWY PRACE",
+            "OPŁATA SKARBOWA ZA WYDANIE ZASWIADC ZENIA ZAMELDOWANIU"
             ],
             "Education": [
-                "UDEMY: ONLINE COURSES", "UDEMY ONLINE COURSES", "Czesne Rezart Abazi", "Oplata za powtarzanie szkolenia POW I Rezart Abazi",
-                "oplata za dyplom w jezyku angielski m na studiach I i II stopnia Rezart Abazi", "Czesne Rezart Abazi rata", "PAYSEND",
-                "PAYPAL *FREELANCER", "Czesne semestr letni"
+                "UDEMY", "Czesne Rezart Abazi", 
+                "Oplata za powtarzanie szkolenia POW Rezart Abazi",
+                "oplata za dyplom jezyku angielski na studiach II stopnia Rezart Abazi",
+                "oplata za dyplom jezyku polskim na studiach II stopnia Rezart Abazi", 
+                "Czesne Rezart Abazi rata", "PAYSEND",
+                "PAYPAL *FREELANCER", "Czesne semestr letni",
+                "OPLATA ZA DYPLOM JEZYKU POLSKIM STUDIACH II STOPNIA REZART AB AZI"
             ],
             
             # Utilities & Entertainment
             "Utilities": [
-                "www.upc.pl", "doladowania.play.pl", "orange.pl", "EBS SPOLKA", "DOTPAY.PL" 
+                "www.upc.pl", "doladowania.play.pl", "orange.pl", "EBS SPOLKA", "DOTPAY.PL", "PLAY"
             ],
             "Subscriptions": [
-                "Netflix Payment", "*GOODGAME", 
+                "NETFLIX", "*GOODGAME", 
             ],
             "Outdoor Activities": [
-                "kinoteka multiplex sp.", "laczynaspilka.pl", "Suntago", "Studio Tanca Agni30282", "PELNA KULTURA", "PADDLE.NET"
+                "kinoteka multiplex sp.", "laczynaspilka.pl", "Studio Tanca Agni30282", "PELNA KULTURA", "PADDLE.NET", "SUNTAGO"
             ],
             
             # Miscellaneous
             "Unable to define": [
-                "ASY", "gopos_grupa aib", "HB INVESTMENTS 2 WARSZAW", "*Fundacja Reka", "STUDIO TECNICO ING.", 
+                "ASY", "gopos_grupa aib", "HB INVESTMENTS", "*Fundacja Reka", "STUDIO TECNICO ING", 
                 "JUSTMA SP.Z.O.O.", "Z032", "BABAJAGA Dawid Nowak", "MARTICA Marta Majek", "JOLANTA WISNIEWSKA",
                 "Spoldzielnia Pracy SpecWARSZAW", "LILIYA VIALICHKA",
             ],
@@ -376,6 +387,82 @@ def recategorize_all_transactions(db: Session = None):
         if updated_count > 0:
             db.commit()
             print(f"Re-categorized {updated_count} transactions.")
+        else:
+            print("No transactions needed re-categorization.")
+
+    except Exception as e:
+        print(f"Error re-categorizing transactions: {e}")
+        db.rollback()
+    finally:
+        if db:
+            db.close()
+
+def recategorize_curated_with_full_logic(db: Session = None):
+    """
+    Re-categorize existing curated transactions using BOTH:
+    1. TransactionCategorizer logic (keywords + AI)
+    2. Special handling rules from curate_transactions.py (BLIK, cash withdrawals, internal transfers)
+
+    This is faster than full reprocessing since it works on existing curated data.
+    """
+    if db is None:
+        db = SessionLocal()
+
+    try:
+        # Get all transactions
+        transactions = db.query(MillenniumTransactionCurated).all()
+
+        if not transactions:
+            print("No transactions found.")
+            return
+
+        categorizer = TransactionCategorizer()
+        updated_count = 0
+
+        for transaction in transactions:
+            # Start with TransactionCategorizer logic
+            new_category = categorizer.categorize_transaction(
+                transaction.description,
+                transaction.transaction_type,
+                getattr(transaction, 'beneficiary', None)
+            )
+
+            # Apply special handling rules from curate_transactions.py
+
+            # Special handling for BLIK payments
+            if (transaction.transaction_type in ["TRANSFER TO MOBILE", "INTERNET BLIK PAYMENT"] and
+                transaction.description == "BLIK TRANSFER TO MOBILE"):
+                if transaction.amount_received is None or transaction.amount_received == 0:
+                    new_category = "Blik Outgoing Payment"
+                elif transaction.amount_spent is None or transaction.amount_spent == 0:
+                    new_category = "Blik Incoming Payment"
+
+            # Additional categorization conditions
+            if transaction.transaction_type:
+                # Cash withdrawal rules - match actual database values
+                transaction_type_str = str(transaction.transaction_type).strip()
+                if (transaction_type_str == "CASH WITHDRAWAL" or
+                    transaction_type_str == "ATM BLIK WITHDRAWAL" or
+                    transaction_type_str == "ATM CASH WITHDRAWAL" or
+                    "CASH WITHDRAWAL" in transaction_type_str or
+                    "ATM" in transaction_type_str and "WITHDRAWAL" in transaction_type_str):
+                    new_category = "Cash Withdrawal"
+
+                # Internal transfer rules
+                if (transaction.transaction_type == "INTERNAL TRANSFER IN" and
+                    transaction.beneficiary in ["ABAZI REZART <address removed>", "ABAZI REZART <address removed>"]):
+                    new_category = "Incoming Payment"
+
+            # Update if category changed
+            if transaction.category != new_category:
+                old_category = transaction.category
+                transaction.category = new_category
+                updated_count += 1
+                print(f"Updated transaction {transaction.id}: '{old_category}' -> '{new_category}'")
+
+        if updated_count > 0:
+            db.commit()
+            print(f"Re-categorized {updated_count} transactions with full logic.")
         else:
             print("No transactions needed re-categorization.")
 
