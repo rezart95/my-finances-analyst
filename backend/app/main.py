@@ -72,8 +72,12 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
 
 app = FastAPI(title="Bank Statement Processor", version="1.0.0")
 
-# Mount static files for React app
-app.mount("/", StaticFiles(directory="static", html=True), name="static")
+# Mount static files for React app only if directory exists
+static_dir = Path("static")
+if static_dir.exists() and static_dir.is_dir():
+    app.mount("/", StaticFiles(directory="static", html=True), name="static")
+else:
+    print("Warning: static directory not found, skipping static files mounting")
 
 # Print server URL and docs on startup
 @app.on_event("startup")
