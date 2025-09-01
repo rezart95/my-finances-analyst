@@ -1,14 +1,15 @@
-# Bank Statements Extraction
+# My Finances Analyst
 
-A powerful and flexible Python SDK for processing PDF invoices and extracting transaction data. This codebase leverages regular expressions, Azure Document Intelligence, and LangChain's PDF loaders to reliably parse both single-page and multi-page PDF invoices and output structured data.
+A comprehensive financial analysis platform that processes bank statements, categorizes transactions, and provides insightful visualizations. This application combines PDF extraction, transaction categorization, and modern web dashboard to help you understand your spending patterns.
 
 ## Features
 
-- **PDF Extraction:** Uses [`PyPDFLoader`](https://github.com/langchain-ai/langchain-community) and [PyPDF2](https://pypi.org/project/PyPDF2/) for robust PDF text extraction.
-- **Transaction Parsing:** Applies advanced regular expressions to detect, split, and extract key transaction fields like dates, amounts, beneficiary names, card details, and more.
-- **Azure Integration:** Seamlessly integrates with [Azure Document Intelligence](https://learn.microsoft.com/en-us/azure/applied-ai-services/document-intelligence/overview) to analyze invoices.
-- **Environment Configurations:** Uses [dotenv](https://pypi.org/project/python-dotenv/) to securely manage API credentials and environment settings.
-- **CSV Output:** Processes extracted transactions into [pandas](https://pandas.pydata.org/) DataFrames and writes structured CSV files for further analysis.
+- **PDF Processing:** Extract transaction data from bank statements using Azure Document Intelligence
+- **Smart Categorization:** Automatically categorize transactions using AI and rule-based systems
+- **Interactive Dashboard:** Modern React dashboard with comprehensive spending analysis and visualizations
+- **Transaction Analysis:** Compare spending patterns across years with detailed insights
+- **Data Export:** Export processed data to CSV for further analysis
+- **Multi-Bank Support:** Support for different bank statement formats
 
 ## Prerequisites
 
@@ -21,8 +22,8 @@ A powerful and flexible Python SDK for processing PDF invoices and extracting tr
 1. **Clone the repository:**
 
     ```sh
-    git clone https://github.com/your_username/doc-show-python-sdk.git
-    cd doc-show-python-sdk
+    git clone https://github.com/rezart95/my-finances-analyst.git
+    cd my-finances-analyst
     ```
 
 2. **Install dependencies:**
@@ -41,30 +42,35 @@ A powerful and flexible Python SDK for processing PDF invoices and extracting tr
 
 ## Usage
 
-The SDK provides multiple approaches for PDF extraction and data parsing:
-
-### Single-Page Extraction
-Run the notebook [single_page_test_notebook.ipynb](c:\Users\User\github_projects\doc-show-python-sdk\single_page_test_notebook.ipynb) to test single-page invoice parsing. The notebook combines page texts and applies regex-based parsing to extract transaction fields.
-
-### Multi-Page Extraction
-For multi-page PDF documents, use the scripts in the `Azure_Document_Intelligence` folder. These scripts integrate Azure Document Intelligence to validate and improve parsing accuracy.
-
-### Command-Line Example
-
-You can also run the main parser from the command line:
+### Backend Processing
+The backend provides REST APIs for transaction processing and categorization:
 
 ```sh
-python working_code_extraction_regex.py
+# Start the backend server
+cd backend
+python -m uvicorn main:app --reload
 ```
 
-This iterates through all PDF files in a provided folder, extracts transaction details, and saves the data into CSV files in the `saved_files` directory.
+### Frontend Dashboard
+The React frontend provides an interactive dashboard for transaction analysis:
+
+```sh
+# Start the frontend
+cd frontend
+npm install
+npm start
+```
+
+### Document Processing
+Upload bank statements through the web interface or use the backend APIs directly for batch processing.
 
 ## Directory Structure
 
-- **Azure_Document_Intelligence/** – Contains scripts for multi-page document extraction.
-- **saved_files/** – Generated CSV files are saved here.
-- **single_page_test_notebook.ipynb** – Notebook for interactive invoice testing and debugging.
-- **working_code_extraction_regex.py** – Command-line executable script for transaction extraction.
+- **backend/** – FastAPI backend with transaction processing and categorization APIs
+- **frontend/** – React dashboard application with data visualizations
+- **saved_files/** – Processed transaction data organized by year
+- **MillenniumBank/** – Bank-specific processing scripts and configurations
+- **IntesaSanpaoloBank/** – Additional bank processing utilities
 
 ## Contributing
 
@@ -76,4 +82,4 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ---
 
-For further information or to report issues, please visit the [GitHub repository](https://github.com/your_username/doc-show-python-sdk).
+For further information or to report issues, please visit the [GitHub repository](https://github.com/rezart95/my-finances-analyst).
