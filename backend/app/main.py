@@ -26,6 +26,7 @@ import asyncio
 import uuid
 from pydantic import BaseModel
 from enum import Enum
+from fastapi.staticfiles import StaticFiles
 
 # Progress tracking store
 progress_store = {}
@@ -70,6 +71,9 @@ fake_users_db = {
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
 
 app = FastAPI(title="Bank Statement Processor", version="1.0.0")
+
+# Mount static files for React app
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
 
 # Print server URL and docs on startup
 @app.on_event("startup")
