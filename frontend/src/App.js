@@ -24,7 +24,7 @@ import {
   AreaChart
 } from 'recharts';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884D8'];
+const COLORS = ['#6366F1', '#8B5CF6', '#06B6D4', '#F59E0B', '#EC4899'];
 
 function formatCurrency(amount) {
   return amount?.toFixed(2) || '0.00';
@@ -69,14 +69,16 @@ function Dashboard() {
     }
   }, [token]);
 
-  // Focus on essential categories for 2020-2021 comparison
+  // Focus on all valuable categories for comprehensive analysis
   const essentialCategories = [
     'Groceries', 'Fast Food', 'Restaurants', 'Transport', 'Rent',
-    'Public Transport', 'Flights', 'Car Expenses'
+    'Public Transport', 'Flights', 'Car Expenses', 'Medical Expenses',
+    'Furniture & Decoration', 'Online Shopping', 'Drinks', 'Education',
+    'Salary', 'Outdoor Activities', 'Utilities'
   ];
 
   const filteredData = data.filter(tx =>
-    tx.category && essentialCategories.includes(tx.category) && tx.amount_spent
+    tx.category && essentialCategories.includes(tx.category) && (tx.amount_spent || tx.amount_received)
   );
 
   // Filter data by years (2020-2021 for robust comparison)
@@ -84,8 +86,14 @@ function Dashboard() {
   const data2021 = filteredData.filter(tx => tx.transaction_date && tx.transaction_date.startsWith('2021'));
 
   // **1. Overall Spending Trends (2020-2021)**
-  const totalSpent2020 = data2020.reduce((sum, tx) => sum + (tx.amount_spent || 0), 0);
-  const totalSpent2021 = data2021.reduce((sum, tx) => sum + (tx.amount_spent || 0), 0);
+  const totalSpent2020 = data2020.reduce((sum, tx) => {
+    const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+    return sum + amount;
+  }, 0);
+  const totalSpent2021 = data2021.reduce((sum, tx) => {
+    const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+    return sum + amount;
+  }, 0);
 
   const spendingChange2021 = totalSpent2020 > 0 ? ((totalSpent2021 - totalSpent2020) / totalSpent2020) * 100 : 0;
 
@@ -102,17 +110,23 @@ function Dashboard() {
 
   // Process 2020 data
   data2020.forEach(tx => {
-    if (tx.category && tx.amount_spent) {
-      categoryAnalysis[tx.category].spending2020 += tx.amount_spent;
-      categoryAnalysis[tx.category].count2020 += 1;
+    if (tx.category) {
+      const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+      if (amount > 0) {
+        categoryAnalysis[tx.category].spending2020 += amount;
+        categoryAnalysis[tx.category].count2020 += 1;
+      }
     }
   });
 
   // Process 2021 data
   data2021.forEach(tx => {
-    if (tx.category && tx.amount_spent) {
-      categoryAnalysis[tx.category].spending2021 += tx.amount_spent;
-      categoryAnalysis[tx.category].count2021 += 1;
+    if (tx.category) {
+      const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+      if (amount > 0) {
+        categoryAnalysis[tx.category].spending2021 += amount;
+        categoryAnalysis[tx.category].count2021 += 1;
+      }
     }
   });
 
@@ -151,10 +165,11 @@ function Dashboard() {
 
   // Aggregate spending by month
   [...data2020, ...data2021].forEach(tx => {
-    if (tx.transaction_date && tx.amount_spent) {
+    if (tx.transaction_date) {
       const monthKey = tx.transaction_date.substring(0, 7); // YYYY-MM
-      if (monthlySpending.hasOwnProperty(monthKey)) {
-        monthlySpending[monthKey] += tx.amount_spent;
+      const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+      if (monthlySpending.hasOwnProperty(monthKey) && amount > 0) {
+        monthlySpending[monthKey] += amount;
       }
     }
   });
@@ -197,24 +212,27 @@ function Dashboard() {
 
   // Process all transactions for merchant analysis
   [...data2020, ...data2021].forEach(tx => {
-    if (tx.description && tx.amount_spent) {
-      const merchant = cleanMerchantName(tx.description);
-      const year = tx.transaction_date.startsWith('2020') ? '2020' : '2021';
+    if (tx.description) {
+      const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+      if (amount > 0) {
+        const merchant = cleanMerchantName(tx.description);
+        const year = tx.transaction_date.startsWith('2020') ? '2020' : '2021';
 
-      if (!merchantAnalysis[merchant]) {
-        merchantAnalysis[merchant] = {
-          spending2020: 0, spending2021: 0,
-          count2020: 0, count2021: 0,
-          category: tx.category
-        };
-      }
+        if (!merchantAnalysis[merchant]) {
+          merchantAnalysis[merchant] = {
+            spending2020: 0, spending2021: 0,
+            count2020: 0, count2021: 0,
+            category: tx.category
+          };
+        }
 
-      if (year === '2020') {
-        merchantAnalysis[merchant].spending2020 += tx.amount_spent;
-        merchantAnalysis[merchant].count2020 += 1;
-      } else {
-        merchantAnalysis[merchant].spending2021 += tx.amount_spent;
-        merchantAnalysis[merchant].count2021 += 1;
+        if (year === '2020') {
+          merchantAnalysis[merchant].spending2020 += amount;
+          merchantAnalysis[merchant].count2020 += 1;
+        } else {
+          merchantAnalysis[merchant].spending2021 += amount;
+          merchantAnalysis[merchant].count2021 += 1;
+        }
       }
     }
   });
@@ -275,7 +293,7 @@ function Dashboard() {
 
   // **8. Transport Analysis (Main means of transport)**
   const transportAnalysis = Object.entries(merchantAnalysis)
-    .filter(([merchant, data]) => data.category === 'Transport' || data.category === 'Public Transport' || merchant === 'Public Transport')
+    .filter(([merchant, data]) => data.category === 'Transport' || data.category === 'Public Transport')
     .map(([merchant, data]) => ({
       transport: merchant,
       spending2020: Math.round(data.spending2020 * 100) / 100,
@@ -288,9 +306,39 @@ function Dashboard() {
     .filter(item => item.spending2020 > 0 || item.spending2021 > 0)
     .sort((a, b) => (b.spending2020 + b.spending2021) - (a.spending2020 + a.spending2021));
 
+  // **10. Pandemic-Related Purchases (Medical, Furniture, Online Shopping)**
+  const pandemicPurchasesData = Object.entries(categoryAnalysis)
+    .filter(([category, data]) => ['Medical Expenses', 'Furniture & Decoration', 'Online Shopping'].includes(category))
+    .map(([category, data]) => ({
+      category,
+      spending2020: Math.round(data.spending2020 * 100) / 100,
+      spending2021: Math.round(data.spending2021 * 100) / 100,
+      transactions2020: data.count2020,
+      transactions2021: data.count2021,
+      change2020to2021: data.count2020 > 0 ? ((data.spending2021 - data.spending2020) / data.spending2020 * 100) : 0
+    }))
+    .filter(item => item.spending2020 > 0 || item.spending2021 > 0);
+
+  // **11. High-Frequency Consumption (Fast Food, Restaurants, Drinks, Groceries)**
+  const highFrequencyConsumptionData = Object.entries(categoryAnalysis)
+    .filter(([category, data]) => ['Fast Food', 'Restaurants', 'Drinks', 'Groceries'].includes(category))
+    .map(([category, data]) => ({
+      category,
+      spending2020: Math.round(data.spending2020 * 100) / 100,
+      spending2021: Math.round(data.spending2021 * 100) / 100,
+      transactions2020: data.count2020,
+      transactions2021: data.count2021,
+      avg2020: data.count2020 > 0 ? Math.round((data.spending2020 / data.count2020) * 100) / 100 : 0,
+      avg2021: data.count2021 > 0 ? Math.round((data.spending2021 / data.count2021) * 100) / 100 : 0
+    }))
+    .filter(item => item.spending2020 > 0 || item.spending2021 > 0);
+
   // **9. Grocery/Fast Food Shop Analysis**
   const shopAnalysis = Object.entries(merchantAnalysis)
-    .filter(([merchant, data]) => data.category === 'Groceries' || data.category === 'Fast Food')
+    .filter(([merchant, data]) => {
+      const groceryMerchants = ['Biedronka', 'Carrefour', 'Lidl', 'Żabka'];
+      return groceryMerchants.includes(merchant) || (data.category === 'Fast Food' && ['McDonald\'s', 'KFC', 'Sapko Kebab'].includes(merchant));
+    })
     .map(([merchant, data]) => ({
       shop: merchant,
       category: data.category,
@@ -304,6 +352,16 @@ function Dashboard() {
     .filter(item => item.spending2020 > 0 || item.spending2021 > 0)
     .sort((a, b) => (b.spending2020 + b.spending2021) - (a.spending2020 + a.spending2021))
     .slice(0, 15);
+
+  // **10. Salary vs Rent Analysis**
+  const salaryVsRentAnalysis = {
+    salary2020: categoryAnalysis['Salary']?.spending2020 || 0,
+    salary2021: categoryAnalysis['Salary']?.spending2021 || 0,
+    rent2020: categoryAnalysis['Rent']?.spending2020 || 0,
+    rent2021: categoryAnalysis['Rent']?.spending2021 || 0,
+    rentPercentage2020: categoryAnalysis['Salary']?.spending2020 > 0 ? (categoryAnalysis['Rent']?.spending2020 || 0) / categoryAnalysis['Salary']?.spending2020 * 100 : 0,
+    rentPercentage2021: categoryAnalysis['Salary']?.spending2021 > 0 ? (categoryAnalysis['Rent']?.spending2021 || 0) / categoryAnalysis['Salary']?.spending2021 * 100 : 0
+  };
 
   if (loading) {
     return (
@@ -407,31 +465,30 @@ function Dashboard() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">2021 Total Spending</p>
-                <p className="text-2xl font-bold text-green-600">{formatCurrency(totalSpent2021)}</p>
+                <p className="text-2xl font-bold text-purple-600">{formatCurrency(totalSpent2021)}</p>
               </div>
-              <div className="p-3 bg-green-100 rounded-full">
-                <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-3 bg-purple-100 rounded-full">
+                <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
+          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-indigo-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">2020 → 2021 Change</p>
-                <p className={`text-2xl font-bold ${spendingChange2021 >= 0 ? 'text-red-600' : 'text-green-600'}`}>
-                  {spendingChange2021 >= 0 ? '+' : ''}{spendingChange2021.toFixed(1)}%
-                </p>
+                <p className="text-sm font-medium text-gray-600">Rent as % of Salary</p>
+                <p className="text-2xl font-bold text-indigo-600">{salaryVsRentAnalysis.rentPercentage2021.toFixed(1)}%</p>
+                <p className="text-xs text-gray-500">2021: {formatCurrency(salaryVsRentAnalysis.rent2021)} rent / {formatCurrency(salaryVsRentAnalysis.salary2021)} salary</p>
               </div>
-              <div className="p-3 bg-purple-100 rounded-full">
-                <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              <div className="p-3 bg-indigo-100 rounded-full">
+                <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                 </svg>
               </div>
             </div>
@@ -441,8 +498,8 @@ function Dashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-600">Data Quality</p>
-                <p className="text-2xl font-bold text-orange-600">{data2020.length + data2021.length}</p>
-                <p className="text-xs text-gray-500">Full year transactions</p>
+                <p className="text-2xl font-bold text-orange-600">{data.length}</p>
+                <p className="text-xs text-gray-500">Total transactions: {data2020.length + data2021.length} (2020-2021)</p>
               </div>
               <div className="p-3 bg-orange-100 rounded-full">
                 <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -479,11 +536,11 @@ function Dashboard() {
                 <Line
                   type="monotone"
                   dataKey="amount"
-                  stroke="#3B82F6"
+                  stroke="#6366F1"
                   strokeWidth={3}
                   dot={(props) => {
                     const { payload } = props;
-                    const color = payload.year === '2020' ? '#EF4444' : '#10B981';
+                    const color = payload.year === '2020' ? '#6366F1' : '#8B5CF6';
                     return <dot {...props} fill={color} stroke={color} strokeWidth={2} r={4} />;
                   }}
                   name="Monthly Spending"
@@ -517,8 +574,8 @@ function Dashboard() {
                   }}
                 />
                 <Legend />
-                <Bar dataKey="avg2020" fill="#EF4444" name="2020 Avg" />
-                <Bar dataKey="avg2021" fill="#10B981" name="2021 Avg" />
+                <Bar dataKey="avg2020" fill="#6366F1" name="2020 Avg" />
+                <Bar dataKey="avg2021" fill="#8B5CF6" name="2021 Avg" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -552,8 +609,8 @@ function Dashboard() {
                   }}
                 />
                 <Legend />
-                <Bar dataKey="spending2020" fill="#EF4444" name="2020 Transport" />
-                <Bar dataKey="spending2021" fill="#10B981" name="2021 Transport" />
+                <Bar dataKey="spending2020" fill="#6366F1" name="2020 Transport" />
+                <Bar dataKey="spending2021" fill="#8B5CF6" name="2021 Transport" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -584,8 +641,8 @@ function Dashboard() {
                   }}
                 />
                 <Legend />
-                <Bar dataKey="spending2020" fill="#EF4444" name="2020 Spending" />
-                <Bar dataKey="spending2021" fill="#10B981" name="2021 Spending" />
+                <Bar dataKey="spending2020" fill="#6366F1" name="2020 Spending" />
+                <Bar dataKey="spending2021" fill="#8B5CF6" name="2021 Spending" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -603,16 +660,20 @@ function Dashboard() {
               <BarChart data={essentialCategoriesData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="category" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
+                <YAxis
+                  tick={{ fontSize: 12 }}
+                  domain={['dataMin - 5', 'dataMax + 5']}
+                  label={{ value: 'Price Change %', angle: -90, position: 'insideLeft' }}
+                />
                 <Tooltip formatter={(value) => [`${value}%`, 'Price Change 2020→2021']} />
                 <Legend />
                 <Bar
                   dataKey="change2020to2021"
-                  fill={(entry) => entry > 0 ? "#EF4444" : "#10B981"}
+                  fill={(entry) => entry > 0 ? "#EF4444" : "#06B6D4"}
                   name="Price Change %"
                 >
                   {essentialCategoriesData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.change2020to2021 > 0 ? "#EF4444" : "#10B981"} />
+                    <Cell key={`cell-${index}`} fill={entry.change2020to2021 > 0 ? "#EF4444" : "#06B6D4"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -644,72 +705,137 @@ function Dashboard() {
                   }}
                 />
                 <Legend />
-                <Bar dataKey="count2020" fill="#EF4444" name="2020 Transactions" />
-                <Bar dataKey="count2021" fill="#10B981" name="2021 Transactions" />
+                <Bar dataKey="count2020" fill="#6366F1" name="2020 Transactions" />
+                <Bar dataKey="count2021" fill="#8B5CF6" name="2021 Transactions" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Charts Row 4: Category Share and Merchant Price Comparison */}
+        {/* Charts Row 5: Pandemic Purchases and High-Frequency Consumption */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Category Share Pie Chart */}
+          {/* Pandemic-Related Purchases */}
           <div className="bg-white rounded-xl shadow-lg p-6">
             <h3 className="text-lg font-semibold text-gray-800 mb-4">
-              🥧 Spending Share by Category: 2021
+              🏥 Pandemic Purchases: Work-from-Home & Health
             </h3>
-            <p className="text-sm text-gray-600 mb-4">How pandemic recovery reshaped spending priorities</p>
+            <p className="text-sm text-gray-600 mb-4">Medical expenses, furniture for home comfort, and online shopping for WFH setup</p>
             <ResponsiveContainer width="100%" height={350}>
-              <PieChart>
-                <Pie
-                  data={categoryShareData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ category, percent }) => `${category} ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="spending2021"
-                >
-                  {categoryShareData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(value) => [formatCurrency(value), 'Amount Spent']} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Merchant Price Comparison */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4">
-              🏪 Merchant Price Changes: Recovery Impact
-            </h3>
-            <p className="text-sm text-gray-600 mb-4">How your most visited stores adjusted prices during recovery</p>
-            <ResponsiveContainer width="100%" height={350}>
-              <BarChart data={merchantPriceComparison.slice(0, 10)}>
+              <BarChart data={pandemicPurchasesData}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis
-                  dataKey="merchant"
+                  dataKey="category"
                   angle={-45}
                   textAnchor="end"
-                  height={100}
-                  tick={{ fontSize: 9 }}
+                  height={80}
+                  tick={{ fontSize: 10 }}
                   interval={0}
                 />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip
                   formatter={(value, name) => {
-                    if (name.includes('change')) return [`${value}%`, 'Price Change'];
-                    return [formatCurrency(value), name === 'avg2020' ? '2020 Average' :
-                                                       name === 'avg2021' ? '2021 Average' : name];
+                    if (name.includes('2020')) return [formatCurrency(value), '2020 Spending'];
+                    if (name.includes('2021')) return [formatCurrency(value), '2021 Spending'];
+                    return [value, name];
                   }}
                 />
                 <Legend />
-                <Bar dataKey="avg2020" fill="#EF4444" name="2020 Price" />
-                <Bar dataKey="avg2021" fill="#10B981" name="2021 Price" />
+                <Bar dataKey="spending2020" fill="#6366F1" name="2020 Pandemic" />
+                <Bar dataKey="spending2021" fill="#8B5CF6" name="2021 Recovery" />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+
+          {/* High-Frequency Consumption */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              🍔 High-Frequency Consumption: Daily Habits
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">Fast food, restaurants, drinks, and groceries - lockdown vs recovery patterns</p>
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={highFrequencyConsumptionData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis
+                  dataKey="category"
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
+                  tick={{ fontSize: 10 }}
+                  interval={0}
+                />
+                <YAxis tick={{ fontSize: 12 }} />
+                <Tooltip
+                  formatter={(value, name) => {
+                    if (name.includes('2020')) return [formatCurrency(value), '2020 Spending'];
+                    if (name.includes('2021')) return [formatCurrency(value), '2021 Spending'];
+                    return [value, name];
+                  }}
+                />
+                <Legend />
+                <Bar dataKey="spending2020" fill="#6366F1" name="2020 Lockdown" />
+                <Bar dataKey="spending2021" fill="#8B5CF6" name="2021 Recovery" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Charts Row 6: Salary vs Rent Analysis */}
+        <div className="grid grid-cols-1 gap-6">
+          {/* Salary vs Rent Comparison */}
+          <div className="bg-white rounded-xl shadow-lg p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4">
+              💰 Salary vs Rent: Financial Health Indicator
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">How rent burden changed relative to income during pandemic recovery</p>
+            <ResponsiveContainer width="100%" height={350}>
+              <BarChart data={[
+                {
+                  year: '2020',
+                  salary: salaryVsRentAnalysis.salary2020,
+                  rent: salaryVsRentAnalysis.rent2020,
+                  rentPercentage: salaryVsRentAnalysis.rentPercentage2020
+                },
+                {
+                  year: '2021',
+                  salary: salaryVsRentAnalysis.salary2021,
+                  rent: salaryVsRentAnalysis.rent2021,
+                  rentPercentage: salaryVsRentAnalysis.rentPercentage2021
+                }
+              ]}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="year" tick={{ fontSize: 12 }} />
+                <YAxis yAxisId="amount" orientation="left" tick={{ fontSize: 12 }} />
+                <YAxis yAxisId="percentage" orientation="right" tick={{ fontSize: 12 }} />
+                <Tooltip
+                  formatter={(value, name) => {
+                    if (name === 'rentPercentage') return [`${value}%`, 'Rent % of Salary'];
+                    return [formatCurrency(value), name === 'salary' ? 'Salary' : 'Rent'];
+                  }}
+                />
+                <Legend />
+                <Bar yAxisId="amount" dataKey="salary" fill="#06B6D4" name="Salary" />
+                <Bar yAxisId="amount" dataKey="rent" fill="#EF4444" name="Rent" />
+                <Line
+                  yAxisId="percentage"
+                  type="monotone"
+                  dataKey="rentPercentage"
+                  stroke="#8B5CF6"
+                  strokeWidth={3}
+                  name="Rent % of Salary"
+                  dot={{ fill: '#8B5CF6', strokeWidth: 2, r: 6 }}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+            <div className="mt-4 grid grid-cols-2 gap-4 text-center">
+              <div className="bg-indigo-50 p-3 rounded-lg">
+                <p className="text-sm font-medium text-indigo-800">2020 Rent Burden</p>
+                <p className="text-lg font-bold text-indigo-600">{salaryVsRentAnalysis.rentPercentage2020.toFixed(1)}%</p>
+              </div>
+              <div className="bg-purple-50 p-3 rounded-lg">
+                <p className="text-sm font-medium text-purple-800">2021 Rent Burden</p>
+                <p className="text-lg font-bold text-purple-600">{salaryVsRentAnalysis.rentPercentage2021.toFixed(1)}%</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -739,6 +865,20 @@ function Dashboard() {
               <h4 className="font-semibold text-orange-800 mb-2">Grocery Market Leaders</h4>
               <p className="text-sm text-orange-700">
                 {shopAnalysis.filter(s => s.category === 'Groceries').length > 0 ? `Biedronka leads grocery spending with ${formatCurrency(shopAnalysis.filter(s => s.category === 'Groceries')[0]?.spending2021 || 0)} in 2021.` : 'Grocery spending shows stable patterns with established market leaders.'}
+              </p>
+            </div>
+
+            <div className="bg-purple-50 p-4 rounded-lg">
+              <h4 className="font-semibold text-purple-800 mb-2">Pandemic Purchases</h4>
+              <p className="text-sm text-purple-700">
+                Medical expenses, furniture, and online shopping surged in 2020 for WFH setup, with ${formatCurrency(pandemicPurchasesData.reduce((sum, item) => sum + item.spending2020, 0))} spent vs ${formatCurrency(pandemicPurchasesData.reduce((sum, item) => sum + item.spending2021, 0))} in 2021.
+              </p>
+            </div>
+
+            <div className="bg-yellow-50 p-4 rounded-lg">
+              <h4 className="font-semibold text-yellow-800 mb-2">High-Frequency Consumption</h4>
+              <p className="text-sm text-yellow-700">
+                Fast food, restaurants, drinks, and groceries show lockdown impact with ${formatCurrency(highFrequencyConsumptionData.reduce((sum, item) => sum + item.spending2020, 0))} in 2020 vs ${formatCurrency(highFrequencyConsumptionData.reduce((sum, item) => sum + item.spending2021, 0))} in 2021.
               </p>
             </div>
           </div>
@@ -1032,3 +1172,4 @@ function App() {
 export default function AppWithProvider() {
   return <AuthProvider><App /></AuthProvider>;
 }
+
