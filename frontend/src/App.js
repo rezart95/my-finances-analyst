@@ -684,11 +684,11 @@ function Dashboard() {
                 <Legend />
                 <Bar
                   dataKey="change2020to2021"
-                  fill={(entry) => entry > 0 ? "#DC2626" : "#2563EB"}
+                  fill="#A855F7"
                   name="Price Change %"
                 >
                   {essentialCategoriesData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.change2020to2021 > 0 ? "#DC2626" : "#2563EB"} />
+                    <Cell key={`cell-${index}`} fill={entry.change2020to2021 > 0 ? "#A855F7" : "#FB923C"} />
                   ))}
                 </Bar>
               </BarChart>
@@ -829,7 +829,7 @@ function Dashboard() {
                 />
                 <Legend />
                 <Bar yAxisId="amount" dataKey="salary" fill="#059669" name="Salary" />
-                <Bar yAxisId="amount" dataKey="rent" fill="#DC2626" name="Rent" />
+                <Bar yAxisId="amount" dataKey="rent" fill="#F59E0B" name="Rent" />
                 <Line
                   yAxisId="percentage"
                   type="monotone"
