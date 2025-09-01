@@ -76,8 +76,18 @@ app = FastAPI(title="Bank Statement Processor", version="1.0.0")
 static_dir = Path("static")
 if static_dir.exists() and static_dir.is_dir():
     app.mount("/", StaticFiles(directory="static", html=True), name="static")
+    print(f"✓ Mounted static files from: {static_dir.absolute()}")
 else:
-    print("Warning: static directory not found, skipping static files mounting")
+    print(f"⚠️ Static directory not found at: {static_dir.absolute()}")
+    # Create fallback route for root when no static files exist
+    @app.get("/")
+    async def read_root():
+        return {
+            "message": "Bank Statement Processor API", 
+            "docs": "/docs",
+            "health": "/api/health",
+            "static_dir_found": False
+        }
 
 # Print server URL and docs on startup
 @app.on_event("startup")
