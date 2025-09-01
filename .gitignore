@@ -82,7 +82,6 @@ target/
 .ipynb_checkpoints
 .ipynb
 
-*.txt
 
 # IPython
 profile_default/
@@ -179,4 +178,5 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
-node_modules
+
+node_modules/
