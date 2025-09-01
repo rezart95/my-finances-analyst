@@ -17,7 +17,7 @@ class TransactionCategorizer:
         self.category_mappings = {
             # Food & Dining
             "Fast Food": [
-                "mcdonalds", "kfc", "Subway zlote tarasy", "SUBWAY", "kebab king", "SAPKO KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
+                "mcdonalds", "kfc", "Subway zlote tarasy", "SUBWAY", "kebab king", "SAPKO KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI MONIKI",
                 "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "Okienko",
                 "FITBOXY", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER", "DUY HUNG DAN NGUYEN",
                 "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF", "SKUBACZ.PL", "DONER KEBAP", "SAPKO ORDER", "DONER KEBAB"
@@ -27,7 +27,7 @@ class TransactionCategorizer:
                 "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "ORZO PEOPLE MUSIC", "U Szwejka", "JEFF' /GALERIA", "MEZZALIANS", "Pizza",
                 "Leket pizzes", "TOP RESTAURACJE_MODEL", "RESTAURACJA PAROS", "MEATING POINT", "RISTORANTE SEMOLINO", "SOFRA CAFE & RESTAURANT",
                 "BUBBLE WAFFLE", "BULKA MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
-                "PIACH i WODA", "51 TGIF Bill", "SOL SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
+                "PIACH WODA", "51 TGIF Bill", "SOL SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
                 "LOKMA", "Restaurant", "Miss Kimchi", "MUNJA", "AIOLI-CANTINE", "PORTO BELLO", "PIWPAW BEER HEAVEN", "VEGAN RAMEN SHOP",
                 "RESTAURACJA ENJOY", "RESTAURACJA SI", "RESTAURACJA PANKEJK", "BAR GRILL & MORE"
 
