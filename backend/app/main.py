@@ -14,6 +14,9 @@ import jwt
 from jose import JWTError
 from fastapi import Request
 import requests
+import re
+import asyncio
+import uuid
 from sqlalchemy.orm import Session
 from fastapi import Body
 from .models.statement import MillenniumTransactionRaw
@@ -22,8 +25,6 @@ from .services.curate_transactions import curate_transactions
 from .services.transaction_categorizer import add_category_column_to_database, recategorize_all_transactions
 from .services.document_processor import DocumentProcessor
 from typing import List, Optional
-import asyncio
-import uuid
 from pydantic import BaseModel
 from enum import Enum
 from fastapi.staticfiles import StaticFiles
