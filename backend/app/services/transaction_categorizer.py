@@ -5,8 +5,8 @@ from typing import Dict, List, Optional
 from datetime import datetime
 import openai
 from sqlalchemy.orm import Session
-from models.database import SessionLocal
-from models.statement_curated import MillenniumTransactionCurated
+from ..models.database import SessionLocal
+from ..models.statement_curated import MillenniumTransactionCurated
 
 class TransactionCategorizer:
     def __init__(self):
