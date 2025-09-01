@@ -74,21 +74,36 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
 app = FastAPI(title="Bank Statement Processor", version="1.0.0")
 
 # Mount static files for React app only if directory exists
-static_dir = Path("static")
+static_dir = Path("backend/static")
 if static_dir.exists() and static_dir.is_dir():
-    app.mount("/", StaticFiles(directory="static", html=True), name="static")
+    app.mount("/", StaticFiles(directory="backend/static", html=True), name="static")
     print(f"✓ Mounted static files from: {static_dir.absolute()}")
 else:
-    print(f"⚠️ Static directory not found at: {static_dir.absolute()}")
-    # Create fallback route for root when no static files exist
-    @app.get("/")
-    async def read_root():
-        return {
-            "message": "Bank Statement Processor API", 
-            "docs": "/docs",
-            "health": "/api/health",
-            "static_dir_found": False
-        }
+    # Try alternative static directory paths
+    alt_static_paths = [Path("static"), Path("./static"), Path("../static")]
+    mounted = False
+    
+    for alt_path in alt_static_paths:
+        if alt_path.exists() and alt_path.is_dir():
+            app.mount("/", StaticFiles(directory=str(alt_path), html=True), name="static")
+            print(f"✓ Mounted static files from alternative path: {alt_path.absolute()}")
+            mounted = True
+            break
+    
+    if not mounted:
+        print(f"⚠️ No static directory found. Checked paths:")
+        for path in [static_dir] + alt_static_paths:
+            print(f"  - {path.absolute()} (exists: {path.exists()})")
+        
+        # Create fallback route for root when no static files exist
+        @app.get("/")
+        async def read_root():
+            return {
+                "message": "Bank Statement Processor API", 
+                "docs": "/docs",
+                "health": "/api/health",
+                "static_dir_found": False
+            }
 
 # Print server URL and docs on startup
 @app.on_event("startup")
