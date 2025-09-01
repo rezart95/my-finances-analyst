@@ -20,4 +20,4 @@ def get_engine():
     return _engine
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=get_engine)
-Base = declarative_base()
+Base = declarative_base() 
