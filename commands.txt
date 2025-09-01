@@ -9,6 +9,21 @@ Password: password123
 
 
 Create Table
-cd backend && python -c "from app.models.database import Base, engine; from app.models.statement import CombinedStatement; Base.metadata.create_all(bind=engine)"
+cd backend && python -c "from app.models.database import Base, engine; from app.models.statement import MillenniumTransactionRaw; Base.metadata.create_all(bind=engine)"
 
-cd backend; python -c "from app.models.database import Base, engine; from app.models.statement_curated import CuratedStatement; Base.metadata.create_all(bind=engine)"
+cd backend; python -c "from app.models.database import Base, engine; from app.models.statement_curated import MillenniumTransactionCurated; Base.metadata.create_all(bind=engine)"
+
+
+
+
+
+Food & Dining - Fast Food, Dinner, Drinks, Groceries
+Transportation - Flights, Transport, Public Transport, Car Expenses
+Shopping - Online Shopping, Clothes, Furniture & Decoration
+Personal Care & Health - Personal Care, Hairdresser, Medical Expenses, Physical Activities
+Housing - Accommodation, Rent
+Services - Services, Legal Services
+Finance - Loan Payments, Salary
+Government & Education - Government, Education
+Utilities & Entertainment - Utilities, Subscriptions, Outdoor Activities
+Miscellaneous - Unable to define, Other

@@ -13,3 +13,4 @@ class ProcessingResponse(BaseModel):
     transaction_count: Optional[int] = None
     output_file: Optional[str] = None
     processing_time: Optional[float] = None
+    progress_id: Optional[str] = None

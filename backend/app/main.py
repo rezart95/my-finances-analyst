@@ -1,4 +1,4 @@
-
+from .models.statement_curated import MillenniumTransactionCurated
 from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -8,17 +8,50 @@ import sys
 from pathlib import Path
 import tempfile
 from datetime import datetime, timedelta
+import time
 import pandas as pd
 import jwt
 from jose import JWTError
 from fastapi import Request
 import requests
+from sqlalchemy.orm import Session
+from fastapi import Body
+from .models.statement import MillenniumTransactionRaw
+from .models.database import SessionLocal
+from .services.curate_transactions import curate_transactions
+from .services.transaction_categorizer import add_category_column_to_database, recategorize_all_transactions
+from .services.document_processor import DocumentProcessor
+from typing import List, Optional
+import asyncio
+import uuid
+from pydantic import BaseModel
+from enum import Enum
 
-# Add the current directory to Python path for imports
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# Progress tracking store
+progress_store = {}
 
-from services.document_processor import DocumentProcessor
-from processing_models import ProcessingResponse, ProcessingStatus
+class ProcessingStatus(str, Enum):
+    SUCCESS = "success"
+    ERROR = "error"
+    PROCESSING = "processing"
+
+class ProcessingResponse(BaseModel):
+    status: ProcessingStatus
+    message: str
+    transaction_count: int = 0
+    output_file: str = ""
+    processing_time: float = 0.0
+    progress_id: Optional[str] = None
+
+class ProgressResponse(BaseModel):
+    progress_id: str
+    total_files: int
+    completed_files: int
+    failed_files: int
+    current_file: Optional[str] = None
+    status: str
+    completed_files_list: List[str] = []
+    failed_files_list: List[str] = []
 
 
 
@@ -44,31 +77,52 @@ async def startup_event():
     print("==============================================")
     print("🚀 FastAPI server running at: http://127.0.0.1:8000")
     print("Swagger docs: http://127.0.0.1:8000/docs")
+    print("⚡ Azure S0 tier: 100 calls/minute rate limit")
     print("==============================================")
 
 
-GOOGLE_CLIENT_ID = "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"  # TODO: Replace with your real client ID
+GOOGLE_CLIENT_ID = "369884272387-0v4mbms7748bo4v793elialngt3pne7q.apps.googleusercontent.com"  # TODO: Replace with your real client ID
 
 # --- AUTHENTICATION ---
 def verify_google_token(id_token: str):
     # Google's tokeninfo endpoint
+    print(f"Calling Google tokeninfo endpoint for client ID: {GOOGLE_CLIENT_ID}")
     response = requests.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}")
+    print(f"Google response status: {response.status_code}")
+    print(f"Google response content: {response.text}")
+
     if response.status_code != 200:
+        print(f"Google API returned error status: {response.status_code}")
         return None
+
     data = response.json()
+    print(f"Google token data: {data}")
+
     if data.get("aud") != GOOGLE_CLIENT_ID:
+        print(f"Audience mismatch! Expected: {GOOGLE_CLIENT_ID}, Got: {data.get('aud')}")
         return None
+
+    print("Google token verification successful")
     return data
 
 @app.post("/api/google-login")
 async def google_login(request: Request):
     body = await request.json()
     id_token = body.get("id_token")
+    print(f"Google login attempt - ID token present: {bool(id_token)}")
+
     if not id_token:
         raise HTTPException(status_code=400, detail="Missing Google ID token")
+
+    print(f"Verifying token with Google: {id_token[:50]}...")
     userinfo = verify_google_token(id_token)
+    print(f"Google verification result: {userinfo}")
+
     if not userinfo:
+        print("Google token verification failed")
         raise HTTPException(status_code=401, detail="Invalid Google ID token")
+
+    print(f"Google login successful for user: {userinfo.get('email')}")
     # Issue our own JWT
     access_token = create_access_token(
         data={"sub": userinfo["email"]},
@@ -93,6 +147,18 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
         username: str = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid credentials")
+
+        # Check if it's a Google user (contains @)
+        if "@" in username:
+            # For Google users, create a user object with their email
+            user = {
+                "username": username,
+                "full_name": username,  # Use email as full name for Google users
+                "hashed_password": "***REMOVED***"  # Placeholder for Google users
+            }
+            return user
+
+        # For regular users, check the fake database
         user = fake_users_db.get(username)
         if user is None:
             raise HTTPException(status_code=401, detail="Invalid credentials")
@@ -124,32 +190,157 @@ app.add_middleware(
 # Initialize document processor
 processor = DocumentProcessor()
 
+# --- PROGRESS TRACKING ---
+@app.get("/api/progress/{progress_id}", response_model=ProgressResponse)
+async def get_progress(progress_id: str):
+    """Get progress of file processing."""
+    if progress_id not in progress_store:
+        raise HTTPException(status_code=404, detail="Progress ID not found")
+
+    return ProgressResponse(**progress_store[progress_id])
+
 # --- PROTECTED UPLOAD ---
 @app.post("/api/upload", response_model=ProcessingResponse)
-async def upload_document(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
-    """Upload and process a PDF document asynchronously."""
-    if not file.filename.endswith('.pdf'):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+async def upload_document(files: List[UploadFile] = File(...), user: dict = Depends(get_current_user)):
+    """Upload and process multiple PDF documents synchronously."""
+    if not files:
+        raise HTTPException(status_code=400, detail="No files provided")
+    if len(files) > 200:
+        raise HTTPException(status_code=400, detail="Maximum 200 files allowed")
+
+    print(f"📁 DEBUG: Received {len(files)} files from frontend:")
+    for i, file in enumerate(files, 1):
+        print(f"  {i}. {file.filename}")
+
+    # Create progress tracking
+    progress_id = str(uuid.uuid4())
+    progress_store[progress_id] = {
+        "progress_id": progress_id,
+        "total_files": len(files),
+        "completed_files": 0,
+        "failed_files": 0,
+        "current_file": None,
+        "status": "processing",
+        "completed_files_list": [],
+        "failed_files_list": []
+    }
+
+    temp_files = []
+    start_time = time.time()
+
     try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp_file:
-            content = await file.read()
-            tmp_file.write(content)
-            tmp_file_path = tmp_file.name
-        result = await processor.process_document(tmp_file_path, file.filename)
-        os.unlink(tmp_file_path)
+        # Save uploaded files to temp locations
+        for file in files:
+            if not file.filename.endswith('.pdf'):
+                raise HTTPException(status_code=400, detail=f"File {file.filename} is not a PDF")
+            with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as tmp_file:
+                content = await file.read()
+                tmp_file.write(content)
+                tmp_file_path = tmp_file.name
+                temp_files.append((tmp_file_path, file.filename))
+
+        # Process files synchronously (one by one) to ensure no data loss
+        successful_results = []
+        output_files = []
+
+        print(f"🚀 Starting batch processing of {len(temp_files)} files...")
+        batch_start_time = time.time()
+
+        for i, (tmp_path, orig_name) in enumerate(temp_files, 1):
+            file_start_time = time.time()
+            try:
+                # Update current file being processed
+                progress_store[progress_id]["current_file"] = orig_name
+
+                # Process synchronously - no async/await here for safety
+                result = processor.process_document_sync(tmp_path, orig_name)
+
+                successful_results.append(result)
+                output_files.append(result["output_file"])
+
+                file_processing_time = time.time() - file_start_time
+                elapsed_total = time.time() - batch_start_time
+                avg_time_per_file = elapsed_total / i
+                estimated_remaining = avg_time_per_file * (len(temp_files) - i)
+
+                # Update progress
+                progress_store[progress_id]["completed_files"] += 1
+                progress_store[progress_id]["completed_files_list"].append(orig_name)
+
+                print(f"⏱️  Elapsed: {round(elapsed_total, 2)}s | Est. remaining: {round(estimated_remaining, 2)}s")
+                print(f"📊 Progress: {progress_store[progress_id]['completed_files']}/{len(temp_files)} files ({(progress_store[progress_id]['completed_files']/len(temp_files)*100):.1f}%)")
+                print(f"✅ File {i}/{len(temp_files)} completed in {round(file_processing_time, 2)}s")
+
+            except Exception as e:
+                file_processing_time = time.time() - file_start_time
+
+                progress_store[progress_id]["failed_files"] += 1
+                progress_store[progress_id]["failed_files_list"].append(orig_name)
+
+                # Continue with next file instead of failing completely
+                continue
+
+        # Clean up temp files
+        for tmp_path, _ in temp_files:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+
+        total_processing_time = time.time() - start_time
+
+        # Update final progress status
+        progress_store[progress_id]["status"] = "completed"
+        batch_total_time = time.time() - batch_start_time
+
+        # Log completion summary
+        print(f"🎉 Batch processing complete! Total time: {round(batch_total_time, 2)}s")
+        print(f"📞 Total Azure API calls made: {len(temp_files)}")
+
+        # Combine results if multiple files
+        if len(output_files) > 1:
+            dfs = []
+            for of in output_files:
+                path = Path("../../saved_files") / of
+                if path.exists():
+                    df = pd.read_csv(path)
+                    dfs.append(df)
+                    print(f"Loaded {len(df)} transactions from {of}")
+                    path.unlink()  # Delete individual file
+
+            if dfs:
+                combined_df = pd.concat(dfs, ignore_index=True)
+                combined_filename = f"combined_transactions_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+                combined_path = Path("../../saved_files") / combined_filename
+                combined_df.to_csv(combined_path, index=False, encoding='utf-8-sig')
+                total_count = len(combined_df)
+                output_file = combined_filename
+                print(f"Combined {len(dfs)} files into {total_count} total transactions")
+            else:
+                raise HTTPException(status_code=500, detail="Failed to combine results")
+        else:
+            total_count = successful_results[0]["transaction_count"] if successful_results else 0
+            output_file = output_files[0] if output_files else ""
+
+        success_message = f"Successfully processed {len(successful_results)}/{len(temp_files)} documents"
+        if progress_store[progress_id]["failed_files"] > 0:
+            success_message += f" ({progress_store[progress_id]['failed_files']} failed)"
+
         return ProcessingResponse(
             status=ProcessingStatus.SUCCESS,
-            message="Document processed successfully",
-            transaction_count=result["transaction_count"],
-            output_file=result["output_file"],
-            processing_time=result["processing_time"]
+            message=success_message,
+            transaction_count=total_count,
+            output_file=output_file,
+            processing_time=round(total_processing_time, 2),
+            progress_id=progress_id
         )
     except Exception as e:
-        if 'tmp_file_path' in locals():
-            os.unlink(tmp_file_path)
+        # Update progress on error
+        progress_store[progress_id]["status"] = "error"
+
+        # Clean up temp files on error
+        for tmp_path, _ in temp_files:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
         raise HTTPException(status_code=500, detail=f"Processing failed: {str(e)}")
-
-
 # --- PROTECTED DOWNLOAD ---
 @app.get("/api/download/{filename}")
 async def download_file(filename: str, user: dict = Depends(get_current_user)):
@@ -180,29 +371,47 @@ async def get_table(filename: str, user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=500, detail=f"Failed to read table: {str(e)}")
 
 # --- SAVE EDITED TABLE TO DATABASE ---
-from sqlalchemy.orm import Session
-from fastapi import Body
-from models.statement import CombinedStatement
-from models.database import SessionLocal
-from services.curate_transactions import curate_transactions
-
 
 @app.post("/api/save-table")
 async def save_table(
     payload: dict = Body(...),
     user: dict = Depends(get_current_user)
 ):
-    columns = payload.get("columns")
-    rows = payload.get("rows")
+    print(f"DEBUG: Received payload: {payload}")
+
+    # Handle different payload formats
+    if "table_data" in payload:
+        # Frontend is sending array of objects
+        table_data = payload.get("table_data")
+        if not table_data or not isinstance(table_data, list):
+            raise HTTPException(status_code=400, detail="Invalid table_data format")
+
+        # Extract columns from first row
+        if not table_data:
+            raise HTTPException(status_code=400, detail="No data to save")
+
+        columns = list(table_data[0].keys())
+        rows = [list(row.values()) for row in table_data]
+
+        print(f"DEBUG: Converted table_data format - columns: {columns}")
+        print(f"DEBUG: rows count: {len(rows)}")
+    else:
+        # Original format with columns and rows
+        columns = payload.get("columns")
+        rows = payload.get("rows")
+        print(f"DEBUG: Original format - columns: {columns}")
+        print(f"DEBUG: rows: {rows}")
+
     if not columns or not rows:
+        print(f"DEBUG: Missing columns or rows - columns: {bool(columns)}, rows: {bool(rows)}")
         raise HTTPException(status_code=400, detail="Missing columns or rows")
 
     def normalize(col):
         return col.lower().replace(" ", "_")
     model_fields = [normalize(col) for col in columns]
 
-    # Get valid fields from CombinedStatement model
-    valid_fields = set(CombinedStatement.__table__.columns.keys())
+    # Get valid fields from MillenniumTransactionRaw model
+    valid_fields = set(MillenniumTransactionRaw.__table__.columns.keys())
     float_fields = {"amount_posted", "transaction_amount", "amount"}
     int_fields = set()  # No int fields except id, which is autoincrement
     date_fields = {"transaction_date", "effective_date"}
@@ -222,6 +431,26 @@ async def save_table(
 
     db: Session = SessionLocal()
     try:
+        # Check for existing transactions to avoid duplicates
+        existing_transactions = db.query(MillenniumTransactionRaw).all()
+        existing_signatures = set()
+
+        for existing in existing_transactions:
+            # Create signature based on key fields
+            amt = existing.amount_posted if existing.amount_posted is not None else existing.amount
+            signature = (
+                existing.transaction_date,
+                existing.description,
+                existing.beneficiary,
+                amt,
+                existing.transaction_type,
+                existing.source_account
+            )
+            existing_signatures.add(signature)
+
+        new_rows_count = 0
+        potential_duplicates = []
+
         for row in rows:
             data = {}
             for field, value in zip(model_fields, row):
@@ -239,14 +468,65 @@ async def save_table(
                         data[field] = None
                 else:
                     data[field] = value if value not in (None, "") else None
+
+            # Fill missing fields with None
             for field in valid_fields:
                 if field not in data and field != "id":
                     data[field] = None
-            db.add(CombinedStatement(**data))
-        db.commit()
-        # Run ETL to populate curated table
+
+            # Create signature for current row
+            amt = data.get('amount_posted') or data.get('amount')
+            current_signature = (
+                data.get('transaction_date'),
+                data.get('description'),
+                data.get('beneficiary'),
+                amt,
+                data.get('transaction_type'),
+                data.get('source_account')
+            )
+
+            # Check if this would be a duplicate (for logging purposes)
+            if current_signature in existing_signatures:
+                potential_duplicates.append(data)
+
+            # Add all transactions regardless of duplicates
+            db.add(MillenniumTransactionRaw(**data))
+            new_rows_count += 1
+            existing_signatures.add(current_signature)
+
+        if new_rows_count > 0:
+            db.commit()
+            print(f"Added {new_rows_count} new transactions to database")
+        else:
+            print("No new transactions to add")
+
+        # Log potential duplicates
+        if potential_duplicates:
+            print(f"⚠️  Found {len(potential_duplicates)} potential duplicate transactions (but all were saved):")
+            for i, dup in enumerate(potential_duplicates, 1):
+                print(f"  {i}. Date: {dup.get('transaction_date')}, "
+                      f"Description: {dup.get('description')}, "
+                      f"Beneficiary: {dup.get('beneficiary')}, "
+                      f"Amount: {dup.get('amount_posted') or dup.get('amount')}, "
+                      f"Type: {dup.get('transaction_type')}, "
+                      f"Account: {dup.get('source_account')}")
+        else:
+            print("✅ No potential duplicate transactions found")
+
+        # Get curated table count before ETL
+        curated_before = db.query(MillenniumTransactionCurated).count()
+
+        # Run ETL to populate curated table (only processes new transactions now)
         curate_transactions(db)
-        return {"status": "success"}
+
+        # Get curated table count after ETL
+        curated_after = db.query(MillenniumTransactionCurated).count()
+        curated_added = curated_after - curated_before
+
+        print(f"📊 ETL Processing: Added {curated_added} transactions to curated table")
+        print(f"📈 Total transactions in curated table: {curated_after}")
+
+        return {"status": "success", "message": f"Processed {new_rows_count} transactions, {len(potential_duplicates)} potential duplicates found (all saved), {curated_added} added to curated table"}
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"Failed to save table: {str(e)}")
@@ -257,3 +537,75 @@ async def save_table(
 async def health_check():
     """Health check endpoint."""
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
+
+@app.get("/api/google-client-config")
+async def get_google_client_config():
+    """Get Google OAuth client configuration for debugging."""
+    return {
+        "client_id": GOOGLE_CLIENT_ID,
+        "redirect_uri": "http://localhost:3000",
+        "scope": "openid email profile"
+    }
+
+@app.post("/api/categorize-transactions")
+async def trigger_categorization(user: dict = Depends(get_current_user)):
+    """Trigger transaction categorization process."""
+    try:
+        # Add category column if it doesn't exist
+        add_category_column_to_database()
+
+        # Re-categorize all transactions with updated beneficiary-aware logic
+        recategorize_all_transactions()
+
+        return {"status": "success", "message": "Transactions categorized successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Categorization failed: {str(e)}")
+
+@app.post("/api/recategorize-transactions")
+async def trigger_recategorization(user: dict = Depends(get_current_user)):
+    """Re-categorize all transactions with updated logic."""
+    try:
+        # Re-categorize all transactions with updated beneficiary-aware logic
+        recategorize_all_transactions()
+
+        return {"status": "success", "message": "Transactions re-categorized successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Re-categorization failed: {str(e)}")
+
+@app.get("/api/categories")
+async def get_categories(user: dict = Depends(get_current_user)):
+    """Get all available categories."""
+    from .services.transaction_categorizer import TransactionCategorizer
+    categorizer = TransactionCategorizer()
+    return {"categories": list(categorizer.category_mappings.keys())}
+
+@app.get("/api/curated")
+async def get_curated_transactions(user: dict = Depends(get_current_user)):
+    db: Session = SessionLocal()
+    try:
+        rows = db.query(MillenniumTransactionCurated).all()
+        # Convert SQLAlchemy objects to dicts
+        result = []
+        for row in rows:
+            result.append({
+                "id": row.id,
+                "transaction_date": row.transaction_date.isoformat() if row.transaction_date else None,
+                "transaction_type": row.transaction_type,
+                "beneficiary": row.beneficiary,
+                "description": row.description,
+                "card_number": row.card_number,
+                "card_holder": row.card_holder,
+                "amount_received": row.amount_received,
+                "amount_spent": row.amount_spent,
+                "daily_transaction_number": row.daily_transaction_number,
+                "source_account": row.source_account,
+                "originator": row.originator,
+                "payer": row.payer,
+                "beneficiary_bank": row.beneficiary_bank,
+                "destination_account": row.destination_account,
+                "transaction_location": row.transaction_location,
+                "category": row.category or "Other"
+            })
+        return result
+    finally:
+        db.close()
