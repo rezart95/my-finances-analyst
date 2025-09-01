@@ -11,7 +11,7 @@ mysqlclient==2.2.4
 SQLAlchemy==2.0.41
 tqdm==4.67.1
 PyJWT==2.8.0
-python-jose[cryptography]==3.3.0
+cryptography==3.4.8
 requests==2.31.0
 azure-ai-formrecognizer==3.3.3
 openai==1.102.0
