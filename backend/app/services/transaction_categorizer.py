@@ -19,13 +19,13 @@ class TransactionCategorizer:
             "Fast Food": [
                 "mcdonalds", "kfc", "Subway zlote tarasy", "SUBWAY", "kebab king", "SAPKO KEBAB", "SLIMAK-BIS", "hamburger", "NALESNIKI U MONIKI",
                 "KUCHNIA TYBETANSKA", "QUATTRO CANTI PIZZA", "ZWROT CATERING", "LUNCH", "pyszne.pl", "Okienko",
-                "www.fitboxy.pl", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER", "DUY HUNG DAN NGUYEN",
-                "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF", "SKUBACZ.PL", "DONER KEBAP", "SAPKO ORDER"
+                "FITBOXY", "SEN VIET", "Sapko Order", "LAMBERT CATERING", "AMREST SP.", "BOBBY BURGER", "DUY HUNG DAN NGUYEN",
+                "BAR ORIENTALNY", "Berlin Doner Kebap", "BIG SZEF", "SKUBACZ.PL", "DONER KEBAP", "SAPKO ORDER", "DONER KEBAB"
 
             ],
             "Restaurants": [
                 "bar wne uw labmasters", "gosciniec", "FHG MANEKIN RADOSLAW", "ORZO PEOPLE MUSIC", "U Szwejka", "JEFF' /GALERIA", "MEZZALIANS", "Pizza",
-                "Leket e pizzes", "TOP RESTAURACJE_MODEL", "RESTAURACJA PAROS", "MEATING POINT", "RISTORANTE SEMOLINO", "SOFRA CAFE & RESTAURANT",
+                "Leket pizzes", "TOP RESTAURACJE_MODEL", "RESTAURACJA PAROS", "MEATING POINT", "RISTORANTE SEMOLINO", "SOFRA CAFE & RESTAURANT",
                 "BUBBLE WAFFLE", "BULKA MASLEM", "LOLEK GRILL & BAR", "RESTAURCJA THE MEXICAN", "NADWISLANSKI SWIT", "RESTAURACJA TUTTI SANTI",
                 "PIACH i WODA", "51 TGIF Bill", "SOL SOMBRA TAPAS", "Otto Pompieri", "Casa di Tuzza", "Restauracja PIEC Sma", "IL PADRE",
                 "LOKMA", "Restaurant", "Miss Kimchi", "MUNJA", "AIOLI-CANTINE", "PORTO BELLO", "PIWPAW BEER HEAVEN", "VEGAN RAMEN SHOP",
@@ -452,6 +452,16 @@ def recategorize_curated_with_full_logic(db: Session = None):
                 if (transaction.transaction_type == "INTERNAL TRANSFER IN" and
                     transaction.beneficiary in ["ABAZI REZART <address removed>", "ABAZI REZART <address removed>"]):
                     new_category = "Incoming Payment"
+
+                # New conditions for DOMESTIC TRANSFER
+                if transaction.transaction_type == "INTERNAL TRANSFER IN" and transaction.description == "DOMESTIC TRANSFER":
+                    new_category = "Incoming Payment"
+                if transaction.transaction_type == "INTERNAL TRANSFER OUT" and transaction.description == "DOMESTIC TRANSFER":
+                    new_category = "Outgoing Payment"
+
+            # New condition for JANA PAWŁA II cash deposits
+            if transaction.description == "JANA PAWŁA II" and transaction.amount_received is not None:
+                new_category = "Cash Deposit"
 
             # Update if category changed
             if transaction.category != new_category:
