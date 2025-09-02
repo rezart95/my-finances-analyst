@@ -13,7 +13,7 @@ A comprehensive financial analysis platform that processes bank statements, cate
 
 ## Prerequisites
 
-- Python 3.10
+- Python 3.12
 - [pipenv](https://pipenv.pypa.io/en/latest/) or [virtualenv](https://virtualenv.pypa.io/en/latest/)
 - An active Azure Document Intelligence account and corresponding credentials
 
