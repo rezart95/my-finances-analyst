@@ -1,4 +1,4 @@
-from .models.statement_curated import MillenniumTransactionCurated
+from .models.transaction_curated import MillenniumTransactionCurated
 from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -19,9 +19,9 @@ import asyncio
 import uuid
 from sqlalchemy.orm import Session
 from fastapi import Body
-from .models.statement import MillenniumTransactionRaw
+from .models.transaction_raw import MillenniumTransactionRaw
 from .models.database import SessionLocal
-from .services.curate_transactions import curate_transactions
+from .services.transaction_curator import curate_transactions
 from .services.transaction_categorizer import add_category_column_to_database, recategorize_all_transactions
 from .services.document_processor import DocumentProcessor
 from typing import List, Optional

@@ -3,7 +3,7 @@ import time
 import pandas as pd
 from datetime import datetime
 from pathlib import Path
-from .azure_service import AzureDocumentService
+from .azure_document_service import AzureDocumentService
 
 import asyncio
 
