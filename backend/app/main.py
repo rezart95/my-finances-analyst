@@ -73,46 +73,78 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
 
 app = FastAPI(title="Bank Statement Processor", version="1.0.0")
 
-# Mount static files for React app only if directory exists
-static_dir = Path("backend/static")
-if static_dir.exists() and static_dir.is_dir():
-    app.mount("/", StaticFiles(directory="backend/static", html=True), name="static")
-    print(f"✓ Mounted static files from: {static_dir.absolute()}")
-else:
-    # Try alternative static directory paths
-    alt_static_paths = [Path("static"), Path("./static"), Path("../static")]
-    mounted = False
-    
-    for alt_path in alt_static_paths:
-        if alt_path.exists() and alt_path.is_dir():
-            app.mount("/", StaticFiles(directory=str(alt_path), html=True), name="static")
-            print(f"✓ Mounted static files from alternative path: {alt_path.absolute()}")
-            mounted = True
-            break
-    
-    if not mounted:
-        print(f"⚠️ No static directory found. Checked paths:")
-        for path in [static_dir] + alt_static_paths:
-            print(f"  - {path.absolute()} (exists: {path.exists()})")
-        
-        # Create fallback route for root when no static files exist
+# Mount static files for React app
+print("🔧 Attempting to mount static files...")
+try:
+    static_dir = Path("backend/static")
+    print(f"📁 Checking static directory: {static_dir.absolute()}")
+    print(f"📁 Static directory exists: {static_dir.exists()}")
+    print(f"📁 Static directory is dir: {static_dir.is_dir()}")
+
+    if static_dir.exists() and static_dir.is_dir():
+        print(f"📁 Contents of static directory: {list(static_dir.iterdir()) if static_dir.exists() else 'N/A'}")
+        app.mount("/", StaticFiles(directory="backend/static", html=True), name="static")
+        print(f"✅ Mounted static files from: {static_dir.absolute()}")
+    else:
+        print(f"⚠️ Static directory not found: {static_dir.absolute()}")
+        # Create a simple fallback route
         @app.get("/")
         async def read_root():
             return {
-                "message": "Bank Statement Processor API", 
+                "message": "Bank Statement Processor API",
                 "docs": "/docs",
                 "health": "/api/health",
-                "static_dir_found": False
+                "static_files_mounted": False
             }
+except Exception as e:
+    print(f"❌ Error mounting static files: {e}")
+    print(f"❌ Error type: {type(e).__name__}")
+    import traceback
+    traceback.print_exc()
+
+    @app.get("/")
+    async def read_root():
+        return {
+            "message": "Bank Statement Processor API",
+            "docs": "/docs",
+            "health": "/api/health",
+            "static_mounting_error": str(e)
+        }
 
 # Print server URL and docs on startup
 @app.on_event("startup")
 async def startup_event():
-    print("==============================================")
-    print("🚀 FastAPI server running at: http://127.0.0.1:8000")
-    print("Swagger docs: http://127.0.0.1:8000/docs")
+    print("=" * 50)
+    print("🚀 FastAPI server starting up...")
+    print(f"📍 Current working directory: {os.getcwd()}")
+    print(f"🐍 Python executable: {sys.executable}")
+    print(f"📚 Python path: {sys.path[:3]}...")  # Show first 3 paths
+    print(f"🌐 Server will run on: http://0.0.0.0:8000")
+    print("📖 Swagger docs: http://0.0.0.0:8000/docs")
     print("⚡ Azure S0 tier: 100 calls/minute rate limit")
-    print("==============================================")
+    print("=" * 50)
+
+    # Test database connection
+    try:
+        print("🗄️ Testing database connection...")
+        db = SessionLocal()
+        # Simple query to test connection
+        result = db.execute("SELECT 1").fetchone()
+        db.close()
+        print("✅ Database connection successful")
+    except Exception as e:
+        print(f"❌ Database connection failed: {e}")
+        print("⚠️ App will continue but database features may not work")
+
+    # Test Azure Document Intelligence connection
+    azure_endpoint = os.getenv("AZURE_FORM_RECOGNIZER_ENDPOINT_ANNA")
+    azure_key = os.getenv("AZURE_FORM_RECOGNIZER_KEY_ANNA")
+    if azure_endpoint and azure_key:
+        print("🔗 Azure Document Intelligence configured")
+    else:
+        print("⚠️ Azure Document Intelligence not configured")
+
+    print("✅ Startup complete!")
 
 
 GOOGLE_CLIENT_ID = "369884272387-0v4mbms7748bo4v793elialngt3pne7q.apps.googleusercontent.com"  # TODO: Replace with your real client ID
@@ -569,8 +601,44 @@ async def save_table(
 
 @app.get("/api/health")
 async def health_check():
-    """Health check endpoint."""
-    return {"status": "healthy", "timestamp": datetime.now().isoformat()}
+    """Health check endpoint with detailed diagnostics."""
+    health_info = {
+        "status": "healthy",
+        "timestamp": datetime.now().isoformat(),
+        "python_version": sys.version,
+        "working_directory": os.getcwd(),
+        "environment": {
+            "DATABASE_URI": bool(os.getenv("DATABASE_URI")),
+            "AZURE_ENDPOINT": bool(os.getenv("AZURE_FORM_RECOGNIZER_ENDPOINT_ANNA")),
+            "AZURE_KEY": bool(os.getenv("AZURE_FORM_RECOGNIZER_KEY_ANNA")),
+        }
+    }
+
+    # Test database connection
+    try:
+        db = SessionLocal()
+        result = db.execute("SELECT 1").fetchone()
+        db.close()
+        health_info["database"] = "connected"
+    except Exception as e:
+        health_info["database"] = f"error: {str(e)}"
+        health_info["status"] = "degraded"
+
+    # Check if static files are mounted
+    try:
+        static_dir = Path("backend/static")
+        health_info["static_files"] = {
+            "directory_exists": static_dir.exists(),
+            "directory_path": str(static_dir.absolute()),
+            "files_count": len(list(static_dir.iterdir())) if static_dir.exists() else 0
+        }
+    except Exception as e:
+        health_info["static_files"] = f"error: {str(e)}"
+
+    # Check app routes
+    health_info["routes_count"] = len(app.routes)
+
+    return health_info
 
 @app.get("/api/google-client-config")
 async def get_google_client_config():
