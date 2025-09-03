@@ -154,11 +154,29 @@ class AzureDocumentService:
 
         for line_index, current_line in enumerate(document_lines):
             line_text = current_line.content.strip()
-            transactions = self._parse_transaction_line(  # Fixed: Pass transactions and return it
-                line_text, line_index, document_lines, current_transaction, 
-                last_transaction_type, last_daily_transaction_number, transactions
-            )
-        
+            if "Transaction date" in line_text and line_index + 1 < len(document_lines):
+                transactions, current_transaction = self._handle_new_transaction(
+                    document_lines, line_index, current_transaction, 
+                    last_transaction_type, last_daily_transaction_number, transactions
+                )
+            # Extract all other fields
+            for label, field_name in self.field_identifiers.items():
+                if label in ("Transaction date", "Transaction type", "Daily transaction number"):
+                    continue  # already handled
+                if label in line_text and line_index + 1 < len(document_lines):
+                    if field_name == "description":
+                        current_transaction[field_name] = self._extract_description(line_index, document_lines)
+                    else:
+                        field_value = document_lines[line_index + 1].content.strip()
+                        current_transaction[field_name] = field_value
+            # Also handle transaction type and daily transaction number
+            if "Transaction type" in line_text and line_index + 1 < len(document_lines):
+                last_transaction_type = document_lines[line_index + 1].content.strip()
+                current_transaction["transaction_type"] = last_transaction_type
+            if "Daily transaction number" in line_text and line_index + 1 < len(document_lines):
+                last_daily_transaction_number = document_lines[line_index + 1].content.strip()
+                current_transaction["daily_transaction_number"] = last_daily_transaction_number
+
         # Add the last transaction if it has a date
         if current_transaction["transaction_date"] is not None:
             transactions.append(current_transaction)
@@ -243,7 +261,7 @@ class AzureDocumentService:
         field_value = document_lines[line_index + 1].content.strip()
         current_transaction["transaction_date"] = field_value
 
-        return transactions
+        return transactions, current_transaction
 
     def _extract_description(self, line_index: int, document_lines: list) -> str:
         """
