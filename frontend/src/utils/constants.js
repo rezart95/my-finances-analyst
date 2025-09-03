@@ -34,8 +34,15 @@ export const TOP_FREQUENCY_MERCHANTS = [
   { merchant: 'MCDONALDS', frequency: 41, category: 'Fast Food' }
 ];
 
-// API configuration
-export const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8000/api';
+// API configuration - dynamic URL for both local development and production
+export const getApiBaseUrl = () => {
+  if (window.location.hostname === 'localhost') {
+    return 'http://localhost:8000/api';
+  }
+  return '/api';
+};
+
+export const API_BASE_URL = getApiBaseUrl();
 
 // Analysis configuration
 export const ANALYSIS_CONFIG = {

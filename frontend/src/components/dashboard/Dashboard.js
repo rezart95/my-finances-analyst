@@ -37,7 +37,12 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/api/transactions/curated', {
+        // Use dynamic API URL - localhost for development, relative for production (mobile)
+        const apiUrl = window.location.hostname === 'localhost' 
+          ? 'http://localhost:8000/api/transactions/curated'
+          : '/api/transactions/curated';
+        
+        const response = await axios.get(apiUrl, {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -89,14 +94,17 @@ export default function Dashboard() {
             <h2 className="text-xl font-semibold text-red-800 mb-4">Dashboard Error</h2>
             <p className="text-red-700 mb-4">{error}</p>
             <div className="space-y-2 text-sm text-red-600">
-              <p><strong>API URL:</strong> http://localhost:8000/api/transactions/curated</p>
+              <p><strong>API URL:</strong> {window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin}/api/transactions/curated</p>
             </div>
             {/* Test Buttons */}
             <div className="flex space-x-3 mt-4">
               <button
                 onClick={async () => {
                   try {
-                    const healthResponse = await axios.get('http://localhost:8000/api/health/');
+                    const healthUrl = window.location.hostname === 'localhost' 
+                      ? 'http://localhost:8000/api/health/'
+                      : '/api/health/';
+                    const healthResponse = await axios.get(healthUrl);
                     alert('✅ Backend is reachable! Health check passed.');
                   } catch (e) {
                     alert('❌ Backend not reachable. Check if server is running.');
@@ -109,7 +117,10 @@ export default function Dashboard() {
               <button
                 onClick={async () => {
                   try {
-                    const curatedResponse = await axios.get('http://localhost:8000/api/transactions/curated', {
+                    const curatedUrl = window.location.hostname === 'localhost' 
+                      ? 'http://localhost:8000/api/transactions/curated'
+                      : '/api/transactions/curated';
+                    const curatedResponse = await axios.get(curatedUrl, {
                       headers: { Authorization: `Bearer ${token}` }
                     });
                     alert(`✅ Curated endpoint works! Found ${curatedResponse.data.length} transactions.`);

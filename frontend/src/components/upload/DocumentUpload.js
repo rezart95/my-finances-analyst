@@ -11,6 +11,14 @@ import { AuthContext } from '../../AuthContext';
 import LoadingSpinner from '../ui/LoadingSpinner';
 import ResultTable from '../../ResultTable';
 
+// Helper function to get correct API URL for both local and production
+const getApiUrl = (endpoint) => {
+  const baseUrl = window.location.hostname === 'localhost' 
+    ? 'http://localhost:8000' 
+    : '';
+  return `${baseUrl}${endpoint}`;
+};
+
 /**
  * DocumentUpload Component
  * @returns {JSX.Element} Document upload component
@@ -53,7 +61,7 @@ export default function DocumentUpload() {
   const startProgressPolling = (progressId) => {
     const interval = setInterval(async () => {
       try {
-        const response = await axios.get(`http://localhost:8000/api/progress/${progressId}`, {
+        const response = await axios.get(getApiUrl(`/api/progress/${progressId}`), {
           headers: { Authorization: `Bearer ${token}` }
         });
         const progressData = response.data;
@@ -75,7 +83,7 @@ export default function DocumentUpload() {
 
   const handleShowTable = async (filename) => {
     try {
-      const response = await axios.get(`http://localhost:8000/api/files/table/${filename}`, {
+      const response = await axios.get(getApiUrl(`/api/files/table/${filename}`), {
         headers: { Authorization: `Bearer ${token}` }
       });
       setTableData(response.data);
@@ -97,7 +105,7 @@ export default function DocumentUpload() {
     files.forEach(file => formData.append('files', file));
 
     try {
-      const response = await axios.post('http://localhost:8000/api/documents/upload', formData, {
+      const response = await axios.post(getApiUrl('/api/documents/upload'), formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           Authorization: `Bearer ${token}`
@@ -138,7 +146,7 @@ export default function DocumentUpload() {
 
   const downloadFile = async (filename) => {
     try {
-      const response = await axios.get(`http://localhost:8000/api/files/download/${filename}`, {
+      const response = await axios.get(getApiUrl(`/api/files/download/${filename}`), {
         responseType: 'blob',
         headers: { Authorization: `Bearer ${token}` }
       });
