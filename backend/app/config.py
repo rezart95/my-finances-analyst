@@ -67,6 +67,7 @@ FAKE_USERS_DB = {
         "username": "azureuser",
         "full_name": "Azure User",
         "hashed_password": "***REMOVED***",  # password: "password123"
+        "disabled": False,
     }
 }
 

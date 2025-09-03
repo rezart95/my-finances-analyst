@@ -15,6 +15,7 @@ from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 
 from .routers import auth, documents, health, transactions, files, progress
 from .models.database import get_engine
@@ -36,7 +37,11 @@ app = FastAPI(
 # Configure CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # Add your frontend URLs here
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "https://my-finances-analyst.onrender.com"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -111,15 +116,15 @@ async def startup_event():
         engine = get_engine()
         # Test database connection with a simple query
         with engine.connect() as connection:
-            connection.execute("SELECT 1").fetchone()
+            result = connection.execute(text("SELECT 1")).fetchone()
         logger.info("✅ Database connection successful")
     except Exception as e:
         logger.error(f"❌ Database connection failed: {e}")
         logger.warning("⚠️ App will continue but database features may not work")
 
     # Check Azure Document Intelligence configuration
-    azure_endpoint = os.getenv("AZURE_FORM_RECOGNIZER_ENDPOINT_ANNA")
-    azure_key = os.getenv("AZURE_FORM_RECOGNIZER_KEY_ANNA")
+    azure_endpoint = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT_ANNA")
+    azure_key = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY_ANNA")
     if azure_endpoint and azure_key:
         logger.info("🔗 Azure Document Intelligence configured")
     else:
