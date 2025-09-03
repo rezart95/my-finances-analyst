@@ -13,8 +13,8 @@ from typing import Optional
 DATABASE_URI: Optional[str] = os.getenv("DATABASE_URI")
 
 # Azure Document Intelligence Configuration
-AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: Optional[str] = os.getenv("AZURE_FORM_RECOGNIZER_ENDPOINT_ANNA")
-AZURE_DOCUMENT_INTELLIGENCE_KEY: Optional[str] = os.getenv("AZURE_FORM_RECOGNIZER_KEY_ANNA")
+AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT_ANNA")
+AZURE_DOCUMENT_INTELLIGENCE_KEY: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY_ANNA")
 
 # Authentication Configuration
 SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")  # TODO: Use secure env var in production
@@ -47,6 +47,7 @@ MAX_FILE_SIZE_MB: int = int(os.getenv("MAX_FILE_SIZE_MB", "10"))
 ALLOWED_ORIGINS: list[str] = [
     "http://localhost:3000",  # React dev server
     "http://127.0.0.1:3000",
+    "https://my-finances-analyst.onrender.com",  # Render.com deployment
 ]
 
 # Azure Rate Limits (S0 tier)
@@ -65,7 +66,7 @@ FAKE_USERS_DB = {
     "azureuser": {
         "username": "azureuser",
         "full_name": "Azure User",
-        "hashed_password": "***REMOVED***",  # TODO: Hash passwords in production
+        "hashed_password": "***REMOVED***",  # password: "password123"
     }
 }
 
