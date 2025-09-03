@@ -9,9 +9,9 @@ Password: password123
 
 
 Create Table
-cd backend && python -c "from app.models.database import Base, engine; from app.models.statement import MillenniumTransactionRaw; Base.metadata.create_all(bind=engine)"
+cd backend && python -c "from app.models.database import Base, get_engine; from app.models.transaction_raw import MillenniumTransactionRaw; engine = get_engine(); Base.metadata.create_all(bind=engine)"
 
-cd backend; python -c "from app.models.database import Base, engine; from app.models.statement_curated import MillenniumTransactionCurated; Base.metadata.create_all(bind=engine)"
+cd backend && python -c "from app.models.database import Base, get_engine; from app.models.transaction_curated import MillenniumTransactionCurated; engine = get_engine(); Base.metadata.create_all(bind=engine)"
 
 
 
@@ -27,3 +27,42 @@ Finance - Loan Payments, Salary
 Government & Education - Government, Education
 Utilities & Entertainment - Utilities, Subscriptions, Outdoor Activities
 Miscellaneous - Unable to define, Other
+
+
+backend/app/
+├── main.py ← ✨ CLEAN (120 lines vs original 600+)
+├── routers/
+│   ├── auth.py ← Authentication + Google OAuth
+│   ├── documents.py ← Document processing
+│   ├── health.py ← Health checks
+│   ├── transactions.py ← NEW: Transaction management
+│   ├── files.py ← NEW: File operations
+│   └── progress.py ← NEW: Progress tracking
+├── services/
+│   ├── progress_tracker.py ← NEW: Progress service
+│   ├── transaction_categorizer.py ← Enhanced with missing functions
+│   ├── document_processor.py ← Enhanced with sync method
+│   ├── azure_document_service.py
+│   └── transaction_curator.py
+└── models/
+    ├── api_models.py ← Pydantic models
+    ├── database.py ← Database config
+    ├── transaction_raw.py
+    └── transaction_curated.py
+
+
+Category	Endpoint	Location
+Auth	/api/login	auth.py
+Auth	/api/google-login	auth.py
+Auth	/api/google-client-config	auth.py
+Documents	/api/documents/upload	documents.py
+Documents	/api/documents/status/{id}	documents.py
+Transactions	/api/transactions/curated	transactions.py
+Transactions	/api/transactions/categorize	transactions.py
+Transactions	/api/transactions/recategorize	transactions.py
+Transactions	/api/transactions/categories	transactions.py
+Files	/api/files/download/{filename}	files.py
+Files	/api/files/table/{filename}	files.py
+Files	/api/files/save-table	files.py
+Progress	/api/progress/{progress_id}	progress.py
+Health	/api/health	health.py

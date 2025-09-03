@@ -1,25 +1,108 @@
+"""
+Document processor service for handling file uploads and processing.
+
+This service manages the end-to-end processing of uploaded documents,
+including temporary file handling, progress tracking, result aggregation,
+and saving raw transactions to the database.
+"""
 import os
 import time
 import pandas as pd
 from datetime import datetime
 from pathlib import Path
-from .azure_service import AzureDocumentService
-
-import asyncio
+from sqlalchemy.orm import Session
+from .azure_document_service import AzureDocumentService
+from .raw_transaction_service import save_raw_transactions
 
 class DocumentProcessor:
+    """
+    Service for processing uploaded documents.
+
+    Handles file validation, processing via Azure service, result compilation,
+    and database operations for raw transactions.
+    Tracks progress for multi-file uploads.
+    """
+
     def __init__(self):
+        """Initialize the document processor with Azure service."""
         self.azure_service = AzureDocumentService()
         self.output_dir = Path("../../saved_files")
-        self.output_dir.mkdir(exist_ok=True)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
 
-    async def process_document(self, file_path: str, original_filename: str) -> dict:
+    async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
+        """
+        Process a document and extract transactions.
+
+        Args:
+            file_path: Path to the PDF file (optional if file_bytes provided).
+            original_filename: Original file name.
+            file_bytes: Raw bytes of the PDF file (optional if file_path provided).
+            sync: If True, run synchronously; otherwise, asynchronously.
+
+        Returns:
+            Dict with processing results (transaction count, output file, processing time).
+        """
+        if not file_path and not file_bytes:
+            raise ValueError("Either file_path or file_bytes must be provided")
+            
         start_time = time.time()
-        # Extract transactions using Azure Document Intelligence (async)
-        transactions = await self.azure_service.extract_transactions(file_path)
+        
+        if sync:
+            # Synchronous processing
+            transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes, original_filename)
+        else:
+            # Asynchronous processing (default)
+            transactions = await self.azure_service.extract_transactions_async(file_path, file_bytes, filename=original_filename)
+        
+        # NOTE: Transactions are NOT automatically saved to database
+        # Users must use the Save button in frontend to save to database
+        
+        return self._process_and_save_dataframe(transactions, original_filename, start_time)
+
+    def process_document_sync(self, file_path: str, original_filename: str, db: Session = None) -> dict:
+        """
+        Process a document synchronously.
+
+        Args:
+            file_path: Path to the PDF file.
+            original_filename: Original file name.
+            db: Database session for saving raw transactions.
+
+        Returns:
+            Dict with processing results (transaction count, output file, processing time).
+        """
+        start_time = time.time()
+        
+        # Synchronous processing
+        transactions = self.azure_service._extract_transactions_sync(file_path)
+        
+        # Save raw transactions to database if db session provided
+        if db and transactions:
+            try:
+                saved_count = save_raw_transactions(db, transactions)
+                print(f"✅ Saved {saved_count} raw transactions to database")
+            except Exception as e:
+                print(f"⚠️ Warning: Failed to save raw transactions to database: {e}")
+        
+        return self._process_and_save_dataframe(transactions, original_filename, start_time)
+
+    def _process_and_save_dataframe(self, transactions: list, original_filename: str, start_time: float) -> dict:
+        """
+        Process transactions into DataFrame and save to CSV.
+
+        Args:
+            transactions: List of transaction dicts.
+            original_filename: Original file name.
+            start_time: Processing start time.
+
+        Returns:
+            Dict with results.
+        """
         df = pd.DataFrame(transactions)
         if df.empty:
             raise ValueError("No transactions found in the document")
+
+        # Define and reorder columns
         new_column_order = [
             "transaction_date", 
             "effective_date", 
@@ -42,63 +125,20 @@ class DocumentProcessor:
         existing_columns = [col for col in new_column_order if col in df.columns]
         if existing_columns:
             df = df[existing_columns]
+
+        # Standardize column names 
         df.columns = df.columns.str.upper().str.replace('_', ' ')
+        
+        # Generate output file
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         base_name = Path(original_filename).stem
         output_filename = f"{base_name}_transactions_{timestamp}.csv"
         output_path = self.output_dir / output_filename
         df.to_csv(output_path, index=False, encoding='utf-8-sig')
+
         processing_time = time.time() - start_time
         return {
             "transaction_count": len(df),
             "output_file": output_filename,
             "processing_time": round(processing_time, 2)
         }
-
-    def process_document_sync(self, file_path: str, original_filename: str) -> dict:
-        """Synchronous version of process_document for safer processing."""
-        start_time = time.time()
-        try:
-            # Extract transactions using Azure Document Intelligence (synchronous)
-            transactions = self.azure_service.extract_transactions_sync(file_path)
-            df = pd.DataFrame(transactions)
-            if df.empty:
-                raise ValueError("No transactions found in the document")
-
-            new_column_order = [
-                "transaction_date",
-                "effective_date",
-                "transaction_type",
-                "beneficiary",
-                "description",
-                "card_number",
-                "card_holder",
-                "amount_posted",
-                "transaction_amount",
-                "amount",
-                "daily_transaction_number",
-                "source_account",
-                "originator",
-                "payer",
-                "beneficiary_bank",
-                "destination_account",
-                "transaction_location"
-            ]
-            existing_columns = [col for col in new_column_order if col in df.columns]
-            if existing_columns:
-                df = df[existing_columns]
-            df.columns = df.columns.str.upper().str.replace('_', ' ')
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            base_name = Path(original_filename).stem
-            output_filename = f"{base_name}_transactions_{timestamp}.csv"
-            output_path = self.output_dir / output_filename
-            df.to_csv(output_path, index=False, encoding='utf-8-sig')
-            processing_time = time.time() - start_time
-
-            return {
-                "transaction_count": len(df),
-                "output_file": output_filename,
-                "processing_time": round(processing_time, 2)
-            }
-        except Exception as e:
-            raise
