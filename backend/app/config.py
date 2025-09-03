@@ -1,0 +1,96 @@
+"""
+Configuration settings for the application.
+
+This module centralizes all configuration variables, including environment variables,
+constants, and settings used throughout the application.
+"""
+
+import os
+from pathlib import Path
+from typing import Optional
+
+# Database Configuration
+DATABASE_URI: Optional[str] = os.getenv("DATABASE_URI")
+
+# Azure Document Intelligence Configuration
+AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: Optional[str] = os.getenv("AZURE_FORM_RECOGNIZER_ENDPOINT_ANNA")
+AZURE_DOCUMENT_INTELLIGENCE_KEY: Optional[str] = os.getenv("AZURE_FORM_RECOGNIZER_KEY_ANNA")
+
+# Authentication Configuration
+SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")  # TODO: Use secure env var in production
+ALGORITHM: str = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+# Google OAuth Configuration
+GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "369884272387-0v4mbms7748bo4v793elialngt3pne7q.apps.googleusercontent.com")
+GOOGLE_CLIENT_SECRET: Optional[str] = os.getenv("GOOGLE_CLIENT_SECRET")
+
+# OpenAI Configuration
+OPENAI_API_KEY: Optional[str] = os.getenv("OPENAI_API_KEY")
+
+# Application Settings
+APP_TITLE: str = "Bank Statement Processor"
+APP_VERSION: str = "1.0.0"
+DEBUG_MODE: bool = os.getenv("DEBUG", "false").lower() == "true"
+
+# File Paths
+PROJECT_ROOT: Path = Path(__file__).parent.parent.parent
+BACKEND_DIR: Path = PROJECT_ROOT / "backend"
+STATIC_DIR: Path = BACKEND_DIR / "static"
+SAVED_FILES_DIR: Path = PROJECT_ROOT / "saved_files"
+
+# Processing Limits
+MAX_FILES_PER_UPLOAD: int = int(os.getenv("MAX_FILES_PER_UPLOAD", "200"))
+MAX_FILE_SIZE_MB: int = int(os.getenv("MAX_FILE_SIZE_MB", "10"))
+
+# CORS Settings
+ALLOWED_ORIGINS: list[str] = [
+    "http://localhost:3000",  # React dev server
+    "http://127.0.0.1:3000",
+]
+
+# Azure Rate Limits (S0 tier)
+AZURE_RATE_LIMIT_REQUESTS_PER_MINUTE: int = 100
+
+# Database Connection Pool Settings
+DB_POOL_SIZE: int = int(os.getenv("DB_POOL_SIZE", "5"))
+DB_MAX_OVERFLOW: int = int(os.getenv("DB_MAX_OVERFLOW", "10"))
+
+# Logging Configuration
+LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
+LOG_FORMAT: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Fake users for development (remove in production)
+FAKE_USERS_DB = {
+    "azureuser": {
+        "username": "azureuser",
+        "full_name": "Azure User",
+        "hashed_password": "***REMOVED***",  # TODO: Hash passwords in production
+    }
+}
+
+def validate_configuration() -> None:
+    """
+    Validate that all required configuration is present.
+
+    Raises:
+        ValueError: If required configuration is missing.
+    """
+    required_vars = [
+        ("DATABASE_URI", DATABASE_URI),
+        ("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT", AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT),
+        ("AZURE_DOCUMENT_INTELLIGENCE_KEY", AZURE_DOCUMENT_INTELLIGENCE_KEY),
+    ]
+
+    missing_vars = [name for name, value in required_vars if not value]
+
+    if missing_vars:
+        raise ValueError(
+            f"Missing required environment variables: {', '.join(missing_vars)}. "
+            "Please set them in your .env file or environment."
+        )
+
+    if not SECRET_KEY or SECRET_KEY == "supersecretkey":
+        print("⚠️  WARNING: Using default SECRET_KEY. Set a secure SECRET_KEY environment variable in production.")
+
+    print("✅ Configuration validation passed")

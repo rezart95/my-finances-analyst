@@ -6,17 +6,17 @@ for API validation.
 """
 
 from .database import Base, SessionLocal, get_db, get_engine
-from .transaction_raw import BankTransactionRaw
-from .transaction_curated import BankTransactionCurated
-from .processing_status import ProcessingStatus, ProcessingResponse, ProgressResponse
+from .transaction_raw import MillenniumTransactionRaw
+from .transaction_curated import MillenniumTransactionCurated
+from .api_models import ProcessingStatus, ProcessingResponse, ProgressResponse
 
 __all__ = [
     "Base",
     "SessionLocal",
     "get_db",
     "get_engine",
-    "BankTransactionRaw",
-    "BankTransactionCurated",
+    "MillenniumTransactionRaw",
+    "MillenniumTransactionCurated",
     "ProcessingStatus",
     "ProcessingResponse",
     "ProgressResponse",

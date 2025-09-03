@@ -39,7 +39,7 @@ function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get('http://localhost:8000/api/curated', {
+        const response = await axios.get('http://localhost:8000/api/transactions/curated', {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -396,14 +396,14 @@ function Dashboard() {
             <h2 className="text-xl font-semibold text-red-800 mb-4">Dashboard Error</h2>
             <p className="text-red-700 mb-4">{error}</p>
             <div className="space-y-2 text-sm text-red-600">
-              <p><strong>API URL:</strong> http://localhost:8000/api/curated</p>
+              <p><strong>API URL:</strong> http://localhost:8000/api/transactions/curated</p>
             </div>
             {/* Test Buttons */}
             <div className="flex space-x-3 mt-4">
               <button
                 onClick={async () => {
                   try {
-                    const healthResponse = await axios.get('http://localhost:8000/api/health');
+                    const healthResponse = await axios.get('http://localhost:8000/api/health/');
                     alert('✅ Backend is reachable! Health check passed.');
                   } catch (e) {
                     alert('❌ Backend not reachable. Check if server is running.');
@@ -416,7 +416,7 @@ function Dashboard() {
               <button
                 onClick={async () => {
                   try {
-                    const curatedResponse = await axios.get('http://localhost:8000/api/curated', {
+                    const curatedResponse = await axios.get('http://localhost:8000/api/transactions/curated', {
                       headers: { Authorization: `Bearer ${token}` }
                     });
                     alert(`✅ Curated endpoint works! Found ${curatedResponse.data.length} transactions.`);
@@ -1046,7 +1046,7 @@ function MainApp() {
     setTableData(null); // Immediately clear table when new files are uploaded
     setLastFile(filename);
     try {
-      const res = await axios.get(`http://localhost:8000/api/table/${filename}`, {
+      const res = await axios.get(`http://localhost:8000/api/files/table/${filename}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setTableData(res.data);
@@ -1067,7 +1067,7 @@ function MainApp() {
       setTableData(null);
       setLastFile(pendingShowTable);
       try {
-        const res = await axios.get(`http://localhost:8000/api/table/${pendingShowTable}`, {
+        const res = await axios.get(`http://localhost:8000/api/files/table/${pendingShowTable}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setTableData(res.data);

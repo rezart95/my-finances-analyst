@@ -70,31 +70,36 @@ class AzureDocumentService:
         self.executor = ThreadPoolExecutor(max_workers=4)
 
     
-    async def extract_transactions_async(self, file_path: str, sync: bool = False) -> list:
+    async def extract_transactions_async(self, file_path: str = None, file_bytes: bytes = None, sync: bool = False) -> list:
         """
         Extract transactions from a document.
 
         Args:
-            file_path: Path to the PDF file to analyze.
+            file_path: Path to the PDF file to analyze (optional if file_bytes provided).
+            file_bytes: Raw bytes of the PDF file (optional if file_path provided).
             sync: If True, run synchronously.
 
         Returns:
             List of dictionaries representing extracted transactions.
         """
+        if not file_path and not file_bytes:
+            raise ValueError("Either file_path or file_bytes must be provided")
+            
         if sync:
-            return self._extract_transactions_sync(file_path)
+            return self._extract_transactions_sync(file_path, file_bytes)
         else:
             loop = asyncio.get_event_loop()
-            return await loop.run_in_executor(self.executor, self._extract_transactions_sync, file_path)
+            return await loop.run_in_executor(self.executor, self._extract_transactions_sync, file_path, file_bytes)
 
     
 
-    def _extract_transactions_sync(self, file_path: str) -> list:
+    def _extract_transactions_sync(self, file_path: str = None, file_bytes: bytes = None) -> list:
         """
         Core synchronous extraction logic.
 
         Args:
-            file_path: Path to the PDF file.
+            file_path: Path to the PDF file (optional if file_bytes provided).
+            file_bytes: Raw bytes of the PDF file (optional if file_path provided).
 
         Returns:
             List of transaction dictionaries.
@@ -103,10 +108,16 @@ class AzureDocumentService:
         print(f"🔄 [API Call #{api_call_counter + 1}] Starting Azure Document Intelligence analysis...")
         start_time = time.time()
 
-        with open(file_path, "rb") as document_file:
-            poller = self.client.begin_analyze_document("prebuilt-invoice", document_file)
-            print(f"⏳ [API Call #{api_call_counter + 1}] Waiting for Azure analysis...")
-            invoices = poller.result()
+        if file_bytes:
+            # Use bytes directly
+            poller = self.client.begin_analyze_document("prebuilt-invoice", file_bytes)
+        else:
+            # Use file path
+            with open(file_path, "rb") as document_file:
+                poller = self.client.begin_analyze_document("prebuilt-invoice", document_file)
+                
+        print(f"⏳ [API Call #{api_call_counter + 1}] Waiting for Azure analysis...")
+        invoices = poller.result()
 
         api_call_counter += 1
         api_time = time.time() - start_time

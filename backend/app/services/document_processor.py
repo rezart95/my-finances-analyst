@@ -25,26 +25,48 @@ class DocumentProcessor:
         self.output_dir = Path("../../saved_files")
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
-    async def process_document(self, file_path: str, original_filename: str, sync: bool = False) -> dict:
+    async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
         """
         Process a document and extract transactions.
 
         Args:
+            file_path: Path to the PDF file (optional if file_bytes provided).
+            original_filename: Original file name.
+            file_bytes: Raw bytes of the PDF file (optional if file_path provided).
+            sync: If True, run synchronously; otherwise, asynchronously.
+
+        Returns:
+            Dict with processing results (transaction count, output file, processing time).
+        """
+        if not file_path and not file_bytes:
+            raise ValueError("Either file_path or file_bytes must be provided")
+            
+        start_time = time.time()
+        
+        if sync:
+            # Synchronous processing
+            transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes)
+        else:
+            # Asynchronous processing (default)
+            transactions = await self.azure_service.extract_transactions_async(file_path, file_bytes)
+        
+        return self._process_and_save_dataframe(transactions, original_filename, start_time)
+
+    def process_document_sync(self, file_path: str, original_filename: str) -> dict:
+        """
+        Process a document synchronously.
+
+        Args:
             file_path: Path to the PDF file.
             original_filename: Original file name.
-            sync: If True, run synchronously; otherwise, asynchronously.
 
         Returns:
             Dict with processing results (transaction count, output file, processing time).
         """
         start_time = time.time()
         
-        if sync:
-            # Synchronous processing
-            transactions = self.azure_service.extract_transactions(file_path, sync=True)
-        else:
-            # Asynchronous processing (default)
-            transactions = await self.azure_service.extract_transactions(file_path)
+        # Synchronous processing
+        transactions = self.azure_service._extract_transactions_sync(file_path)
         
         return self._process_and_save_dataframe(transactions, original_filename, start_time)
 
