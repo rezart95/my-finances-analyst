@@ -11,8 +11,8 @@ from azure.core.credentials import AzureKeyCredential
 from azure.ai.documentintelligence import DocumentIntelligenceClient
 from dotenv import load_dotenv
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 # Configure Azure logging to be less verbose
 logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(logging.WARNING)
@@ -20,6 +20,9 @@ logging.getLogger("azure").setLevel(logging.WARNING)
 
 # Global API call counter
 api_call_counter = 0
+
+RATE_LIMIT_DELAY = 0.6  # 0.6s between calls to stay under 100/min
+CONCURRENT_LIMIT = 4  # Max concurrent API calls
 
 class AzureDocumentService:
     """
@@ -43,8 +46,8 @@ class AzureDocumentService:
         """
         load_dotenv()
         
-        endpoint = os.getenv("AZURE_FORM_RECOGNIZER_ENDPOINT_ANNA")
-        key = os.getenv("AZURE_FORM_RECOGNIZER_KEY_ANNA")
+        endpoint = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT_ANNA")
+        key = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY_ANNA")
         
         if not endpoint or not key:
             raise ValueError("Azure Document Intelligence credentials not found")
@@ -73,6 +76,8 @@ class AzureDocumentService:
             "Transaction location": "transaction_location"
         }
         self.executor = ThreadPoolExecutor(max_workers=4)
+        self.semaphore = asyncio.Semaphore(CONCURRENT_LIMIT)
+        self.last_call_time = 0
 
     
     async def extract_transactions_async(self, file_path: str = None, file_bytes: bytes = None, sync: bool = False, filename: str = None) -> list:
@@ -93,7 +98,14 @@ class AzureDocumentService:
             
         if sync:
             return self._extract_transactions_sync(file_path, file_bytes, filename)
-        else:
+        
+        async with self.semaphore:
+            # Enforce rate limit
+            elapsed = time.time() - self.last_call_time
+            if elapsed < RATE_LIMIT_DELAY:
+                await asyncio.sleep(RATE_LIMIT_DELAY - elapsed)
+            self.last_call_time = time.time()
+            
             loop = asyncio.get_event_loop()
             return await loop.run_in_executor(self.executor, self._extract_transactions_sync, file_path, file_bytes, filename)
 

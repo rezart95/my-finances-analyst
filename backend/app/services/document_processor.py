@@ -52,6 +52,7 @@ class DocumentProcessor:
             transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes, original_filename)
         else:
             # Asynchronous processing (default)
+            # For multi-file, call extract_transactions_async concurrently
             transactions = await self.azure_service.extract_transactions_async(file_path, file_bytes, filename=original_filename)
         
         # NOTE: Transactions are NOT automatically saved to database

@@ -24,7 +24,7 @@ const getApiUrl = (endpoint) => {
  * @returns {JSX.Element} Document upload component
  */
 export default function DocumentUpload() {
-  const { token } = useContext(AuthContext);
+  const { token, setToken } = useContext(AuthContext);
   const [files, setFiles] = useState([]);
   const [processing, setProcessing] = useState(false);
   const [result, setResult] = useState(null);
@@ -178,6 +178,17 @@ export default function DocumentUpload() {
 
   const handleUnsavedChange = (hasUnsavedChanges) => {
     setUnsavedChanges(hasUnsavedChanges);
+  };
+
+  // Add to processDocument function
+  const refreshTokenIfNeeded = async () => {
+    const tokenExpiry = JSON.parse(atob(token.split('.')[1])).exp * 1000;
+    if (Date.now() > tokenExpiry - 60000) {  // Refresh 1 min before expiry
+      const response = await axios.post(getApiUrl('/api/auth/refresh-token'), {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setToken(response.data.access_token);
+    }
   };
 
   return (
