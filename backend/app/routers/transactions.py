@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session
 from ..models.database import SessionLocal
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_categorizer import TransactionCategorizer
+from ..services.transaction_curator import curate_transactions
+from ..services.raw_transaction_service import save_raw_transactions
 from ..routers.auth import get_current_active_user, User
 
 # Configure logging

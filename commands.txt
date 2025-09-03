@@ -9,9 +9,9 @@ Password: password123
 
 
 Create Table
-cd backend && python -c "from app.models.database import Base, engine; from app.models.statement import MillenniumTransactionRaw; Base.metadata.create_all(bind=engine)"
+cd backend && python -c "from app.models.database import Base, get_engine; from app.models.transaction_raw import MillenniumTransactionRaw; engine = get_engine(); Base.metadata.create_all(bind=engine)"
 
-cd backend; python -c "from app.models.database import Base, engine; from app.models.statement_curated import MillenniumTransactionCurated; Base.metadata.create_all(bind=engine)"
+cd backend && python -c "from app.models.database import Base, get_engine; from app.models.transaction_curated import MillenniumTransactionCurated; engine = get_engine(); Base.metadata.create_all(bind=engine)"
 
 
 

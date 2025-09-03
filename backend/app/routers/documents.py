@@ -6,6 +6,8 @@ bank statement documents using Azure Document Intelligence.
 """
 import logging
 import os
+import pandas as pd
+from pathlib import Path
 from typing import List, Optional, Dict, Any, Generator
 from datetime import datetime
 
@@ -68,6 +70,7 @@ async def upload_documents(
     try:
         processor = DocumentProcessor()
         processed_files = []
+        all_transactions = []  # Collect all transactions from all files
 
         for file in files:
             # Read file content
@@ -80,6 +83,19 @@ async def upload_documents(
                     original_filename=file.filename
                 )
                 
+                # Extract transactions from the result for combining
+                if result.get("transaction_count", 0) > 0:
+                    # Read the generated CSV to get the transactions
+                    import pandas as pd
+                    from pathlib import Path
+                    
+                    csv_path = processor.output_dir / result.get("output_file", "")
+                    if csv_path.exists():
+                        df = pd.read_csv(csv_path)
+                        # Add source filename for tracking
+                        df['SOURCE_FILE'] = file.filename
+                        all_transactions.append(df)
+                
                 # Document processed successfully
                 processed_files.append({
                     "filename": file.filename,
@@ -89,8 +105,8 @@ async def upload_documents(
                     "processing_time": result.get("processing_time", 0)
                 })
 
-                # Add background task to curate transactions
-                background_tasks.add_task(curate_transactions, db)
+                # NOTE: Transactions are only extracted, not saved to database
+                # Users must click the Save button to save to database
                 
             except Exception as e:
                 logger.error(f"Error processing {file.filename}: {str(e)}")
@@ -109,12 +125,30 @@ async def upload_documents(
         total_transaction_count = sum(f.get("transaction_count", 0) for f in processed_files if f["status"] == "processed")
         total_processing_time = sum(f.get("processing_time", 0) for f in processed_files if f["status"] == "processed")
         
-        # Get the first successful output file for frontend display
-        output_file = None
-        for f in processed_files:
-            if f["status"] == "processed" and f.get("output_file"):
-                output_file = f.get("output_file")
-                break
+        # Create combined CSV file if multiple files were processed with transactions
+        combined_output_file = None
+        if len(all_transactions) > 1:
+            # Combine all transactions into one DataFrame
+            combined_df = pd.concat(all_transactions, ignore_index=True)
+            
+            # Generate combined output file
+            from datetime import datetime
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            combined_filename = f"combined_transactions_{timestamp}.csv"
+            combined_path = processor.output_dir / combined_filename
+            combined_df.to_csv(combined_path, index=False, encoding='utf-8-sig')
+            combined_output_file = combined_filename
+            
+            logger.info(f"Created combined CSV with {len(combined_df)} total transactions from {len(all_transactions)} files")
+        elif len(all_transactions) == 1:
+            # Single file, use its output file
+            for f in processed_files:
+                if f["status"] == "processed" and f.get("output_file"):
+                    combined_output_file = f.get("output_file")
+                    break
+        
+        # Use combined file if available, otherwise get the first successful output file
+        output_file = combined_output_file
         
         return ProcessingResponse(
             status=status,

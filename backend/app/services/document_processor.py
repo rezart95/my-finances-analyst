@@ -2,20 +2,24 @@
 Document processor service for handling file uploads and processing.
 
 This service manages the end-to-end processing of uploaded documents,
-including temporary file handling, progress tracking, and result aggregation.
+including temporary file handling, progress tracking, result aggregation,
+and saving raw transactions to the database.
 """
 import os
 import time
 import pandas as pd
 from datetime import datetime
 from pathlib import Path
+from sqlalchemy.orm import Session
 from .azure_document_service import AzureDocumentService
+from .raw_transaction_service import save_raw_transactions
 
 class DocumentProcessor:
     """
     Service for processing uploaded documents.
 
-    Handles file validation, processing via Azure service, and result compilation.
+    Handles file validation, processing via Azure service, result compilation,
+    and database operations for raw transactions.
     Tracks progress for multi-file uploads.
     """
 
@@ -45,20 +49,24 @@ class DocumentProcessor:
         
         if sync:
             # Synchronous processing
-            transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes)
+            transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes, original_filename)
         else:
             # Asynchronous processing (default)
-            transactions = await self.azure_service.extract_transactions_async(file_path, file_bytes)
+            transactions = await self.azure_service.extract_transactions_async(file_path, file_bytes, filename=original_filename)
+        
+        # NOTE: Transactions are NOT automatically saved to database
+        # Users must use the Save button in frontend to save to database
         
         return self._process_and_save_dataframe(transactions, original_filename, start_time)
 
-    def process_document_sync(self, file_path: str, original_filename: str) -> dict:
+    def process_document_sync(self, file_path: str, original_filename: str, db: Session = None) -> dict:
         """
         Process a document synchronously.
 
         Args:
             file_path: Path to the PDF file.
             original_filename: Original file name.
+            db: Database session for saving raw transactions.
 
         Returns:
             Dict with processing results (transaction count, output file, processing time).
@@ -67,6 +75,14 @@ class DocumentProcessor:
         
         # Synchronous processing
         transactions = self.azure_service._extract_transactions_sync(file_path)
+        
+        # Save raw transactions to database if db session provided
+        if db and transactions:
+            try:
+                saved_count = save_raw_transactions(db, transactions)
+                print(f"✅ Saved {saved_count} raw transactions to database")
+            except Exception as e:
+                print(f"⚠️ Warning: Failed to save raw transactions to database: {e}")
         
         return self._process_and_save_dataframe(transactions, original_filename, start_time)
 

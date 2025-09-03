@@ -6,12 +6,17 @@ to analyze bank statements and extract structured transaction data.
 """
 
 import os
+import logging
 from azure.core.credentials import AzureKeyCredential
 from azure.ai.documentintelligence import DocumentIntelligenceClient
 from dotenv import load_dotenv
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import time
+
+# Configure Azure logging to be less verbose
+logging.getLogger("azure.core.pipeline.policies.http_logging_policy").setLevel(logging.WARNING)
+logging.getLogger("azure").setLevel(logging.WARNING)
 
 # Global API call counter
 api_call_counter = 0
@@ -70,7 +75,7 @@ class AzureDocumentService:
         self.executor = ThreadPoolExecutor(max_workers=4)
 
     
-    async def extract_transactions_async(self, file_path: str = None, file_bytes: bytes = None, sync: bool = False) -> list:
+    async def extract_transactions_async(self, file_path: str = None, file_bytes: bytes = None, sync: bool = False, filename: str = None) -> list:
         """
         Extract transactions from a document.
 
@@ -78,6 +83,7 @@ class AzureDocumentService:
             file_path: Path to the PDF file to analyze (optional if file_bytes provided).
             file_bytes: Raw bytes of the PDF file (optional if file_path provided).
             sync: If True, run synchronously.
+            filename: Original filename for better logging.
 
         Returns:
             List of dictionaries representing extracted transactions.
@@ -86,14 +92,14 @@ class AzureDocumentService:
             raise ValueError("Either file_path or file_bytes must be provided")
             
         if sync:
-            return self._extract_transactions_sync(file_path, file_bytes)
+            return self._extract_transactions_sync(file_path, file_bytes, filename)
         else:
             loop = asyncio.get_event_loop()
-            return await loop.run_in_executor(self.executor, self._extract_transactions_sync, file_path, file_bytes)
+            return await loop.run_in_executor(self.executor, self._extract_transactions_sync, file_path, file_bytes, filename)
 
     
 
-    def _extract_transactions_sync(self, file_path: str = None, file_bytes: bytes = None) -> list:
+    def _extract_transactions_sync(self, file_path: str = None, file_bytes: bytes = None, filename: str = None) -> list:
         """
         Core synchronous extraction logic.
 
@@ -105,7 +111,6 @@ class AzureDocumentService:
             List of transaction dictionaries.
         """
         global api_call_counter
-        print(f"🔄 [API Call #{api_call_counter + 1}] Starting Azure Document Intelligence analysis...")
         start_time = time.time()
 
         if file_bytes:
@@ -116,12 +121,14 @@ class AzureDocumentService:
             with open(file_path, "rb") as document_file:
                 poller = self.client.begin_analyze_document("prebuilt-invoice", document_file)
                 
-        print(f"⏳ [API Call #{api_call_counter + 1}] Waiting for Azure analysis...")
+        # Display filename if available, otherwise show generic message
+        file_display = f" for {filename}" if filename else ""
+        print(f"⏳ [API Call #{api_call_counter + 1}] Waiting for Azure analysis{file_display}...")
         invoices = poller.result()
 
         api_call_counter += 1
         api_time = time.time() - start_time
-        print(f"✅ [API Call #{api_call_counter}] Completed in {round(api_time, 2)}s")
+        print(f"✅ [API Call #{api_call_counter}] Completed{file_display} in {round(api_time, 2)}s")
         
         document_lines = [
             text_line for page in invoices.pages

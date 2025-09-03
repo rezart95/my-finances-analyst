@@ -220,30 +220,22 @@ def clean_description(desc: str) -> str:
 def curate_transactions(db: Session):
     """
     Process transactions from MillenniumTransactionRaw and create/update MillenniumTransactionCurated records.
-    This function only processes transactions that haven't been curated yet.
+    This function processes ALL raw transactions and creates corresponding curated entries.
+    No duplicate detection is performed since legitimate duplicate transactions can occur.
     """
     try:
-        # Get all raw transactions that haven't been processed yet
-        # We'll use a combination of key fields to identify duplicates
-        existing_curated = db.query(MillenniumTransactionCurated).all()
-
-        # Create a set of existing transaction signatures for quick lookup
-        existing_signatures = set()
-        for curated in existing_curated:
-            # Create a signature based on key transaction fields
-            signature = (
-                curated.transaction_date,
-                curated.description,
-                curated.beneficiary,
-                curated.amount_received,
-                curated.amount_spent,
-                curated.transaction_type,
-                curated.source_account
-            )
-            existing_signatures.add(signature)
-
-        # Get all raw transactions
-        raw_transactions = db.query(MillenniumTransactionRaw).all()
+        # Get the count of existing curated and raw transactions
+        curated_count = db.query(MillenniumTransactionCurated).count()
+        raw_count = db.query(MillenniumTransactionRaw).count()
+        
+        # If we have more or equal curated transactions, only process newer raw transactions
+        if curated_count >= raw_count:
+            print("All raw transactions have been processed")
+            return
+        
+        # Get raw transactions that haven't been processed yet
+        # We assume that curated transactions are processed in the same order as raw transactions
+        raw_transactions = db.query(MillenniumTransactionRaw).offset(curated_count).all()
 
         # Initialize categorizer
         categorizer = TransactionCategorizer()
@@ -251,7 +243,7 @@ def curate_transactions(db: Session):
         new_transactions_count = 0
 
         for t in raw_transactions:
-            # Create signature for current transaction
+            # Process amount
             amt = t.amount_posted if t.amount_posted is not None else t.amount
             amount_received = abs(amt) if amt and amt > 0 else None
             amount_spent = abs(amt) if amt and amt < 0 else None
@@ -266,75 +258,65 @@ def curate_transactions(db: Session):
             # Clean the description
             cleaned_description = clean_description(description_to_use)
 
-            current_signature = (
-                t.transaction_date,
-                cleaned_description,
-                t.beneficiary,
-                amount_received,
-                amount_spent,
-                t.transaction_type,
-                t.source_account
+            # Process every raw transaction without duplicate checking
+            # Categorize the transaction
+            category = categorizer.categorize_transaction(cleaned_description, t.transaction_type, t.beneficiary)
+
+            # Special handling for BLIK payments
+            if (t.transaction_type in ["TRANSFER TO MOBILE", "INTERNET BLIK PAYMENT"] and
+                t.description == "BLIK TRANSFER TO MOBILE"):
+                if amount_received is None:
+                    category = "Blik Outgoing Payment"
+                elif amount_spent is None:
+                    category = "Blik Incoming Payment"
+
+            # Additional BLIK payment condition
+            if t.transaction_type == "TRANSFER TO MOBILE":
+                if amount_spent is None:
+                    category = "Blik Incoming Payment"
+                elif amount_received is None:
+                    category = "Blik Outgoing Payment"
+
+            # Additional categorization conditions
+            if t.transaction_type:
+                # Cash withdrawal rules
+                if t.transaction_type in ["CASH WITHDRAWAL", "ATM BLIK WITHDRAWAL", "ATM CASH WITHDRAWAL"]:
+                    category = "Cash Withdrawal"
+
+                # Internal transfer rules
+                if t.transaction_type == "INTERNAL TRANSFER IN" and t.beneficiary in ["ABAZI REZART <address removed>", "ABAZI REZART <address removed>"]:
+                    category = "Incoming Payment"
+
+                # New conditions for DOMESTIC TRANSFER
+                if t.transaction_type == "INTERNAL TRANSFER IN" and t.description == "DOMESTIC TRANSFER":
+                    category = "Incoming Payment"
+                if t.transaction_type == "INTERNAL TRANSFER OUT" and t.description == "DOMESTIC TRANSFER":
+                    category = "Outgoing Payment"
+
+            # New condition for JANA PAWŁA II cash deposits
+            if t.description == "JANA PAWŁA II" and amount_received is not None:
+                category = "Cash Deposit"
+                
+            curated = MillenniumTransactionCurated(
+                transaction_date=t.transaction_date,
+                transaction_type=t.transaction_type,
+                beneficiary=t.beneficiary,
+                description=cleaned_description,
+                card_number=t.card_number,
+                card_holder=t.card_holder,
+                amount_received=amount_received,
+                amount_spent=amount_spent,
+                daily_transaction_number=t.daily_transaction_number,
+                source_account=t.source_account,
+                originator=t.originator,
+                payer=t.payer,
+                beneficiary_bank=t.beneficiary_bank,
+                destination_account=t.destination_account,
+                transaction_location=t.transaction_location,
+                category=category
             )
-
-            # Only process if this transaction hasn't been curated yet
-            if current_signature not in existing_signatures:
-                # Categorize the transaction
-                category = categorizer.categorize_transaction(cleaned_description, t.transaction_type, t.beneficiary)
-
-                # Special handling for BLIK payments
-                if (t.transaction_type in ["TRANSFER TO MOBILE", "INTERNET BLIK PAYMENT"] and
-                    t.description == "BLIK TRANSFER TO MOBILE"):
-                    if amount_received is None:
-                        category = "Blik Outgoing Payment"
-                    elif amount_spent is None:
-                        category = "Blik Incoming Payment"
-
-                # Additional BLIK payment condition
-                if t.transaction_type == "TRANSFER TO MOBILE":
-                    if amount_spent is None:
-                        category = "Blik Incoming Payment"
-                    elif amount_received is None:
-                        category = "Blik Outgoing Payment"
-
-                # Additional categorization conditions
-                if t.transaction_type:
-                    # Cash withdrawal rules
-                    if t.transaction_type in ["CASH WITHDRAWAL", "ATM BLIK WITHDRAWAL", "ATM CASH WITHDRAWAL"]:
-                        category = "Cash Withdrawal"
-
-                    # Internal transfer rules
-                    if t.transaction_type == "INTERNAL TRANSFER IN" and t.beneficiary in ["ABAZI REZART <address removed>", "ABAZI REZART <address removed>"]:
-                        category = "Incoming Payment"
-
-                    # New conditions for DOMESTIC TRANSFER
-                    if t.transaction_type == "INTERNAL TRANSFER IN" and t.description == "DOMESTIC TRANSFER":
-                        category = "Incoming Payment"
-                    if t.transaction_type == "INTERNAL TRANSFER OUT" and t.description == "DOMESTIC TRANSFER":
-                        category = "Outgoing Payment"
-
-                # New condition for JANA PAWŁA II cash deposits
-                if t.description == "JANA PAWŁA II" and amount_received is not None:
-                    category = "Cash Deposit"
-                curated = MillenniumTransactionCurated(
-                    transaction_date=t.transaction_date,
-                    transaction_type=t.transaction_type,
-                    beneficiary=t.beneficiary,
-                    description=cleaned_description,
-                    card_number=t.card_number,
-                    card_holder=t.card_holder,
-                    amount_received=amount_received,
-                    amount_spent=amount_spent,
-                    daily_transaction_number=t.daily_transaction_number,
-                    source_account=t.source_account,
-                    originator=t.originator,
-                    payer=t.payer,
-                    beneficiary_bank=t.beneficiary_bank,
-                    destination_account=t.destination_account,
-                    transaction_location=t.transaction_location,
-                    category=category
-                )
-                db.add(curated)
-                new_transactions_count += 1
+            db.add(curated)
+            new_transactions_count += 1
 
         if new_transactions_count > 0:
             db.commit()
