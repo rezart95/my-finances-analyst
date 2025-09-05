@@ -40,7 +40,7 @@ STATIC_DIR: Path = BACKEND_DIR / "static"
 SAVED_FILES_DIR: Path = PROJECT_ROOT / "saved_files"
 
 # Processing Limits
-MAX_FILES_PER_UPLOAD: int = int(os.getenv("MAX_FILES_PER_UPLOAD", "200"))
+MAX_FILES_PER_UPLOAD: int = int(os.getenv("MAX_FILES_PER_UPLOAD", "2"))
 MAX_FILE_SIZE_MB: int = int(os.getenv("MAX_FILE_SIZE_MB", "10"))
 
 # CORS Settings

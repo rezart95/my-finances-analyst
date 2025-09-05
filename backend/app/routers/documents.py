@@ -57,6 +57,9 @@ async def upload_documents(
     """
     if not files:
         raise HTTPException(status_code=400, detail="No files provided")
+    
+    if len(files) > 2:
+        raise HTTPException(status_code=400, detail=f"Too many files. Maximum allowed is 2.")
 
     # Validate file types
     allowed_extensions = {".pdf"}
