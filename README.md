@@ -1,6 +1,10 @@
 # My Finances Analyst
 
-A comprehensive financial analysis platform that processes bank statements, categorizes transactions, and provides insightful visualizations. This application combines PDF extraction, transaction categorization, and modern web dashboard to help you understand your spending patterns.
+A comprehensive
+
+https://github.com/user-attachments/assets/22fa1449-f89b-46b7-be11-61136e897b20
+
+ financial analysis platform that processes bank statements, categorizes transactions, and provides insightful visualizations. This application combines PDF extraction, transaction categorization, and modern web dashboard to help you understand your spending patterns.
 
 ## Features
 
@@ -83,3 +87,4 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ---
 
 For further information or to report issues, please visit the [GitHub repository](https://github.com/rezart95/my-finances-analyst).
+
