@@ -37,9 +37,23 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        console.log('Dashboard: Fetching curated transactions...');
+        console.log('Dashboard: Starting data fetch...');
         console.log('Dashboard: Token present:', !!token);
+        console.log('Dashboard: API Base URL:', process.env.REACT_APP_API_URL);
         
+        setLoading(true);
+        setError(null);
+        
+        // First, check if backend is alive (health check)
+        console.log('Dashboard: Checking backend health...');
+        try {
+          await api.get('/health', { timeout: 10000 });
+          console.log('Dashboard: Backend is healthy');
+        } catch (healthError) {
+          console.warn('Dashboard: Health check failed, but continuing...', healthError.message);
+        }
+        
+        console.log('Dashboard: Fetching curated transactions...');
         const response = await api.get('/transactions/curated');
         console.log('Dashboard: Received data:', response.data.length, 'transactions');
 
@@ -47,10 +61,13 @@ export default function Dashboard() {
         // Process data using our utility function
         const processedAnalytics = processDashboardData(response.data);
         setAnalytics(processedAnalytics);
+        setLoading(false);
       } catch (e) {
         console.error('Dashboard: Error fetching data:', e);
         let errorMessage = 'Failed to fetch dashboard data';
-        if (e.response?.status === 401) {
+        if (e.code === 'ECONNABORTED') {
+          errorMessage = 'Request timed out. The backend may be cold-starting (takes ~30-60s on free tier). Please refresh the page.';
+        } else if (e.response?.status === 401) {
           errorMessage = 'Authentication failed. Please log in again.';
         } else if (e.response?.status === 404) {
           errorMessage = 'Dashboard API endpoint not found.';
@@ -61,7 +78,6 @@ export default function Dashboard() {
         }
 
         setError(errorMessage);
-      } finally {
         setLoading(false);
       }
     };
@@ -79,6 +95,7 @@ export default function Dashboard() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#6366F1] mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading 2020-2021 spending analysis...</p>
+          <p className="mt-2 text-sm text-gray-500">This may take 30-60 seconds on first load (backend cold start)</p>
         </div>
       </div>
     );

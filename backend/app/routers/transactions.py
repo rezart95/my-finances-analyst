@@ -50,7 +50,9 @@ async def get_curated_transactions(
         List of curated transactions
     """
     try:
-        rows = db.query(MillenniumTransactionCurated).all()
+        logger.info(f"Fetching curated transactions for user: {current_user.username}")
+        rows = db.query(MillenniumTransactionCurated).limit(10000).all()  # Limit to 10k transactions
+        logger.info(f"Query completed, found {len(rows)} transactions")
         
         result = []
         for row in rows:

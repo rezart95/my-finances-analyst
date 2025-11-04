@@ -17,7 +17,7 @@ console.log('API_BASE_URL:', API_BASE_URL);
  */
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL || API_BASE_URL,
-  timeout: 30000, // 30 seconds timeout
+  timeout: 90000, // 90 seconds timeout (for cold starts on free tier)
   headers: {
     'Content-Type': 'application/json',
   },
