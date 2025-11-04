@@ -40,7 +40,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://127.0.0.1:3000",
-        "https://my-finances-analyst.onrender.com"
+        "https://my-finances-analyst.onrender.com",
+        "https://finances-analyst-frontend.onrender.com"  # Your actual frontend URL
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
