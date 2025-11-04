@@ -15,8 +15,15 @@ console.log('API_BASE_URL:', API_BASE_URL);
 /**
  * Creates an axios instance with default configuration
  */
+// Build base URL: prefer REACT_APP_API_URL (the backend root) and append /api,
+// otherwise fall back to the in-repo API_BASE_URL which already resolves to '/api' for production.
+const rawApiRoot = process.env.REACT_APP_API_URL || '';
+const resolvedBaseURL = rawApiRoot
+  ? `${rawApiRoot.replace(/\/$/, '')}/api`
+  : API_BASE_URL;
+
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || API_BASE_URL,
+  baseURL: resolvedBaseURL,
   timeout: 90000, // 90 seconds timeout (for cold starts on free tier)
   headers: {
     'Content-Type': 'application/json',
