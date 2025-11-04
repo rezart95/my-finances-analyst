@@ -175,71 +175,71 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd] p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-[#eaf1fb] to-[#f6fafd] p-3 sm:p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
         {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">
+        <div className="text-center mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">
             My 2020 vs 2021 Spending Analysis
           </h1>
-          <p className="text-lg text-gray-600 mb-2">
+          <p className="text-base sm:text-lg text-gray-600 mb-2 px-2">
             Comprehensive comparison of essential spending patterns during my life in Warsaw, Poland
           </p>
         </div>
 
         {/* Key 2020-2021 Comparison KPIs */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#6366F1]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border-l-4 border-[#6366F1]">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">2020 Total Spending</p>
-                <p className="text-2xl font-bold text-[#6366F1]">{formatCurrency(analytics.totalSpent2020)}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">2020 Total Spending</p>
+                <p className="text-xl sm:text-2xl font-bold text-[#6366F1]">{formatCurrency(analytics.totalSpent2020)}</p>
               </div>
-              <div className="p-3 bg-[#6366F1] bg-opacity-10 rounded-full">
-                <svg className="w-6 h-6 text-[#6366F1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-2 sm:p-3 bg-[#6366F1] bg-opacity-10 rounded-full">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#6366F1]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#8B5CF6]">
+          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border-l-4 border-[#8B5CF6]">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">2021 Total Spending</p>
-                <p className="text-2xl font-bold text-[#8B5CF6]">{formatCurrency(analytics.totalSpent2021)}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">2021 Total Spending</p>
+                <p className="text-xl sm:text-2xl font-bold text-[#8B5CF6]">{formatCurrency(analytics.totalSpent2021)}</p>
               </div>
-              <div className="p-3 bg-[#8B5CF6] bg-opacity-10 rounded-full">
-                <svg className="w-6 h-6 text-[#8B5CF6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-2 sm:p-3 bg-[#8B5CF6] bg-opacity-10 rounded-full">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#8B5CF6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#06B6D4]">
+          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border-l-4 border-[#06B6D4]">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Rent as % of Salary (2021)</p>
-                <p className="text-2xl font-bold text-[#06B6D4]">{analytics.salaryVsRentAnalysis.rentPercentage2021.toFixed(1)}%</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Rent as % of Salary (2021)</p>
+                <p className="text-xl sm:text-2xl font-bold text-[#06B6D4]">{analytics.salaryVsRentAnalysis.rentPercentage2021.toFixed(1)}%</p>
               </div>
-              <div className="p-3 bg-[#06B6D4] bg-opacity-10 rounded-full">
-                <svg className="w-6 h-6 text-[#06B6D4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-2 sm:p-3 bg-[#06B6D4] bg-opacity-10 rounded-full">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#06B6D4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                 </svg>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-[#F59E0B]">
+          <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 border-l-4 border-[#F59E0B]">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Transactions (2020-2021)</p>
-                <p className="text-2xl font-bold text-[#F59E0B]">{analytics.rawData2020.length + analytics.rawData2021.length}</p>
+                <p className="text-xs sm:text-sm font-medium text-gray-600">Transactions (2020-2021)</p>
+                <p className="text-xl sm:text-2xl font-bold text-[#F59E0B]">{analytics.rawData2020.length + analytics.rawData2021.length}</p>
               </div>
-              <div className="p-3 bg-[#F59E0B] bg-opacity-10 rounded-full">
-                <svg className="w-6 h-6 text-[#F59E0B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="p-2 sm:p-3 bg-[#F59E0B] bg-opacity-10 rounded-full">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#F59E0B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>

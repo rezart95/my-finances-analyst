@@ -226,7 +226,7 @@ export default function DocumentUpload() {
             {/* File Upload Area */}
             <div
               {...getRootProps()}
-              className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+              className={`border-2 border-dashed rounded-lg p-4 sm:p-6 md:p-8 text-center cursor-pointer transition-colors ${
                 isDragActive
                   ? 'border-[#6366F1] bg-[#6366F1] bg-opacity-5'
                   : 'border-gray-300 hover:border-[#6366F1]'
@@ -235,7 +235,7 @@ export default function DocumentUpload() {
               <input {...getInputProps()} />
               <div className="space-y-2">
                 <svg
-                  className="mx-auto h-12 w-12 text-[#6366F1]"
+                  className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-[#6366F1]"
                   stroke="currentColor"
                   fill="none"
                   viewBox="0 0 48 48"
@@ -247,7 +247,7 @@ export default function DocumentUpload() {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <div className="text-[#6366F1]">
+                <div className="text-[#6366F1] text-sm sm:text-base">
                   {files.length > 0 ? (
                     <span className="font-medium">{files.length} file(s) selected</span>
                   ) : isDragActive ? (
@@ -266,16 +266,16 @@ export default function DocumentUpload() {
             {/* Selected Files List */}
             {files.length > 0 && (
               <div className="mt-4">
-                <div className={`flex flex-wrap gap-2 ${files.length > 10 ? 'max-h-48 overflow-y-auto' : ''}`}>
+                <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 ${files.length > 10 ? 'max-h-48 overflow-y-auto' : ''}`}>
                   {files.map((file, i) => (
-                    <div key={i} className="flex items-center bg-[#6366F1] bg-opacity-10 border border-[#6366F1] border-opacity-20 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all min-w-[180px] max-w-[320px]">
+                    <div key={i} className="flex items-center bg-[#6366F1] bg-opacity-10 border border-[#6366F1] border-opacity-20 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all">
                       <svg className="w-5 h-5 text-[#6366F1] mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
                       </svg>
                       <span className="text-sm font-medium text-gray-800 truncate flex-1" title={file.name}>
                         {file.name}
                       </span>
-                      <span className="ml-2 text-xs text-[#6366F1] bg-white px-2 py-0.5 rounded">
+                      <span className="ml-2 text-xs text-[#6366F1] bg-white px-2 py-0.5 rounded flex-shrink-0">
                         PDF
                       </span>
                     </div>
@@ -359,11 +359,11 @@ export default function DocumentUpload() {
             )}
 
             {/* Action Buttons */}
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex flex-col sm:flex-row gap-3">
               <button
                 onClick={processDocument}
                 disabled={!files.length || processing}
-                className="flex-1 bg-[#0078D4] text-white py-2 px-4 rounded-md hover:bg-[#005A9E] disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+                className="flex-1 bg-[#0078D4] text-white py-2 px-4 rounded-md hover:bg-[#005A9E] disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors text-sm sm:text-base"
               >
                 {processing ? (
                   <span className="flex items-center justify-center">
@@ -373,7 +373,7 @@ export default function DocumentUpload() {
                     </svg>
                     {progress.uploadProgress < 100
                       ? `Uploading ${files.length} file${files.length > 1 ? 's' : ''}...`
-                      : `Processing ${files.length} document${files.length > 1 ? 's' : ''}...`
+                      : `Processing ${files.length} doc${files.length > 1 ? 's' : ''}...`
                     }
                   </span>
                 ) : (
@@ -382,7 +382,7 @@ export default function DocumentUpload() {
               </button>
               <button
                 onClick={resetState}
-                className="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors"
+                className="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors text-sm sm:text-base sm:w-auto w-full"
               >
                 Reset
               </button>
