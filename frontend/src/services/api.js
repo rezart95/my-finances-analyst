@@ -7,6 +7,11 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../utils/constants';
 
+// Log the API configuration on module load
+console.log('API Service initialized');
+console.log('REACT_APP_API_URL:', process.env.REACT_APP_API_URL);
+console.log('API_BASE_URL:', API_BASE_URL);
+
 /**
  * Creates an axios instance with default configuration
  */
@@ -23,6 +28,7 @@ const api = axios.create({
  */
 api.interceptors.request.use(
   (config) => {
+    console.log('API Request:', config.method?.toUpperCase(), config.url);
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -30,6 +36,7 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
+    console.error('API Request Error:', error);
     return Promise.reject(error);
   }
 );
@@ -38,8 +45,12 @@ api.interceptors.request.use(
  * Response interceptor for error handling
  */
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log('API Response:', response.config.method?.toUpperCase(), response.config.url, response.status);
+    return response;
+  },
   (error) => {
+    console.error('API Response Error:', error.config?.url, error.response?.status, error.message);
     // Handle common error scenarios
     if (error.response?.status === 401) {
       // Token expired or invalid

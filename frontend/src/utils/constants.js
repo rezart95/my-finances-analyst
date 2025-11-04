@@ -36,9 +36,18 @@ export const TOP_FREQUENCY_MERCHANTS = [
 
 // API configuration - dynamic URL for both local development and production
 export const getApiBaseUrl = () => {
-  if (window.location.hostname === 'localhost') {
-    return 'http://localhost:8000/api';
+  // Always prefer environment variable if set
+  if (process.env.REACT_APP_API_URL) {
+    return process.env.REACT_APP_API_URL;
   }
+  
+  // Fallback for local development
+  if (window.location.hostname === 'localhost') {
+    return 'http://localhost:8000';
+  }
+  
+  // Production fallback - should not be used if REACT_APP_API_URL is set
+  console.warn('REACT_APP_API_URL not set! API calls may fail.');
   return '/api';
 };
 

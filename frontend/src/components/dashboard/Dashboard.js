@@ -6,7 +6,7 @@
 
 import React, { useContext, useState, useEffect } from 'react';
 import { AuthContext } from '../../AuthContext';
-import axios from 'axios';
+import api from '../../services/api';
 
 // Import dashboard modules
 import MonthlyTrends from './modules/MonthlyTrends';
@@ -37,20 +37,18 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Use dynamic API URL - localhost for development, relative for production (mobile)
-        const apiUrl = window.location.hostname === 'localhost' 
-          ? 'http://localhost:8000/api/transactions/curated'
-          : '/api/transactions/curated';
+        console.log('Dashboard: Fetching curated transactions...');
+        console.log('Dashboard: Token present:', !!token);
         
-        const response = await axios.get(apiUrl, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const response = await api.get('/transactions/curated');
+        console.log('Dashboard: Received data:', response.data.length, 'transactions');
 
         setData(response.data);
         // Process data using our utility function
         const processedAnalytics = processDashboardData(response.data);
         setAnalytics(processedAnalytics);
       } catch (e) {
+        console.error('Dashboard: Error fetching data:', e);
         let errorMessage = 'Failed to fetch dashboard data';
         if (e.response?.status === 401) {
           errorMessage = 'Authentication failed. Please log in again.';
@@ -94,17 +92,15 @@ export default function Dashboard() {
             <h2 className="text-xl font-semibold text-red-800 mb-4">Dashboard Error</h2>
             <p className="text-red-700 mb-4">{error}</p>
             <div className="space-y-2 text-sm text-red-600">
-              <p><strong>API URL:</strong> {window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin}/api/transactions/curated</p>
+              <p><strong>API URL:</strong> {process.env.REACT_APP_API_URL || 'Not configured'}/api/transactions/curated</p>
+              <p><strong>Token:</strong> {token ? 'Present' : 'Missing'}</p>
             </div>
             {/* Test Buttons */}
             <div className="flex space-x-3 mt-4">
               <button
                 onClick={async () => {
                   try {
-                    const healthUrl = window.location.hostname === 'localhost' 
-                      ? 'http://localhost:8000/api/health/'
-                      : '/api/health/';
-                    const healthResponse = await axios.get(healthUrl);
+                    const healthResponse = await api.get('/health/');
                     alert('✅ Backend is reachable! Health check passed.');
                   } catch (e) {
                     alert('❌ Backend not reachable. Check if server is running.');
@@ -117,12 +113,7 @@ export default function Dashboard() {
               <button
                 onClick={async () => {
                   try {
-                    const curatedUrl = window.location.hostname === 'localhost' 
-                      ? 'http://localhost:8000/api/transactions/curated'
-                      : '/api/transactions/curated';
-                    const curatedResponse = await axios.get(curatedUrl, {
-                      headers: { Authorization: `Bearer ${token}` }
-                    });
+                    const curatedResponse = await api.get('/transactions/curated');
                     alert(`✅ Curated endpoint works! Found ${curatedResponse.data.length} transactions.`);
                     // Reload the dashboard
                     window.location.reload();
