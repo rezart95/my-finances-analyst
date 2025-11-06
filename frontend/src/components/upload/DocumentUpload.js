@@ -38,13 +38,23 @@ export default function DocumentUpload() {
   const [unsavedChanges, setUnsavedChanges] = useState(false);
 
   const onDrop = useCallback((acceptedFiles) => {
-    const pdfFiles = acceptedFiles.filter(f => f.type === 'application/pdf');
-    if (pdfFiles.length > 200) {
-      setError(`Too many files selected. Please select up to 200 PDF files only. You selected ${pdfFiles.length} files.`);
+    // Accept PDFs and images (jpg, jpeg, png, heic, webp)
+    const validFiles = acceptedFiles.filter(f => 
+      f.type === 'application/pdf' || 
+      f.type.startsWith('image/')
+    );
+    
+    if (validFiles.length === 0) {
+      setError('Please select valid PDF or image files (JPG, PNG, HEIC, WebP)');
+      return;
+    }
+    
+    if (validFiles.length > 200) {
+      setError(`Too many files selected. Please select up to 200 files only. You selected ${validFiles.length} files.`);
       setFiles([]);
       return;
     }
-    setFiles(pdfFiles);
+    setFiles(validFiles);
     setError(null);
     setResult(null);
     setTableData(null);
@@ -53,7 +63,11 @@ export default function DocumentUpload() {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
-      'application/pdf': ['.pdf']
+      'application/pdf': ['.pdf'],
+      'image/jpeg': ['.jpg', '.jpeg'],
+      'image/png': ['.png'],
+      'image/heic': ['.heic'],
+      'image/webp': ['.webp']
     },
     multiple: true
   });
@@ -197,10 +211,10 @@ export default function DocumentUpload() {
         <div className="px-6 py-4 border-b border-gray-100 flex items-start justify-between">
           <div>
             <h2 className="text-lg font-semibold text-[#6366F1]">
-              Upload PDF Transactions
+              Upload Transaction Documents
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Upload up to 200 single-page PDF bank statements to extract transaction data
+              Upload up to 200 PDF documents or photos (JPG, PNG, HEIC, WebP) of your bank statements
             </p>
           </div>
           <button
@@ -251,15 +265,15 @@ export default function DocumentUpload() {
                   {files.length > 0 ? (
                     <span className="font-medium">{files.length} file(s) selected</span>
                   ) : isDragActive ? (
-                    <span>Drop the PDF files here...</span>
+                    <span>Drop the files here...</span>
                   ) : (
                     <span>
-                      Drag and drop up to 200 PDF files here, or{' '}
+                      Drag and drop up to 200 files here, or{' '}
                       <span className="text-[#4F46E5] font-medium">click to select</span>
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-500">PDF files only, up to 200</p>
+                <p className="text-xs text-gray-500">PDF or Image files (JPG, PNG, HEIC, WebP) - up to 200</p>
               </div>
             </div>
 
@@ -267,19 +281,30 @@ export default function DocumentUpload() {
             {files.length > 0 && (
               <div className="mt-4">
                 <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 ${files.length > 10 ? 'max-h-48 overflow-y-auto' : ''}`}>
-                  {files.map((file, i) => (
-                    <div key={i} className="flex items-center bg-[#6366F1] bg-opacity-10 border border-[#6366F1] border-opacity-20 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all">
-                      <svg className="w-5 h-5 text-[#6366F1] mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                      </svg>
-                      <span className="text-sm font-medium text-gray-800 truncate flex-1" title={file.name}>
-                        {file.name}
-                      </span>
-                      <span className="ml-2 text-xs text-[#6366F1] bg-white px-2 py-0.5 rounded flex-shrink-0">
-                        PDF
-                      </span>
-                    </div>
-                  ))}
+                  {files.map((file, i) => {
+                    const isImage = file.type.startsWith('image/');
+                    const fileExtension = file.name.split('.').pop().toUpperCase();
+                    
+                    return (
+                      <div key={i} className="flex items-center bg-[#6366F1] bg-opacity-10 border border-[#6366F1] border-opacity-20 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all">
+                        {isImage ? (
+                          <svg className="w-5 h-5 text-[#6366F1] mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+                          </svg>
+                        ) : (
+                          <svg className="w-5 h-5 text-[#6366F1] mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                        <span className="text-sm font-medium text-gray-800 truncate flex-1" title={file.name}>
+                          {file.name}
+                        </span>
+                        <span className="ml-2 text-xs text-[#6366F1] bg-white px-2 py-0.5 rounded flex-shrink-0">
+                          {fileExtension}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -386,6 +411,34 @@ export default function DocumentUpload() {
               >
                 Reset
               </button>
+            </div>
+
+            {/* Camera Capture Option (Mobile Only) */}
+            <div className="mt-4 sm:hidden">
+              <label className="flex items-center justify-center w-full px-4 py-3 bg-gradient-to-r from-[#6366F1] to-[#4F46E5] text-white rounded-lg cursor-pointer hover:from-[#4F46E5] hover:to-[#6366F1] transition-all shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 mr-2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z" />
+                </svg>
+                <span className="font-medium">Take Photo of Statement</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  multiple
+                  onChange={(e) => {
+                    const fileList = Array.from(e.target.files || []);
+                    if (fileList.length > 0) {
+                      onDrop(fileList);
+                    }
+                    e.target.value = '';
+                  }}
+                  className="hidden"
+                />
+              </label>
+              <p className="text-xs text-gray-500 text-center mt-2">
+                📸 Use your camera to capture bank statements directly
+              </p>
             </div>
 
             {/* Error Message */}
