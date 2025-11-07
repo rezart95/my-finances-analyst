@@ -1,6 +1,6 @@
 /**
  * @fileoverview Application constants and configuration values
- * @author My Finances Auditor Team
+ * @author My Finances Analyst Team
  * @version 1.0.0
  */
 

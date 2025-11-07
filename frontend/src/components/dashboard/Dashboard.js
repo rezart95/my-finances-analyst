@@ -1,6 +1,6 @@
 /**
  * @fileoverview Main dashboard component that orchestrates all analytics sections
- * @author My Finances Auditor Team
+ * @author My Finances Analyst Team
  * @version 1.0.0
  */
 

@@ -1,6 +1,6 @@
 /**
  * @fileoverview API service for handling HTTP requests to the backend
- * @author My Finances Auditor Team
+ * @author My Finances Analyst Team
  * @version 1.0.0
  */
 

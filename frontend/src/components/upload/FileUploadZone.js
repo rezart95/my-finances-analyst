@@ -1,6 +1,6 @@
 /**
  * @fileoverview File upload dropzone component
- * @author My Finances Auditor Team
+ * @author My Finances Analyst Team
  * @version 1.0.0
  */
 

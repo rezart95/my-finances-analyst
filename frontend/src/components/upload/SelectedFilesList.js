@@ -1,6 +1,6 @@
 /**
  * @fileoverview Selected files list component
- * @author My Finances Auditor Team
+ * @author My Finances Analyst Team
  * @version 1.0.0
  */
 

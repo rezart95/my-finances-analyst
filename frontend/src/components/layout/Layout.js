@@ -1,6 +1,6 @@
 /**
  * @fileoverview Main layout component for the application
- * @author My Finances Auditor Team
+ * @author My Finances Analyst Team
  * @version 1.0.0
  */
 

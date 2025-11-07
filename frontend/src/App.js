@@ -1,6 +1,6 @@
 /**
  * @fileoverview Main application component with authentication and dashboard routing
- * @author My Finances Auditor Team
+ * @author My Finances Analyst Team
  * @version 1.0.0
  */
 
