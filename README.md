@@ -4,7 +4,7 @@ A comprehensive
 
 
 
-c:\Users\re_zi\AppData\Local\Packages\Microsoft.ScreenSketch_8wekyb3d8bbwe\TempState\Recordings\20251126-2156-42.4231674.mp4
+https://github.com/user-attachments/assets/b1e024d5-d189-4975-a36e-f9bb62e35241
 
 
 
@@ -91,5 +91,6 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ---
 
 For further information or to report issues, please visit the [GitHub repository](https://github.com/rezart95/my-finances-analyst).
+
 
 
