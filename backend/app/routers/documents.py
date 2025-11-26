@@ -62,12 +62,12 @@ async def upload_documents(
         raise HTTPException(status_code=400, detail=f"Too many files. Maximum allowed is 2.")
 
     # Validate file types
-    allowed_extensions = {".pdf"}
+    allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".heif"}
     for file in files:
         if not any(file.filename.lower().endswith(ext) for ext in allowed_extensions):
             raise HTTPException(
                 status_code=400,
-                detail=f"File {file.filename} is not a supported format. Only PDF files are allowed."
+                detail=f"File {file.filename} is not a supported format. Only PDF, JPG, JPEG, PNG, BMP, TIFF, and HEIF files are allowed."
             )
 
     try:
