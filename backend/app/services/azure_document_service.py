@@ -46,8 +46,8 @@ class AzureDocumentService:
         """
         load_dotenv()
         
-        endpoint = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT_ANNA")
-        key = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY_ANNA")
+        endpoint = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT")
+        key = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY")
         
         if not endpoint or not key:
             raise ValueError("Azure Document Intelligence credentials not found")

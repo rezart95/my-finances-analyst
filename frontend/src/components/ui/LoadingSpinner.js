@@ -10,14 +10,14 @@ import React from 'react';
  * Loading Spinner Component
  * @param {Object} props - Component props
  * @param {string} [props.size='medium'] - Spinner size ('small', 'medium', 'large')
- * @param {string} [props.color='#6366F1'] - Spinner color
+ * @param {string} [props.color='#0078D4'] - Spinner color
  * @param {string} [props.message] - Loading message to display
  * @param {boolean} [props.fullScreen=false] - Whether to render as full screen overlay
  * @returns {JSX.Element} Loading spinner component
  */
 export default function LoadingSpinner({ 
   size = 'medium', 
-  color = '#6366F1', 
+  color = '#0078D4', 
   message,
   fullScreen = false 
 }) {

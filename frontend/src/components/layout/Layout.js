@@ -34,15 +34,15 @@ export default function Layout({ children, currentTab, onTabChange, userInfo }) 
       
       <div className="bg-white w-full">
         <div className="flex justify-center py-4">
-          <div className="bg-[#6366F1] bg-opacity-10 rounded-full p-1 shadow-inner">
+          <div className="bg-[#0078D4] bg-opacity-10 rounded-full p-1 shadow-inner">
             {tabs.map((tab) => (
               <button
                 key={tab}
                 onClick={() => onTabChange(tab)}
                 className={`px-6 py-2 rounded-full text-sm font-medium transition-colors duration-200 ${
                   currentTab === tab
-                    ? 'bg-[#6366F1] text-white shadow-md'
-                    : 'text-[#6366F1] hover:bg-[#6366F1] hover:bg-opacity-20'
+                    ? 'bg-[#0078D4] text-white shadow-md'
+                    : 'text-[#0078D4] hover:bg-[#0078D4] hover:bg-opacity-20'
                 }`}
                 style={{ marginRight: tab !== tabs[tabs.length - 1] ? '4px' : '0' }}
               >

@@ -21,7 +21,7 @@ import DataTables from './modules/DataTables';
 // Import utilities
 import { processDashboardData, formatCurrency } from './utils/dataProcessing';
 
-const COLORS = ['#6366F1', '#8B5CF6', '#06B6D4', '#F59E0B', '#EC4899'];
+const COLORS = ['#0078D4', '#8B5CF6', '#06B6D4', '#F59E0B', '#EC4899'];
 
 /**
  * Dashboard Component - Main analytics dashboard

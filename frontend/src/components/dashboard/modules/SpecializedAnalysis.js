@@ -33,7 +33,7 @@ const SpecializedAnalysis = ({ pandemicPurchasesData, highFrequencyConsumptionDa
               }}
             />
             <Legend />
-            <Bar dataKey="spending2020" fill="#6366F1" name="2020 Pandemic" />
+            <Bar dataKey="spending2020" fill="#0078D4" name="2020 Pandemic" />
             <Bar dataKey="spending2021" fill="#8B5CF6" name="2021 Recovery" />
           </BarChart>
         </ResponsiveContainer>
@@ -67,7 +67,7 @@ const SpecializedAnalysis = ({ pandemicPurchasesData, highFrequencyConsumptionDa
               }}
             />
             <Legend />
-            <Bar dataKey="spending2020" fill="#6366F1" name="2020 Lockdown" />
+            <Bar dataKey="spending2020" fill="#0078D4" name="2020 Lockdown" />
             <Bar dataKey="spending2021" fill="#8B5CF6" name="2021 Recovery" />
           </BarChart>
         </ResponsiveContainer>

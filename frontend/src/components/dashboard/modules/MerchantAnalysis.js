@@ -71,7 +71,7 @@ const MerchantAnalysis = ({ shopAnalysis }) => {
               }}
             />
             <Legend />
-            <Bar dataKey="spending2020" fill="#6366F1" name="2020 Spending" />
+            <Bar dataKey="spending2020" fill="#0078D4" name="2020 Spending" />
             <Bar dataKey="spending2021" fill="#8B5CF6" name="2021 Spending" />
           </BarChart>
         </ResponsiveContainer>
