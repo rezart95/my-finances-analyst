@@ -7,7 +7,7 @@
 import { useState, useCallback, useContext } from 'react';
 import { useDropzone } from 'react-dropzone';
 import axios from 'axios';
-import { AuthContext } from '../../AuthContext';
+import { AuthContext } from '../../contexts/AuthContext';
 
 // Helper function to get correct API URL for both local and production
 const getApiUrl = (endpoint) => {
