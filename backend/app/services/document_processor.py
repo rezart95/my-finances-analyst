@@ -47,6 +47,8 @@ class DocumentProcessor:
             
         start_time = time.time()
         
+        print(f"Processing document: {original_filename}, size: {len(file_bytes) if file_bytes else 'N/A'} bytes")
+        
         if sync:
             # Synchronous processing
             transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes, original_filename)

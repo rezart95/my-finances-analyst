@@ -62,12 +62,21 @@ async def upload_documents(
         raise HTTPException(status_code=400, detail=f"Too many files. Maximum allowed is 2.")
 
     # Validate file types
-    allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".heif"}
+    allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".heif", ".heic"}
+    max_file_size = 50 * 1024 * 1024  # 50 MB
     for file in files:
         if not any(file.filename.lower().endswith(ext) for ext in allowed_extensions):
             raise HTTPException(
                 status_code=400,
-                detail=f"File {file.filename} is not a supported format. Only PDF, JPG, JPEG, PNG, BMP, TIFF, and HEIF files are allowed."
+                detail=f"File {file.filename} is not a supported format. Only PDF, JPG, JPEG, PNG, BMP, TIFF, HEIF, and HEIC files are allowed."
+            )
+        # Check file size
+        file_size = len(await file.read())
+        await file.seek(0)  # Reset file pointer
+        if file_size > max_file_size:
+            raise HTTPException(
+                status_code=400,
+                detail=f"File {file.filename} is too large. Maximum allowed size is 50 MB. File size: {file_size / (1024*1024):.2f} MB."
             )
 
     try:
