@@ -101,7 +101,13 @@ class DocumentProcessor:
         """
         df = pd.DataFrame(transactions)
         if df.empty:
-            raise ValueError("No transactions found in the document")
+            # Instead of raising error, return empty result for photos that don't extract transactions
+            processing_time = time.time() - start_time
+            return {
+                "transaction_count": 0,
+                "output_file": None,
+                "processing_time": round(processing_time, 2)
+            }
 
         # Define and reorder columns
         new_column_order = [
