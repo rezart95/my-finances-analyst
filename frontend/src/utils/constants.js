@@ -5,13 +5,13 @@
  */
 
 // Chart color palette for consistent styling across the application
-export const CHART_COLORS = ['#6366F1', '#8B5CF6', '#06B6D4', '#F59E0B', '#EC4899'];
+export const CHART_COLORS = ['#0078D4', '#8B5CF6', '#06B6D4', '#F59E0B', '#EC4899'];
 
 // Azure-specific color scheme for UI components
 export const AZURE_COLORS = {
   primary: '#0078D4',
   primaryHover: '#005A9E',
-  secondary: '#6366F1',
+  secondary: '#0078D4',
   background: '#eaf1fb',
   lightBackground: '#f6fafd',
   border: '#b3d6f6'
@@ -43,7 +43,7 @@ export const getApiBaseUrl = () => {
   
   // Fallback for local development
   if (window.location.hostname === 'localhost') {
-    return 'http://localhost:8000';
+    return 'http://localhost:8001';
   }
   
   // Production fallback - should not be used if REACT_APP_API_URL is set

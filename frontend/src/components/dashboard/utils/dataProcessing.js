@@ -6,7 +6,7 @@ export const ESSENTIAL_CATEGORIES = [
   'Salary', 'Outdoor Activities', 'Utilities'
 ];
 
-export const COLORS = ['#6366F1', '#8B5CF6', '#06B6D4', '#F59E0B', '#EC4899'];
+export const COLORS = ['#0078D4', '#8B5CF6', '#06B6D4', '#F59E0B', '#EC4899'];
 
 export function formatCurrency(amount) {
   return amount?.toFixed(2) || '0.00';

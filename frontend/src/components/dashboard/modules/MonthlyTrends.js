@@ -30,9 +30,9 @@ const MonthlyTrends = ({ monthlyTrendData }) => {
           <Line
             type="monotone"
             dataKey="amount"
-            stroke="#6366F1"
+            stroke="#0078D4"
             strokeWidth={3}
-            dot={{ fill: "#6366F1", stroke: "#6366F1", strokeWidth: 2, r: 4 }}
+            dot={{ fill: "#0078D4", stroke: "#0078D4", strokeWidth: 2, r: 4 }}
             name="Monthly Spending Trend"
             connectNulls={false}
           />

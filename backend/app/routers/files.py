@@ -18,7 +18,8 @@ from ..models.database import SessionLocal
 from ..models.transaction_raw import MillenniumTransactionRaw
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_curator import curate_transactions
-from ..routers.auth import get_current_active_user, User
+from ..routers.auth_dependencies import get_current_active_user
+from ..routers.auth_models import User
 
 # Configure logging
 logger = logging.getLogger(__name__)

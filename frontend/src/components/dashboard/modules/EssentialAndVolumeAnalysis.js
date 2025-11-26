@@ -64,7 +64,7 @@ const EssentialAndVolumeAnalysis = ({ essentialCategoriesData, volumeChangeData 
               }}
             />
             <Legend />
-            <Bar dataKey="count2020" fill="#6366F1" name="2020 Transactions" />
+            <Bar dataKey="count2020" fill="#0078D4" name="2020 Transactions" />
             <Bar dataKey="count2021" fill="#8B5CF6" name="2021 Transactions" />
           </BarChart>
         </ResponsiveContainer>

@@ -14,9 +14,9 @@ const AnalysisInsights = ({
         💡 2020 vs 2021 Spending Insights
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-[#6366F1] bg-opacity-10 p-4 rounded-lg">
-          <h4 className="font-semibold text-[#6366F1] mb-2">Overall Spending Trend</h4>
-          <p className="text-sm text-[#6366F1]">
+        <div className="bg-[#0078D4] bg-opacity-10 p-4 rounded-lg">
+          <h4 className="font-semibold text-[#0078D4] mb-2">Overall Spending Trend</h4>
+          <p className="text-sm text-[#0078D4]">
             Total spending {spendingChange2021 >= 0 ? 'increased' : 'decreased'} by{' '}
             <span className="font-bold">{Math.abs(spendingChange2021).toFixed(1)}%</span> from 2020 to 2021,
             reflecting post-pandemic economic recovery.

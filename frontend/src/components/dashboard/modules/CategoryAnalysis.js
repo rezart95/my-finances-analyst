@@ -30,7 +30,7 @@ const CategoryAnalysis = ({ categoryPriceChanges }) => {
             }}
           />
           <Legend />
-          <Bar dataKey="avg2020" fill="#6366F1" name="2020 Avg" />
+          <Bar dataKey="avg2020" fill="#0078D4" name="2020 Avg" />
           <Bar dataKey="avg2021" fill="#8B5CF6" name="2021 Avg" />
         </BarChart>
       </ResponsiveContainer>

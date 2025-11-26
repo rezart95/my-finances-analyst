@@ -50,12 +50,9 @@ export default function DocumentUpload() {
       <div className="bg-white shadow-xl rounded-xl border border-gray-100">
         <div className="px-6 py-4 border-b border-gray-100 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[#6366F1]">
+            <h2 className="text-lg font-semibold text-[#0078D4]">
               Upload Transaction Documents
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Upload up to 200 PDF documents or photos (JPG, PNG, HEIC, WebP) of your bank statements
-            </p>
           </div>
           <button
             onClick={() => setCollapsed(c => !c)}
@@ -64,11 +61,11 @@ export default function DocumentUpload() {
             aria-label={collapsed ? 'Expand upload card' : 'Collapse upload card'}
           >
             {collapsed ? (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#6366F1]">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#0078D4]">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v8m0 0l-4-4m4 4l4-4" />
               </svg>
             ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#6366F1]">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#0078D4]">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16 12H8m0 0l4-4m-4 4l4 4" />
               </svg>
             )}

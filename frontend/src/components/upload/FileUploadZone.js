@@ -21,14 +21,14 @@ export default function FileUploadZone({ getRootProps, getInputProps, isDragActi
       {...getRootProps()}
       className={`border-2 border-dashed rounded-lg p-4 sm:p-6 md:p-8 text-center cursor-pointer transition-colors ${
         isDragActive
-          ? 'border-[#6366F1] bg-[#6366F1] bg-opacity-5'
-          : 'border-gray-300 hover:border-[#6366F1]'
+          ? 'border-[#0078D4] bg-[#0078D4] bg-opacity-5'
+          : 'border-gray-300 hover:border-[#0078D4]'
       }`}
     >
       <input {...getInputProps()} />
       <div className="space-y-2">
         <svg
-          className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-[#6366F1]"
+          className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-[#0078D4]"
           stroke="currentColor"
           fill="none"
           viewBox="0 0 48 48"
@@ -40,19 +40,19 @@ export default function FileUploadZone({ getRootProps, getInputProps, isDragActi
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[#6366F1] text-sm sm:text-base">
+        <div className="text-[#0078D4] text-sm sm:text-base">
           {filesCount > 0 ? (
             <span className="font-medium">{filesCount} file(s) selected</span>
           ) : isDragActive ? (
             <span>Drop the files here...</span>
           ) : (
             <span>
-              Drag and drop up to 200 files here, or{' '}
-              <span className="text-[#4F46E5] font-medium">click to select</span>
+              Drag and drop files here, or{' '}
+              <span className="text-[#005A9E] font-medium">click to select</span>
             </span>
           )}
         </div>
-        <p className="text-xs text-gray-500">PDF or Image files (JPG, PNG, HEIC, WebP) - up to 200</p>
+        <p className="text-xs text-gray-500">PDF or Image files (JPG, PNG, HEIC, WebP) </p>
       </div>
     </div>
   );
