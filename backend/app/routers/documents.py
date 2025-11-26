@@ -65,6 +65,8 @@ async def upload_documents(
     allowed_extensions = {".pdf", ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".heif", ".heic"}
     max_file_size = 50 * 1024 * 1024  # 50 MB
     for file in files:
+        print(f"Received file: {file.filename}, size: {len(await file.read())}")
+        await file.seek(0)
         if not any(file.filename.lower().endswith(ext) for ext in allowed_extensions):
             raise HTTPException(
                 status_code=400,
