@@ -164,9 +164,13 @@ async def upload_documents(
         # Use combined file if available, otherwise get the first successful output file
         output_file = combined_output_file
         
+        # Build error messages
+        error_messages = [f["error"] for f in processed_files if f["status"] == "failed"]
+        error_text = f" Errors: {', '.join(error_messages)}" if error_messages else ""
+        
         return ProcessingResponse(
             status=status,
-            message=f"Processed {processed_count} of {total_count} files successfully. {failed_count} failed." if failed_count > 0 else f"Successfully processed all {total_count} files.",
+            message=f"Processed {processed_count} of {total_count} files successfully. {failed_count} failed.{error_text}" if failed_count > 0 else f"Successfully processed all {total_count} files.",
             transaction_count=total_transaction_count,
             output_file=output_file,
             processing_time=round(total_processing_time, 2)
