@@ -125,22 +125,26 @@ class AzureDocumentService:
         global api_call_counter
         start_time = time.time()
 
-        if file_bytes:
-            # Use bytes directly
-            poller = self.client.begin_analyze_document("prebuilt-invoice", file_bytes)
-        else:
-            # Use file path
-            with open(file_path, "rb") as document_file:
-                poller = self.client.begin_analyze_document("prebuilt-invoice", document_file)
-                
-        # Display filename if available, otherwise show generic message
-        file_display = f" for {filename}" if filename else ""
-        print(f"⏳ [API Call #{api_call_counter + 1}] Waiting for Azure analysis{file_display}...")
-        invoices = poller.result()
+        try:
+            if file_bytes:
+                # Use bytes directly
+                poller = self.client.begin_analyze_document("prebuilt-layout", file_bytes)
+            else:
+                # Use file path
+                with open(file_path, "rb") as document_file:
+                    poller = self.client.begin_analyze_document("prebuilt-layout", document_file)
+                    
+            # Display filename if available, otherwise show generic message
+            file_display = f" for {filename}" if filename else ""
+            print(f"⏳ [API Call #{api_call_counter + 1}] Waiting for Azure analysis{file_display}...")
+            invoices = poller.result()
 
-        api_call_counter += 1
-        api_time = time.time() - start_time
-        print(f"✅ [API Call #{api_call_counter}] Completed{file_display} in {round(api_time, 2)}s")
+            api_call_counter += 1
+            api_time = time.time() - start_time
+            print(f"✅ [API Call #{api_call_counter}] Completed{file_display} in {round(api_time, 2)}s")
+        except Exception as e:
+            print(f"❌ Azure API error for {filename}: {str(e)}")
+            raise
         
         document_lines = [
             text_line for page in invoices.pages
