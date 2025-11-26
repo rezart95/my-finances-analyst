@@ -11,8 +11,12 @@ import pandas as pd
 from datetime import datetime
 from pathlib import Path
 from io import BytesIO
-from PIL import Image, ImageOps
 import logging
+try:
+    from PIL import Image, ImageOps
+    PIL_AVAILABLE = True
+except ImportError:
+    PIL_AVAILABLE = False
 from sqlalchemy.orm import Session
 from .azure_document_service import AzureDocumentService
 from .raw_transaction_service import save_raw_transactions
@@ -33,6 +37,9 @@ class DocumentProcessor:
         self.azure_service = AzureDocumentService()
         self.output_dir = Path(__file__).parent.parent.parent / "saved_files"
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        
+        if not PIL_AVAILABLE:
+            logger.warning("PIL/Pillow not available, image preprocessing disabled")
 
     def _preprocess_image(self, file_bytes: bytes, filename: str) -> bytes:
         """
@@ -45,6 +52,9 @@ class DocumentProcessor:
         Returns:
             Processed image bytes
         """
+        if not PIL_AVAILABLE:
+            return file_bytes
+            
         try:
             # Check if it's an image based on filename
             image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.heic', '.webp'}
