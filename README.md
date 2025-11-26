@@ -4,7 +4,7 @@ A comprehensive
 
 
 
-https://github.com/user-attachments/assets/0456d6a7-d621-4194-ad31-371c370d55a0
+https://github.com/user-attachments/assets/b1e024d5-d189-4975-a36e-f9bb62e35241
 
 
 
@@ -91,5 +91,6 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 ---
 
 For further information or to report issues, please visit the [GitHub repository](https://github.com/rezart95/my-finances-analyst).
+
 
 
