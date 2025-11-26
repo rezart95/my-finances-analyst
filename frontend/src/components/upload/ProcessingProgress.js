@@ -43,7 +43,7 @@ export default function ProcessingProgress({ progress, detailedProgress, filesCo
     <div className="mt-6">
       <div className="bg-gray-200 rounded-full h-3 mb-3">
         <div
-          className="bg-[#6366F1] h-3 rounded-full transition-all duration-500 ease-out"
+          className="bg-[#0078D4] h-3 rounded-full transition-all duration-500 ease-out"
           style={{ width: `${getProgressPercentage()}%` }}
         ></div>
       </div>
