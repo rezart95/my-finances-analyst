@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from 'react';
-import ResultTable from '../../ResultTable';
+import ResultTable from '../../components/common/ResultTable';
 import useDocumentUpload from './useDocumentUpload';
 import FileUploadZone from './FileUploadZone';
 import SelectedFilesList from './SelectedFilesList';

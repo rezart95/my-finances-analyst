@@ -5,13 +5,13 @@
  */
 
 import React, { useContext, useState } from 'react';
-import { AuthContext, AuthProvider } from './AuthContext';
+import { AuthContext, AuthProvider } from './contexts/AuthContext';
 import Layout from './components/layout/Layout';
-import LoginPage from './LoginPage';
+import LoginPage from './pages/LoginPage';
 import DocumentUpload from './components/upload/DocumentUpload';
 import Dashboard from './components/dashboard/Dashboard';
 import LoadingSpinner from './components/ui/LoadingSpinner';
-import './App.css';
+import './styles/App.css';
 
 /**
  * Main App Component (authenticated portion)

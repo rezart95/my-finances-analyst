@@ -5,9 +5,9 @@
  */
 
 import React, { useContext, useState } from 'react';
-import { AuthContext } from '../../AuthContext';
+import { AuthContext } from '../../contexts/AuthContext';
 import Header from './Header';
-import AboutPage from '../../AboutPage';
+import AboutPage from '../../pages/AboutPage';
 
 /**
  * Layout Component

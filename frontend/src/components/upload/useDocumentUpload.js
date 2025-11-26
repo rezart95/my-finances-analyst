@@ -7,7 +7,7 @@
 import { useState, useCallback, useContext } from 'react';
 import { useDropzone } from 'react-dropzone';
 import axios from 'axios';
-import { AuthContext } from '../../AuthContext';
+import { AuthContext } from '../../contexts/AuthContext';
 
 // Helper function to get correct API URL for both local and production
 const getApiUrl = (endpoint) => {
@@ -34,14 +34,14 @@ export default function useDocumentUpload() {
   const [lastFile, setLastFile] = useState(null);
 
   const onDrop = useCallback((acceptedFiles) => {
-    // Accept PDFs and images (jpg, jpeg, png, heic, webp)
+    // Accept PDFs and images (jpg, jpeg, png, bmp, tiff, heic, webp)
     const validFiles = acceptedFiles.filter(f => 
       f.type === 'application/pdf' || 
       f.type.startsWith('image/')
     );
     
     if (validFiles.length === 0) {
-      setError('Please select valid PDF or image files (JPG, PNG, HEIC, WebP)');
+      setError('Please select valid PDF or image files (JPG, PNG, BMP, TIFF, HEIC, WebP)');
       return;
     }
     
@@ -62,6 +62,8 @@ export default function useDocumentUpload() {
       'application/pdf': ['.pdf'],
       'image/jpeg': ['.jpg', '.jpeg'],
       'image/png': ['.png'],
+      'image/bmp': ['.bmp'],
+      'image/tiff': ['.tiff'],
       'image/heic': ['.heic'],
       'image/webp': ['.webp']
     },

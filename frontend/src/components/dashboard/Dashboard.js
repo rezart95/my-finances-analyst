@@ -5,7 +5,7 @@
  */
 
 import React, { useContext, useState, useEffect } from 'react';
-import { AuthContext } from '../../AuthContext';
+import { AuthContext } from '../../contexts/AuthContext';
 import api from '../../services/api';
 
 // Import dashboard modules
