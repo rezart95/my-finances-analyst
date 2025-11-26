@@ -2,6 +2,7 @@ import React, { useState, useContext } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../contexts/AuthContext';
 import GoogleLoginButton from '../components/auth/GoogleLoginButton';
+import { getApiBaseUrl } from '../utils/constants';
 
 const azureBlue = 'bg-[#0078D4]';
 const azureBlueHover = 'hover:bg-[#005A9E]';
@@ -18,9 +19,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const apiUrl = window.location.hostname === 'localhost'
-        ? 'http://localhost:8001/api/auth/login'
-        : '/api/auth/login';
+      const apiUrl = `${getApiBaseUrl()}/api/auth/login`;
 
       const res = await axios.post(apiUrl, {
         username,
@@ -44,9 +43,7 @@ export default function LoginPage() {
     try {
       console.log('Starting Google login with token length:', id_token?.length);
 
-      const apiUrl = window.location.hostname === 'localhost'
-        ? 'http://localhost:8001/api/auth/google'
-        : '/api/auth/google';
+      const apiUrl = `${getApiBaseUrl()}/api/auth/google`;
 
       const res = await axios.post(apiUrl, { id_token });
       console.log('Google login successful:', res.data);

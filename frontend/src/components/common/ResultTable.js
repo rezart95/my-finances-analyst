@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { getApiBaseUrl } from '../../utils/constants';
 
 // Helper function to get correct API URL for both local and production
 const getApiUrl = (endpoint) => {
-  const baseUrl = window.location.hostname === 'localhost' 
-    ? 'http://localhost:8001' 
-    : '';
-  return `${baseUrl}${endpoint}`;
+  return `${getApiBaseUrl()}${endpoint}`;
 };
 
 export default function ResultTable({ columns, rows: initialRows, filename, token, onUnsavedChange }) {
