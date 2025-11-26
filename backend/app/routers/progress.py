@@ -9,7 +9,8 @@ from fastapi import APIRouter, HTTPException, Depends
 
 from ..models.api_models import ProgressResponse
 from ..services.progress_tracker import progress_tracker
-from ..routers.auth import get_current_active_user, User
+from ..routers.auth_dependencies import get_current_active_user
+from ..routers.auth_models import User
 
 # Configure logging
 logger = logging.getLogger(__name__)

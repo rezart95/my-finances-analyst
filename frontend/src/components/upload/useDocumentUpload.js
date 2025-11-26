@@ -12,7 +12,7 @@ import { AuthContext } from '../../AuthContext';
 // Helper function to get correct API URL for both local and production
 const getApiUrl = (endpoint) => {
   const baseUrl = window.location.hostname === 'localhost' 
-    ? 'http://localhost:8000' 
+    ? 'http://localhost:8001' 
     : '';
   return `${baseUrl}${endpoint}`;
 };

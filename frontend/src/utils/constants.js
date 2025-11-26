@@ -43,7 +43,7 @@ export const getApiBaseUrl = () => {
   
   // Fallback for local development
   if (window.location.hostname === 'localhost') {
-    return 'http://localhost:8000';
+    return 'http://localhost:8001';
   }
   
   // Production fallback - should not be used if REACT_APP_API_URL is set

@@ -17,8 +17,8 @@ load_dotenv(Path(__file__).parent.parent.parent / ".env")
 DATABASE_URI: Optional[str] = os.getenv("DATABASE_URI")
 
 # Azure Document Intelligence Configuration
-AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT_ANNA")
-AZURE_DOCUMENT_INTELLIGENCE_KEY: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY_ANNA")
+AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT")
+AZURE_DOCUMENT_INTELLIGENCE_KEY: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY")
 
 # Authentication Configuration
 SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")  # TODO: Use secure env var in production
@@ -65,15 +65,8 @@ DB_MAX_OVERFLOW: int = int(os.getenv("DB_MAX_OVERFLOW", "10"))
 LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
 LOG_FORMAT: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
-# Fake users for development (remove in production)
-FAKE_USERS_DB = {
-    "azureuser": {
-        "username": "azureuser",
-        "full_name": "Azure User",
-        "hashed_password": "***REMOVED***",  # password: "password123"
-        "disabled": False,
-    }
-}
+# In-memory user store (replace with database in production)
+FAKE_USERS_DB = {}
 
 def validate_configuration() -> None:
     """
@@ -98,5 +91,11 @@ def validate_configuration() -> None:
 
     if not SECRET_KEY or SECRET_KEY == "supersecretkey":
         print("⚠️  WARNING: Using default SECRET_KEY. Set a secure SECRET_KEY environment variable in production.")
+
+    if GOOGLE_CLIENT_ID:
+        masked_id = GOOGLE_CLIENT_ID[:5] + "..." + GOOGLE_CLIENT_ID[-5:]
+        print(f"✅ Loaded Google Client ID: {masked_id}")
+    else:
+        print("⚠️  WARNING: GOOGLE_CLIENT_ID is not set")
 
     print("✅ Configuration validation passed")

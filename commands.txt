@@ -1,5 +1,6 @@
 backend
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000 --log-level info
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8001 --log-level info
+python -m backend.app.main
 
 frontend
 npm start

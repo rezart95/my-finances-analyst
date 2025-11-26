@@ -45,7 +45,7 @@ def get_engine():
     """
     global _engine
     if _engine is None:
-        _engine = create_engine(DATABASE_URI, echo=True)
+        _engine = create_engine(DATABASE_URI, echo=False)
         SessionLocal.configure(bind=_engine)
     return _engine
 
