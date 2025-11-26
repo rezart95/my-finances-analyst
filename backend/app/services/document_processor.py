@@ -26,7 +26,7 @@ class DocumentProcessor:
     def __init__(self):
         """Initialize the document processor with Azure service."""
         self.azure_service = AzureDocumentService()
-        self.output_dir = Path("../../saved_files")
+        self.output_dir = Path(__file__).parent.parent.parent / "saved_files"
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
     async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
@@ -140,7 +140,7 @@ class DocumentProcessor:
         
         # Generate output file
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        base_name = Path(original_filename).stem
+        base_name = Path(original_filename).stem.replace(' ', '_')
         output_filename = f"{base_name}_transactions_{timestamp}.csv"
         output_path = self.output_dir / output_filename
         df.to_csv(output_path, index=False, encoding='utf-8-sig')

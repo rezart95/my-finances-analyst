@@ -54,7 +54,7 @@ async def download_file(
         FileResponse with the CSV file
     """
     try:
-        file_path = Path("../../saved_files") / filename
+        file_path = Path(__file__).parent.parent.parent / "saved_files" / filename
         if not file_path.exists():
             logger.warning(f"File not found: {filename} for user {current_user.username}")
             raise HTTPException(status_code=404, detail="File not found")
@@ -85,7 +85,7 @@ async def get_table(
         JSON with columns and rows
     """
     try:
-        file_path = Path("../../saved_files") / filename
+        file_path = Path(__file__).parent.parent.parent / "saved_files" / filename
         if not file_path.exists():
             logger.warning(f"Table file not found: {filename} for user {current_user.username}")
             raise HTTPException(status_code=404, detail="File not found")
