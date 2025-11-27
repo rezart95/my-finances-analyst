@@ -12,6 +12,9 @@ import pandas as pd
 from datetime import datetime
 from pathlib import Path
 from sqlalchemy.orm import Session
+from PIL import Image
+import io
+
 from .azure_document_service import AzureDocumentService
 from .raw_transaction_service import save_raw_transactions
 
@@ -31,6 +34,66 @@ class DocumentProcessor:
         self.azure_service = AzureDocumentService()
         self.output_dir = Path(__file__).parent.parent.parent / "saved_files"
         self.output_dir.mkdir(parents=True, exist_ok=True)
+
+    def _convert_image_to_pdf(self, image_bytes: bytes, filename: str) -> bytes:
+        """
+        Convert image bytes to PDF bytes, correcting EXIF orientation.
+
+        Args:
+            image_bytes: Raw image bytes.
+            filename: Original filename for format detection.
+
+        Returns:
+            PDF bytes.
+        """
+        try:
+            # Open image with PIL
+            img = Image.open(io.BytesIO(image_bytes))
+            
+            # Correct EXIF orientation
+            img = self._correct_image_orientation(img)
+            
+            # Convert to RGB if necessary (for JPEG, PNG, etc.)
+            if img.mode in ("RGBA", "LA", "P"):
+                img = img.convert("RGB")
+            
+            # Save as PDF to bytes
+            pdf_buffer = io.BytesIO()
+            img.save(pdf_buffer, format="PDF")
+            pdf_bytes = pdf_buffer.getvalue()
+            pdf_buffer.close()
+            
+            return pdf_bytes
+        except Exception as e:
+            logger.error(f"Failed to convert image {filename} to PDF: {e}")
+            raise ValueError(f"Image conversion failed: {e}")
+
+    def _correct_image_orientation(self, img: Image.Image) -> Image.Image:
+        """
+        Correct image orientation based on EXIF data.
+
+        Args:
+            img: PIL Image object.
+
+        Returns:
+            Corrected PIL Image.
+        """
+        try:
+            # Check for EXIF data
+            if hasattr(img, '_getexif') and img._getexif() is not None:
+                exif = img._getexif()
+                orientation = exif.get(274)  # 274 is the EXIF orientation tag
+                
+                if orientation == 3:
+                    img = img.rotate(180, expand=True)
+                elif orientation == 6:
+                    img = img.rotate(270, expand=True)
+                elif orientation == 8:
+                    img = img.rotate(90, expand=True)
+        except Exception as e:
+            logger.warning(f"Could not correct image orientation: {e}")
+        
+        return img
 
     async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
         """
@@ -52,6 +115,17 @@ class DocumentProcessor:
         
         print(f"Processing document: {original_filename}, size: {len(file_bytes) if file_bytes else 'N/A'} bytes")
         
+        # Check if it's an image and convert to PDF
+        if original_filename and self._is_image_file(original_filename):
+            print(f"Converting image {original_filename} to PDF...")
+            try:
+                file_bytes = self._convert_image_to_pdf(file_bytes, original_filename)
+                # Update filename to indicate it's now a PDF
+                original_filename = Path(original_filename).stem + ".pdf"
+            except Exception as e:
+                logger.error(f"Image conversion failed for {original_filename}: {e}")
+                raise
+        
         if sync:
             # Synchronous processing
             transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes, original_filename)
@@ -64,6 +138,19 @@ class DocumentProcessor:
         # Users must use the Save button in frontend to save to database
         
         return self._process_and_save_dataframe(transactions, original_filename, start_time)
+
+    def _is_image_file(self, filename: str) -> bool:
+        """
+        Check if filename indicates an image file.
+
+        Args:
+            filename: Filename to check.
+
+        Returns:
+            True if image, False otherwise.
+        """
+        image_extensions = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".heif", ".heic"}
+        return any(filename.lower().endswith(ext) for ext in image_extensions)
 
     def process_document_sync(self, file_path: str, original_filename: str, db: Session = None) -> dict:
         """
@@ -79,8 +166,25 @@ class DocumentProcessor:
         """
         start_time = time.time()
         
+        # Read file bytes if file_path provided
+        file_bytes = None
+        if file_path:
+            with open(file_path, "rb") as f:
+                file_bytes = f.read()
+        
+        # Check if it's an image and convert to PDF
+        if original_filename and self._is_image_file(original_filename):
+            print(f"Converting image {original_filename} to PDF...")
+            try:
+                file_bytes = self._convert_image_to_pdf(file_bytes, original_filename)
+                # Update filename to indicate it's now a PDF
+                original_filename = Path(original_filename).stem + ".pdf"
+            except Exception as e:
+                logger.error(f"Image conversion failed for {original_filename}: {e}")
+                raise
+        
         # Synchronous processing
-        transactions = self.azure_service._extract_transactions_sync(file_path)
+        transactions = self.azure_service._extract_transactions_sync(None, file_bytes, original_filename)
         
         # Save raw transactions to database if db session provided
         if db and transactions:

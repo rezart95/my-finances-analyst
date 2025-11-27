@@ -17,3 +17,4 @@ azure-ai-formrecognizer==3.3.3
 openai==1.102.0
 langchain==0.3.27
 python-jose[cryptography]==3.3.0
+Pillow==10.2.0
