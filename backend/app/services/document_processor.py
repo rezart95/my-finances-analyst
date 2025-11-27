@@ -108,7 +108,7 @@ class DocumentProcessor:
         1. Loads the image
         2. Applies EXIF orientation correction (fixes mobile photo rotation)
         3. Preprocesses the image (resize, color normalization)
-        4. Converts to PDF format
+        4. Converts to PDF format with adaptive compression to meet Azure size limits
         
         Args:
             image_bytes: Raw image bytes.
@@ -130,12 +130,43 @@ class DocumentProcessor:
             # Preprocess image for optimal OCR
             image = self._preprocess_image(image, filename)
             
-            # Convert to PDF
-            pdf_buffer = BytesIO()
-            image.save(pdf_buffer, format='PDF', resolution=100.0, quality=95)
-            pdf_bytes = pdf_buffer.getvalue()
+            # Azure Document Intelligence file size limits
+            # According to docs: 500 MB for PDF, but in practice smaller is better
+            # We'll target max 4MB for safety and faster processing
+            max_pdf_size = 4 * 1024 * 1024  # 4MB
             
-            logger.info(f"Successfully converted {filename} to PDF ({len(pdf_bytes)} bytes)")
+            # Try converting with different quality settings until we meet size requirement
+            quality = 95
+            pdf_bytes = None
+            
+            while quality >= 30:  # Don't go below 30% quality
+                pdf_buffer = BytesIO()
+                image.save(pdf_buffer, format='PDF', resolution=100.0, quality=quality)
+                pdf_bytes = pdf_buffer.getvalue()
+                pdf_size_mb = len(pdf_bytes) / (1024 * 1024)
+                
+                if len(pdf_bytes) <= max_pdf_size:
+                    logger.info(f"Successfully converted {filename} to PDF ({len(pdf_bytes)} bytes, {pdf_size_mb:.2f}MB) at quality={quality}")
+                    return pdf_bytes
+                else:
+                    logger.info(f"PDF too large ({pdf_size_mb:.2f}MB) at quality={quality}, reducing quality...")
+                    quality -= 15  # Reduce quality in steps
+            
+            # If still too large, resize the image further
+            logger.warning(f"PDF still too large after quality reduction, resizing image further...")
+            width, height = image.size
+            scale_factor = 0.7  # Reduce dimensions by 30%
+            new_size = (int(width * scale_factor), int(height * scale_factor))
+            image = image.resize(new_size, Image.Resampling.LANCZOS)
+            logger.info(f"Resized image to {new_size[0]}x{new_size[1]} for size reduction")
+            
+            # Try again with resized image
+            pdf_buffer = BytesIO()
+            image.save(pdf_buffer, format='PDF', resolution=100.0, quality=70)
+            pdf_bytes = pdf_buffer.getvalue()
+            pdf_size_mb = len(pdf_bytes) / (1024 * 1024)
+            
+            logger.info(f"Successfully converted {filename} to PDF ({len(pdf_bytes)} bytes, {pdf_size_mb:.2f}MB) after additional resizing")
             return pdf_bytes
             
         except Exception as e:
