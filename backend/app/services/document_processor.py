@@ -12,7 +12,7 @@ import pandas as pd
 from datetime import datetime
 from pathlib import Path
 from sqlalchemy.orm import Session
-from PIL import Image
+import img2pdf
 import io
 
 from .azure_document_service import AzureDocumentService
@@ -37,7 +37,9 @@ class DocumentProcessor:
 
     def _convert_image_to_pdf(self, image_bytes: bytes, filename: str) -> bytes:
         """
-        Convert image bytes to PDF bytes, correcting EXIF orientation.
+        Convert image bytes to PDF bytes using img2pdf.
+
+        img2pdf automatically handles EXIF orientation correction.
 
         Args:
             image_bytes: Raw image bytes.
@@ -47,53 +49,11 @@ class DocumentProcessor:
             PDF bytes.
         """
         try:
-            # Open image with PIL
-            img = Image.open(io.BytesIO(image_bytes))
-            
-            # Correct EXIF orientation
-            img = self._correct_image_orientation(img)
-            
-            # Convert to RGB if necessary (for JPEG, PNG, etc.)
-            if img.mode in ("RGBA", "LA", "P"):
-                img = img.convert("RGB")
-            
-            # Save as PDF to bytes
-            pdf_buffer = io.BytesIO()
-            img.save(pdf_buffer, format="PDF")
-            pdf_bytes = pdf_buffer.getvalue()
-            pdf_buffer.close()
-            
+            pdf_bytes = img2pdf.convert(image_bytes)
             return pdf_bytes
         except Exception as e:
             logger.error(f"Failed to convert image {filename} to PDF: {e}")
             raise ValueError(f"Image conversion failed: {e}")
-
-    def _correct_image_orientation(self, img: Image.Image) -> Image.Image:
-        """
-        Correct image orientation based on EXIF data.
-
-        Args:
-            img: PIL Image object.
-
-        Returns:
-            Corrected PIL Image.
-        """
-        try:
-            # Check for EXIF data
-            if hasattr(img, '_getexif') and img._getexif() is not None:
-                exif = img._getexif()
-                orientation = exif.get(274)  # 274 is the EXIF orientation tag
-                
-                if orientation == 3:
-                    img = img.rotate(180, expand=True)
-                elif orientation == 6:
-                    img = img.rotate(270, expand=True)
-                elif orientation == 8:
-                    img = img.rotate(90, expand=True)
-        except Exception as e:
-            logger.warning(f"Could not correct image orientation: {e}")
-        
-        return img
 
     async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
         """
