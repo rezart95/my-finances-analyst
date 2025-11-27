@@ -12,7 +12,8 @@ import pandas as pd
 from datetime import datetime
 from pathlib import Path
 from sqlalchemy.orm import Session
-import img2pdf
+from io import BytesIO
+from PIL import Image, ImageOps
 
 from .azure_document_service import AzureDocumentService
 from .raw_transaction_service import save_raw_transactions
@@ -34,22 +35,109 @@ class DocumentProcessor:
         self.output_dir = Path(__file__).parent.parent.parent / "saved_files"
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
+    def _correct_image_orientation(self, image: Image.Image) -> Image.Image:
+        """
+        Apply EXIF orientation correction to an image.
+        
+        Mobile devices embed EXIF orientation metadata that needs to be applied
+        for correct display and OCR processing.
+        
+        Args:
+            image: PIL Image object.
+            
+        Returns:
+            Image with corrected orientation.
+        """
+        try:
+            # exif_transpose automatically applies EXIF orientation and removes the tag
+            corrected_image = ImageOps.exif_transpose(image)
+            if corrected_image is None:
+                # No EXIF orientation data, return original
+                return image
+            logger.info("Applied EXIF orientation correction")
+            return corrected_image
+        except Exception as e:
+            logger.warning(f"Could not apply EXIF orientation: {e}. Using original image.")
+            return image
+    
+    def _preprocess_image(self, image: Image.Image, filename: str) -> Image.Image:
+        """
+        Preprocess image for optimal Azure OCR processing.
+        
+        - Converts to RGB color mode (Azure prefers RGB)
+        - Resizes if image is too large (max 50MB after conversion)
+        - Normalizes color profile
+        
+        Args:
+            image: PIL Image object.
+            filename: Original filename for logging.
+            
+        Returns:
+            Preprocessed image.
+        """
+        # Convert RGBA/P/L to RGB
+        if image.mode in ('RGBA', 'LA', 'P', 'L'):
+            logger.info(f"Converting {image.mode} to RGB for {filename}")
+            # Create white background for transparency
+            if image.mode in ('RGBA', 'LA'):
+                background = Image.new('RGB', image.size, (255, 255, 255))
+                if image.mode == 'RGBA':
+                    background.paste(image, mask=image.split()[3])  # Alpha channel
+                else:
+                    background.paste(image, mask=image.split()[1])
+                image = background
+            else:
+                image = image.convert('RGB')
+        
+        # Resize if too large (Azure has size limits)
+        max_dimension = 4096  # Azure recommended max dimension
+        width, height = image.size
+        if width > max_dimension or height > max_dimension:
+            ratio = min(max_dimension / width, max_dimension / height)
+            new_size = (int(width * ratio), int(height * ratio))
+            logger.info(f"Resizing image from {width}x{height} to {new_size[0]}x{new_size[1]}")
+            image = image.resize(new_size, Image.Resampling.LANCZOS)
+        
+        return image
+    
     def _convert_image_to_pdf(self, image_bytes: bytes, filename: str) -> bytes:
         """
-        Convert image bytes to PDF bytes using img2pdf.
-
-        img2pdf automatically handles EXIF orientation correction.
-
+        Convert image bytes to PDF bytes with EXIF orientation correction.
+        
+        This method:
+        1. Loads the image
+        2. Applies EXIF orientation correction (fixes mobile photo rotation)
+        3. Preprocesses the image (resize, color normalization)
+        4. Converts to PDF format
+        
         Args:
             image_bytes: Raw image bytes.
             filename: Original filename for format detection.
-
+            
         Returns:
             PDF bytes.
         """
         try:
-            pdf_bytes = img2pdf.convert(image_bytes)
+            logger.info(f"Converting image {filename} to PDF with EXIF correction")
+            
+            # Load image from bytes
+            image = Image.open(BytesIO(image_bytes))
+            logger.info(f"Original image: {image.size[0]}x{image.size[1]}, mode={image.mode}, format={image.format}")
+            
+            # Apply EXIF orientation correction (critical for mobile photos)
+            image = self._correct_image_orientation(image)
+            
+            # Preprocess image for optimal OCR
+            image = self._preprocess_image(image, filename)
+            
+            # Convert to PDF
+            pdf_buffer = BytesIO()
+            image.save(pdf_buffer, format='PDF', resolution=100.0, quality=95)
+            pdf_bytes = pdf_buffer.getvalue()
+            
+            logger.info(f"Successfully converted {filename} to PDF ({len(pdf_bytes)} bytes)")
             return pdf_bytes
+            
         except Exception as e:
             logger.error(f"Failed to convert image {filename} to PDF: {e}")
             raise ValueError(f"Image conversion failed: {e}")

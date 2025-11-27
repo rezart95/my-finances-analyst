@@ -23,3 +23,25 @@ Finance - Loan Payments, Salary
 Government & Education - Government, Education
 Utilities & Entertainment - Utilities, Subscriptions, Outdoor Activities
 Miscellaneous - Unable to define, Other
+
+1. File Format and Metadata Issues (Most Likely Cause)
+Android Camera Behavior: Modern Android devices (especially running Android 10+) often save photos in HEIC format by default, even if the file extension appears as .jpg or .png. HEIC is a more efficient format, but it can contain complex metadata (EXIF data) that includes orientation, GPS info, and other embedded data. While your code accepts .heic extensions, if the file is mislabeled (e.g., saved as .jpg but actually HEIC), Azure Document Intelligence may fail to process it because it expects standard JPEG/PNG headers.
+EXIF Orientation Problems: Mobile photos frequently include EXIF orientation metadata to indicate how the image should be rotated for correct display. If Azure Document Intelligence doesn't automatically correct for this (unlike some other OCR services), the processing could fail or timeout. PDFs don't have this issue as they are vector-based and don't embed camera metadata.
+Browser Compression/Conversion: Mobile browsers (e.g., Chrome on Android) may compress or re-encode images during upload to reduce file size, potentially corrupting the file or changing its internal structure. PDFs are less prone to this as they are designed for fidelity.
+2. File Size and Upload Limits
+Mobile camera photos are often larger (5-20MB) than typical PDFs, especially if taken at high resolution. While your code has a 50MB limit, network issues on mobile (slower connections, timeouts) could cause uploads to fail mid-process. PDFs, being smaller or more optimized, upload reliably.
+Azure Document Intelligence has processing timeouts for large files; images with heavy metadata might exceed these limits.
+3. Browser and Platform Differences
+File Input Handling: On mobile, <input type="file"> with accept="image/*" gives users options to take a photo directly or select from gallery. If the capture attribute is used in your frontend (forcing camera mode), it might produce files that aren't fully compatible. PDFs don't trigger camera interfaces.
+MIME Type Detection: Browsers detect MIME types based on file extensions, not content. If a mobile-generated image has a spoofed extension or corrupted header, it passes validation but fails during Azure processing. Stack Overflow discussions note that MIME sniffing can be unreliable for images from mobile sources.
+iOS vs. Android: On iOS, images are often converted to JPEG automatically, but Android retains HEIC or adds more metadata, leading to inconsistencies.
+4. Azure Document Intelligence Specifics
+From Azure docs and GitHub issues, there are no explicit mentions of mobile image failures, but the service supports images via OCR. However, it may struggle with non-standard formats or corrupted files from mobile sources. PDFs are more standardized and less likely to have processing issues.
+No known bugs for "Android camera images" in the Azure SDK or service issues, but orientation and metadata problems are common in OCR tools.
+Recommendations to Fix
+Check File Validation: Add server-side MIME type checking (e.g., using Python's mimetypes or python-magic) beyond just extensions. Log the actual MIME type and file headers for failed uploads.
+Strip EXIF Data: Use a library like Pillow (PIL) to preprocess images, remove EXIF metadata, and re-save as standard JPEG/PNG before sending to Azure.
+Frontend Adjustments: Ensure your file input doesn't use capture unless necessary. Add client-side validation for file size and type.
+Test with Tools: Use browser dev tools to inspect the uploaded file's properties. Try uploading the same mobile image to Azure Studio directly to isolate if it's an API issue.
+Alternative: If issues persist, consider converting images to PDF on the client-side before upload, as PDFs work reliably.
+This isn't strictly an "Android camera problem" but a combination of mobile file handling and metadata quirks. PDFs avoid these issues due to their simpler structure. If you share more details (e.g., error logs from Azure), I can help debug further.
