@@ -13,7 +13,6 @@ from datetime import datetime
 from pathlib import Path
 from sqlalchemy.orm import Session
 import img2pdf
-import io
 
 from .azure_document_service import AzureDocumentService
 from .raw_transaction_service import save_raw_transactions
