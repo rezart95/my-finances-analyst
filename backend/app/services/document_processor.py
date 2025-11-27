@@ -7,16 +7,10 @@ and saving raw transactions to the database.
 """
 import os
 import time
+import logging
 import pandas as pd
 from datetime import datetime
 from pathlib import Path
-from io import BytesIO
-import logging
-try:
-    from PIL import Image, ImageOps
-    PIL_AVAILABLE = True
-except ImportError:
-    PIL_AVAILABLE = False
 from sqlalchemy.orm import Session
 from .azure_document_service import AzureDocumentService
 from .raw_transaction_service import save_raw_transactions
@@ -37,58 +31,6 @@ class DocumentProcessor:
         self.azure_service = AzureDocumentService()
         self.output_dir = Path(__file__).parent.parent.parent / "saved_files"
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        
-        if not PIL_AVAILABLE:
-            logger.warning("PIL/Pillow not available, image preprocessing disabled")
-
-    def _preprocess_image(self, file_bytes: bytes, filename: str) -> bytes:
-        """
-        Preprocess image to fix orientation and strip EXIF data.
-        
-        Args:
-            file_bytes: Raw image bytes
-            filename: Original filename
-            
-        Returns:
-            Processed image bytes
-        """
-        if not PIL_AVAILABLE:
-            return file_bytes
-            
-        try:
-            # Check if it's an image based on filename
-            image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.heic', '.webp'}
-            if not any(filename.lower().endswith(ext) for ext in image_extensions):
-                return file_bytes  # Not an image, return as-is
-            
-            # Open image with PIL
-            img = Image.open(BytesIO(file_bytes))
-            
-            # Apply EXIF orientation correction
-            img = ImageOps.exif_transpose(img)
-            
-            # Convert to RGB if necessary (for JPEG compatibility)
-            if img.mode in ('RGBA', 'LA', 'P'):
-                # Create white background for transparency
-                background = Image.new('RGB', img.size, (255, 255, 255))
-                if img.mode == 'P':
-                    img = img.convert('RGBA')
-                background.paste(img, mask=img.split()[-1] if img.mode == 'RGBA' else None)
-                img = background
-            elif img.mode not in ('RGB', 'L'):
-                img = img.convert('RGB')
-            
-            # Save to bytes with high quality
-            output = BytesIO()
-            img.save(output, format='JPEG', quality=95, optimize=True)
-            processed_bytes = output.getvalue()
-            
-            logger.info(f"Preprocessed image {filename}: {len(file_bytes)} -> {len(processed_bytes)} bytes")
-            return processed_bytes
-            
-        except Exception as e:
-            logger.warning(f"Failed to preprocess image {filename}: {e}")
-            return file_bytes  # Return original if preprocessing fails
 
     async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
         """
@@ -109,10 +51,6 @@ class DocumentProcessor:
         start_time = time.time()
         
         print(f"Processing document: {original_filename}, size: {len(file_bytes) if file_bytes else 'N/A'} bytes")
-        
-        # Preprocess image if it's an image file
-        if file_bytes:
-            file_bytes = self._preprocess_image(file_bytes, original_filename)
         
         if sync:
             # Synchronous processing
