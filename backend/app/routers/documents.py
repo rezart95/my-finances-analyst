@@ -18,6 +18,8 @@ from ..models.database import SessionLocal
 from ..models.api_models import ProcessingStatus, ProcessingResponse
 from ..services.document_processor import DocumentProcessor
 from ..services.transaction_curator import curate_transactions
+from ..routers.auth_dependencies import get_current_active_user
+from ..routers.auth_models import User
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -40,7 +42,8 @@ def get_db() -> Generator[Session, None, None]:
 async def upload_documents(
     background_tasks: BackgroundTasks,
     files: List[UploadFile] = File(...),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ) -> ProcessingResponse:
     """
     Upload multiple bank statement documents for processing.
@@ -184,7 +187,8 @@ async def upload_documents(
 @router.get("/status/{processing_id}", summary="Get processing status")
 async def get_processing_status(
     processing_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ) -> ProcessingStatus:
     """
     Get the status of a document processing operation.
@@ -207,7 +211,8 @@ async def get_processing_status(
 async def get_all_processing_statuses(
     skip: int = 0,
     limit: int = 100,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ) -> List[ProcessingStatus]:
     """
     Get a list of all processing statuses.
@@ -226,7 +231,8 @@ async def get_all_processing_statuses(
 @router.delete("/status/{processing_id}", summary="Delete processing status")
 async def delete_processing_status(
     processing_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user)
 ) -> Dict[str, str]:
     """
     Delete a processing status record.
