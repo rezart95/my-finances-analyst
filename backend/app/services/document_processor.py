@@ -12,11 +12,10 @@ import pandas as pd
 from datetime import datetime
 from pathlib import Path
 from sqlalchemy.orm import Session
-from io import BytesIO
-from PIL import Image, ImageOps
 
 from .azure_document_service import AzureDocumentService
 from .raw_transaction_service import save_raw_transactions
+from .image_processor import ImageProcessor
 
 logger = logging.getLogger(__name__)
 
@@ -34,144 +33,29 @@ class DocumentProcessor:
         self.azure_service = AzureDocumentService()
         self.output_dir = Path(__file__).parent.parent.parent / "saved_files"
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        self.image_processor = ImageProcessor()
 
-    def _correct_image_orientation(self, image: Image.Image) -> Image.Image:
+    def _prepare_document_bytes(self, original_filename, file_bytes):
         """
-        Apply EXIF orientation correction to an image.
-        
-        Mobile devices embed EXIF orientation metadata that needs to be applied
-        for correct display and OCR processing.
+        Prepare document bytes by converting images to PDF if necessary.
         
         Args:
-            image: PIL Image object.
+            original_filename: Original file name.
+            file_bytes: Raw file bytes.
             
         Returns:
-            Image with corrected orientation.
+            Tuple of (updated_filename, processed_bytes).
         """
-        try:
-            # exif_transpose automatically applies EXIF orientation and removes the tag
-            corrected_image = ImageOps.exif_transpose(image)
-            if corrected_image is None:
-                # No EXIF orientation data, return original
-                return image
-            logger.info("Applied EXIF orientation correction")
-            return corrected_image
-        except Exception as e:
-            logger.warning(f"Could not apply EXIF orientation: {e}. Using original image.")
-            return image
-    
-    def _preprocess_image(self, image: Image.Image, filename: str) -> Image.Image:
-        """
-        Preprocess image for optimal Azure OCR processing.
-        
-        - Converts to RGB color mode (Azure prefers RGB)
-        - Resizes if image is too large (max 50MB after conversion)
-        - Normalizes color profile
-        
-        Args:
-            image: PIL Image object.
-            filename: Original filename for logging.
-            
-        Returns:
-            Preprocessed image.
-        """
-        # Convert RGBA/P/L to RGB
-        if image.mode in ('RGBA', 'LA', 'P', 'L'):
-            logger.info(f"Converting {image.mode} to RGB for {filename}")
-            # Create white background for transparency
-            if image.mode in ('RGBA', 'LA'):
-                background = Image.new('RGB', image.size, (255, 255, 255))
-                if image.mode == 'RGBA':
-                    background.paste(image, mask=image.split()[3])  # Alpha channel
-                else:
-                    background.paste(image, mask=image.split()[1])
-                image = background
-            else:
-                image = image.convert('RGB')
-        
-        # Resize if too large (Azure has size limits)
-        max_dimension = 4096  # Azure recommended max dimension
-        width, height = image.size
-        if width > max_dimension or height > max_dimension:
-            ratio = min(max_dimension / width, max_dimension / height)
-            new_size = (int(width * ratio), int(height * ratio))
-            logger.info(f"Resizing image from {width}x{height} to {new_size[0]}x{new_size[1]}")
-            image = image.resize(new_size, Image.Resampling.LANCZOS)
-        
-        return image
-    
-    def _convert_image_to_pdf(self, image_bytes: bytes, filename: str) -> bytes:
-        """
-        Convert image bytes to PDF bytes with EXIF orientation correction.
-        
-        This method:
-        1. Loads the image
-        2. Applies EXIF orientation correction (fixes mobile photo rotation)
-        3. Preprocesses the image (resize, color normalization)
-        4. Converts to PDF format with adaptive compression to meet Azure size limits
-        
-        Args:
-            image_bytes: Raw image bytes.
-            filename: Original filename for format detection.
-            
-        Returns:
-            PDF bytes.
-        """
-        try:
-            logger.info(f"Converting image {filename} to PDF with EXIF correction")
-            
-            # Load image from bytes
-            image = Image.open(BytesIO(image_bytes))
-            logger.info(f"Original image: {image.size[0]}x{image.size[1]}, mode={image.mode}, format={image.format}")
-            
-            # Apply EXIF orientation correction (critical for mobile photos)
-            image = self._correct_image_orientation(image)
-            
-            # Preprocess image for optimal OCR
-            image = self._preprocess_image(image, filename)
-            
-            # Azure Document Intelligence file size limits
-            # According to docs: 500 MB for PDF, but in practice smaller is better
-            # We'll target max 4MB for safety and faster processing
-            max_pdf_size = 4 * 1024 * 1024  # 4MB
-            
-            # Try converting with different quality settings until we meet size requirement
-            quality = 95
-            pdf_bytes = None
-            
-            while quality >= 30:  # Don't go below 30% quality
-                pdf_buffer = BytesIO()
-                image.save(pdf_buffer, format='PDF', resolution=100.0, quality=quality)
-                pdf_bytes = pdf_buffer.getvalue()
-                pdf_size_mb = len(pdf_bytes) / (1024 * 1024)
-                
-                if len(pdf_bytes) <= max_pdf_size:
-                    logger.info(f"Successfully converted {filename} to PDF ({len(pdf_bytes)} bytes, {pdf_size_mb:.2f}MB) at quality={quality}")
-                    return pdf_bytes
-                else:
-                    logger.info(f"PDF too large ({pdf_size_mb:.2f}MB) at quality={quality}, reducing quality...")
-                    quality -= 15  # Reduce quality in steps
-            
-            # If still too large, resize the image further
-            logger.warning(f"PDF still too large after quality reduction, resizing image further...")
-            width, height = image.size
-            scale_factor = 0.7  # Reduce dimensions by 30%
-            new_size = (int(width * scale_factor), int(height * scale_factor))
-            image = image.resize(new_size, Image.Resampling.LANCZOS)
-            logger.info(f"Resized image to {new_size[0]}x{new_size[1]} for size reduction")
-            
-            # Try again with resized image
-            pdf_buffer = BytesIO()
-            image.save(pdf_buffer, format='PDF', resolution=100.0, quality=70)
-            pdf_bytes = pdf_buffer.getvalue()
-            pdf_size_mb = len(pdf_bytes) / (1024 * 1024)
-            
-            logger.info(f"Successfully converted {filename} to PDF ({len(pdf_bytes)} bytes, {pdf_size_mb:.2f}MB) after additional resizing")
-            return pdf_bytes
-            
-        except Exception as e:
-            logger.error(f"Failed to convert image {filename} to PDF: {e}")
-            raise ValueError(f"Image conversion failed: {e}")
+        if original_filename and self.image_processor._is_image_file(original_filename):
+            print(f"Converting image {original_filename} to PDF...")
+            try:
+                file_bytes = self.image_processor._convert_image_to_pdf(file_bytes, original_filename)
+                # Update filename to indicate it's now a PDF
+                original_filename = Path(original_filename).stem + ".pdf"
+            except Exception as e:
+                logger.error(f"Image conversion failed for {original_filename}: {e}")
+                raise
+        return original_filename, file_bytes
 
     async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
         """
@@ -193,16 +77,7 @@ class DocumentProcessor:
         
         print(f"Processing document: {original_filename}, size: {len(file_bytes) if file_bytes else 'N/A'} bytes")
         
-        # Check if it's an image and convert to PDF
-        if original_filename and self._is_image_file(original_filename):
-            print(f"Converting image {original_filename} to PDF...")
-            try:
-                file_bytes = self._convert_image_to_pdf(file_bytes, original_filename)
-                # Update filename to indicate it's now a PDF
-                original_filename = Path(original_filename).stem + ".pdf"
-            except Exception as e:
-                logger.error(f"Image conversion failed for {original_filename}: {e}")
-                raise
+        original_filename, file_bytes = self._prepare_document_bytes(original_filename, file_bytes)
         
         if sync:
             # Synchronous processing
@@ -216,19 +91,6 @@ class DocumentProcessor:
         # Users must use the Save button in frontend to save to database
         
         return self._process_and_save_dataframe(transactions, original_filename, start_time)
-
-    def _is_image_file(self, filename: str) -> bool:
-        """
-        Check if filename indicates an image file.
-
-        Args:
-            filename: Filename to check.
-
-        Returns:
-            True if image, False otherwise.
-        """
-        image_extensions = {".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".heif", ".heic"}
-        return any(filename.lower().endswith(ext) for ext in image_extensions)
 
     def process_document_sync(self, file_path: str, original_filename: str, db: Session = None) -> dict:
         """
@@ -250,16 +112,7 @@ class DocumentProcessor:
             with open(file_path, "rb") as f:
                 file_bytes = f.read()
         
-        # Check if it's an image and convert to PDF
-        if original_filename and self._is_image_file(original_filename):
-            print(f"Converting image {original_filename} to PDF...")
-            try:
-                file_bytes = self._convert_image_to_pdf(file_bytes, original_filename)
-                # Update filename to indicate it's now a PDF
-                original_filename = Path(original_filename).stem + ".pdf"
-            except Exception as e:
-                logger.error(f"Image conversion failed for {original_filename}: {e}")
-                raise
+        original_filename, file_bytes = self._prepare_document_bytes(original_filename, file_bytes)
         
         # Synchronous processing
         transactions = self.azure_service._extract_transactions_sync(None, file_bytes, original_filename)
