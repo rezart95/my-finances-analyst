@@ -30,6 +30,7 @@ from sqlalchemy import text
 from .routers import auth, documents, health, transactions, files, progress
 from .routers.auth_google import router as google_router
 from .models.database import get_engine
+from .config import ALLOWED_ORIGINS
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -79,12 +80,7 @@ app = FastAPI(
 # Configure CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "https://my-finances-analyst.onrender.com",
-        "https://finances-analyst-frontend.onrender.com"  # Your actual frontend URL
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],

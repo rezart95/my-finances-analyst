@@ -48,11 +48,18 @@ MAX_FILES_PER_UPLOAD: int = int(os.getenv("MAX_FILES_PER_UPLOAD", "2"))
 MAX_FILE_SIZE_MB: int = int(os.getenv("MAX_FILE_SIZE_MB", "10"))
 
 # CORS Settings
-ALLOWED_ORIGINS: list[str] = [
+_default_cors_origins = [
     "http://localhost:3000",  # React dev server
     "http://127.0.0.1:3000",
     "https://my-finances-analyst.onrender.com",  # Render.com deployment
+    "https://finances-analyst-frontend.onrender.com",  # Render.com frontend
 ]
+_extra_cors_origins = [
+    origin.strip()
+    for origin in os.getenv("EXTRA_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+ALLOWED_ORIGINS: list[str] = _default_cors_origins + _extra_cors_origins
 
 # Azure Rate Limits (S0 tier)
 AZURE_RATE_LIMIT_REQUESTS_PER_MINUTE: int = 100
