@@ -180,3 +180,5 @@ cython_debug/
 .pypirc
 
 node_modules/
+.mcp.json
+/developers_guide
