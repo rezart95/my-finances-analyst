@@ -1,182 +1,459 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useMemo } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../contexts/AuthContext';
 import GoogleLoginButton from '../components/auth/GoogleLoginButton';
+import RosetteMark from '../components/brand/RosetteMark';
+import { rosetteBand, waveBand } from '../components/brand/guilloche';
 import { getApiBaseUrl } from '../utils/constants';
 
-const azureBlue = 'bg-[#0078D4]';
-const azureBlueHover = 'hover:bg-[#005A9E]';
+/* Author links. LinkedIn renders only once a URL is set here. */
+const GITHUB_URL = 'https://github.com/rezart95/my-finances-analyst';
+const LINKEDIN_URL = '';
+
+/*
+ * Field boxes over the real Millennium confirmation (1039×727 source),
+ * as percentages of the image. Each key links document, ledger and chart.
+ */
+const FIELDS = [
+  { key: 'type', label: 'Transaction type', value: 'PAYMENT CARD TRANSACTION', box: { l: 49, t: 42.4, w: 27.5, h: 5.6 } },
+  { key: 'date', label: 'Transaction date', value: '2019-12-09', box: { l: 49, t: 54.1, w: 11.8, h: 5.6 } },
+  { key: 'amount', label: 'Amount posted', value: '−27.20 PLN', box: { l: 49, t: 84.3, w: 12.6, h: 5.6 } },
+  { key: 'desc', label: 'Description', value: 'McDonalds 38, Warszaw', box: { l: 49, t: 90.3, w: 35.6, h: 5.6 } },
+];
+
+/* Illustrative month for the chart. Not real data; labelled on the page. */
+const MONTH = [
+  { cat: 'Groceries', amount: 612.4 },
+  { cat: 'Rent', amount: 540.0 },
+  { cat: 'Fast Food', amount: 186.9, linked: true },
+  { cat: 'Public Transport', amount: 110.0 },
+  { cat: 'Subscriptions', amount: 64.98 },
+];
+
+const PIPELINE = [
+  {
+    stage: 'Capture',
+    detail: 'Upload PDF statements, or photograph a confirmation with the phone camera.',
+    stack: 'React · react-dropzone',
+  },
+  {
+    stage: 'Extract',
+    detail: 'Azure Document Intelligence reads each page into typed fields: type, dates, account, card, amount, description.',
+    stack: 'Azure Document Intelligence',
+  },
+  {
+    stage: 'Categorise',
+    detail: 'Merchant names are normalised, then sorted into 28 spending categories by keyword rules, with an optional OpenAI pass for the rest.',
+    stack: 'Python · rules + OpenAI',
+  },
+  {
+    stage: 'Store & serve',
+    detail: 'Transactions persist in MySQL behind a FastAPI REST API. Sign-in is Google OAuth with JWT sessions.',
+    stack: 'FastAPI · SQLAlchemy · MySQL',
+  },
+  {
+    stage: 'Analyse',
+    detail: 'An interactive dashboard: monthly trends, category breakdowns, merchant analysis, transaction tables, CSV export.',
+    stack: 'React · Recharts · Tailwind',
+  },
+  {
+    stage: 'Ship',
+    detail: 'Backend and frontend are containerised and self-hosted on a Coolify server.',
+    stack: 'Docker · Coolify',
+  },
+];
+
+const MICR_STAGES = ['PDF statement', 'Azure Document Intelligence', 'Categoriser', 'MySQL', 'FastAPI', 'React dashboard'];
+
+/* MICR E-13B "transit" symbol, drawn rather than relying on font coverage. */
+function MicrTransit({ className = '' }) {
+  return (
+    <svg viewBox="0 0 7 12" className={className} aria-hidden="true">
+      <rect x="0" y="0" width="2.4" height="12" fill="currentColor" />
+      <rect x="4.6" y="2" width="2.4" height="2.6" fill="currentColor" />
+      <rect x="4.6" y="7.4" width="2.4" height="2.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+function GitHubIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden="true" fill="currentColor">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+    </svg>
+  );
+}
+
+function LinkedInIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden="true" fill="currentColor">
+      <path d="M0 1.15C0 .52.53 0 1.18 0h13.64C15.47 0 16 .52 16 1.15v13.7c0 .63-.53 1.15-1.18 1.15H1.18C.53 16 0 15.48 0 14.85V1.15zM4.94 13.4V6.17H2.53v7.23h2.41zM3.74 5.18c.84 0 1.36-.56 1.36-1.25-.02-.71-.52-1.25-1.35-1.25-.82 0-1.36.54-1.36 1.25 0 .69.52 1.25 1.33 1.25h.02zM8.66 13.4V9.36c0-.22.02-.43.08-.59.17-.43.57-.88 1.23-.88.87 0 1.22.66 1.22 1.64v3.87h2.41V9.25c0-2.22-1.19-3.26-2.77-3.26-1.28 0-1.84.71-2.16 1.2v.03h-.02l.02-.03V6.17H6.25c.03.68 0 7.23 0 7.23h2.41z" />
+    </svg>
+  );
+}
+
+/* Author links, shared by the header and the closing band. */
+function AuthorLinks({ tone = 'ink' }) {
+  const base =
+    tone === 'ink'
+      ? 'text-ink-200 hover:text-white'
+      : 'text-ink-800 hover:text-serial';
+  return (
+    <div className="flex items-center gap-5 text-sm">
+      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 transition-colors ${base}`}>
+        <GitHubIcon className="w-4 h-4" />
+        <span>Source on GitHub</span>
+      </a>
+      {LINKEDIN_URL && (
+        <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 transition-colors ${base}`}>
+          <LinkedInIcon className="w-4 h-4" />
+          <span>LinkedIn</span>
+        </a>
+      )}
+    </div>
+  );
+}
+
+/* Large background rosette and the woven band along the MICR line. */
+function Engraving() {
+  const rosette = useMemo(
+    () => [
+      ...rosetteBand({ R: 40, A: 6, k: 14, lines: 16, steps: 420 }),
+      ...rosetteBand({ R: 27, A: 4, k: 22, lines: 10, steps: 420 }),
+    ],
+    []
+  );
+  const band = useMemo(
+    () => waveBand({ width: 1440, y0: 40, a1: 14, l1: 180, a2: 6, l2: 61, lines: 14 }),
+    []
+  );
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="absolute -right-[18%] -top-[22%] w-[78vmax] max-w-[1100px] opacity-[0.16]">
+        <g fill="none" stroke="#9FD3BF" strokeWidth="0.12">
+          {rosette.map((d, i) => <path key={i} d={d} />)}
+        </g>
+      </svg>
+      <svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice" className="absolute bottom-0 left-0 w-full h-20 opacity-[0.28]">
+        <g fill="none" stroke="#5E9C8A" strokeWidth="0.8">
+          {band.map((d, i) => <path key={i} d={d} />)}
+        </g>
+      </svg>
+    </div>
+  );
+}
+
+/* The machine-read document: real confirmation plate, ledger row, chart. */
+function ReadDocument({ active, setActive }) {
+  const max = Math.max(...MONTH.map((m) => m.amount));
+  const linkedLit = active === 'desc' || active === 'amount';
+
+  const hoverProps = (key) => ({
+    onMouseEnter: () => setActive(key),
+    onMouseLeave: () => setActive(null),
+    onFocus: () => setActive(key),
+    onBlur: () => setActive(null),
+  });
+
+  return (
+    <figure className="relative">
+      {/* Source document */}
+      <div className="relative bg-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)] ring-1 ring-black/5">
+        {/* Under sm the plate crops to the value column so the boxed fields stay legible on a phone. */}
+        <div className="relative aspect-[1104/1000] overflow-hidden sm:aspect-auto">
+         <div className="absolute left-[-104.5%] top-[-70.2%] w-[227.3%] sm:static sm:w-full">
+          <img
+            src="/sample-millennium-transaction.png"
+            alt="A real Bank Millennium transaction confirmation: payment card transaction, 9 December 2019, minus 27.20 PLN at McDonalds Warsaw."
+            className="block w-full h-auto"
+            width="1039"
+            height="727"
+          />
+          {FIELDS.map((f, i) => (
+            <button
+              key={f.key}
+              type="button"
+              aria-label={`Highlight ${f.label.toLowerCase()}`}
+              {...hoverProps(f.key)}
+              className={`absolute animate-stamp border-[1.5px] border-solid transition-colors duration-200 ${
+                active === f.key
+                  ? 'border-serial bg-serial/15'
+                  : 'border-serial/70 bg-serial/[0.04] hover:bg-serial/10'
+              }`}
+              style={{
+                left: `${f.box.l}%`,
+                top: `${f.box.t}%`,
+                width: `${f.box.w}%`,
+                height: `${f.box.h}%`,
+                animationDelay: `${0.45 + f.box.t / 100}s`,
+              }}
+            >
+              <span
+                className={`absolute left-full top-1/2 ml-1.5 hidden -translate-y-1/2 whitespace-nowrap bg-serial px-1 font-figure text-[10px] leading-[1.5em] tracking-wide text-white transition-opacity sm:block ${
+                  active === f.key ? 'opacity-100' : 'opacity-80'
+                }`}
+              >
+                {f.key.toUpperCase()} · {String(i + 1).padStart(2, '0')}
+              </span>
+            </button>
+          ))}
+          {/* one-time read pass */}
+          <div className="absolute inset-x-0 top-0 h-full pointer-events-none" aria-hidden="true">
+            <div className="animate-scan h-[2px] w-full opacity-0 bg-serial/70 shadow-[0_0_14px_2px_rgba(184,50,58,0.35)]" />
+          </div>
+         </div>
+        </div>
+      </div>
+
+      {/* Extracted ledger row */}
+      <div className="sp-paper mt-4 bg-paper-light text-ink-800">
+        <div className="flex items-center justify-between border-b border-paper-rule px-4 py-2">
+          <span className="font-figure text-[10px] uppercase tracking-[0.14em] text-ink-600">Extracted row</span>
+          <span className="hidden font-figure text-[10px] text-ink-500 sm:inline">daily no. 6 · 2019-12-09</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-[auto_1fr_auto_auto] gap-x-5 gap-y-2 px-4 py-3 font-figure text-[12px]">
+          {[
+            ['date', '2019-12-09'],
+            ['desc', 'MCDONALDS'],
+            ['category', 'Fast Food'],
+            ['amount', '−27.20'],
+          ].map(([key, val]) => {
+            const isCategory = key === 'category';
+            const lit = isCategory ? linkedLit : active === key;
+            return isCategory ? (
+              <span
+                key={key}
+                className={`px-1 -mx-1 transition-colors ${lit ? 'bg-serial text-white' : 'text-serial-dark'}`}
+              >
+                {val}
+              </span>
+            ) : (
+              <button
+                key={key}
+                type="button"
+                {...hoverProps(key)}
+                className={`text-left px-1 -mx-1 transition-colors ${
+                  lit ? 'bg-serial text-white' : 'hover:bg-serial-tint'
+                } ${key === 'amount' ? 'sm:text-right' : ''}`}
+              >
+                {val}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Category chart */}
+        <div className="border-t border-paper-rule px-4 pt-3 pb-4">
+          <div className="mb-2 flex items-baseline justify-between">
+            <span className="font-figure text-[10px] uppercase tracking-[0.14em] text-ink-600">December by category, PLN</span>
+            <span className="text-[10px] italic text-ink-500">Illustrative figures</span>
+          </div>
+          <ul className="space-y-1.5">
+            {MONTH.map((m) => {
+              const lit = m.linked && linkedLit;
+              return (
+                <li key={m.cat} className="grid grid-cols-[7.5rem_1fr_4rem] items-center gap-3 text-[11px]">
+                  <span className={`truncate ${lit ? 'font-semibold text-serial-dark' : 'text-ink-700'}`}>{m.cat}</span>
+                  <span className="relative h-2 bg-paper">
+                    <span
+                      className={`absolute inset-y-0 left-0 transition-colors duration-200 ${
+                        lit ? 'bg-serial' : m.linked ? 'bg-ink-600' : 'bg-ink-400/70'
+                      }`}
+                      style={{ width: `${(m.amount / max) * 100}%` }}
+                    />
+                  </span>
+                  <span className={`text-right font-figure ${lit ? 'text-serial-dark' : 'text-ink-700'}`}>
+                    {m.amount.toFixed(2)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+      <figcaption className="sr-only">
+        The source confirmation, the transaction row extracted from it, and where it lands in a monthly category chart.
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function LoginPage() {
   const { login } = useContext(AuthContext);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [active, setActive] = useState(null);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const apiUrl = `${getApiBaseUrl()}/api/auth/login`;
-
-      const res = await axios.post(apiUrl, {
-        username,
-        password
-      }, {
-        headers: { 'Content-Type': 'application/json' }
-      });
-      login(res.data.access_token, res.data.user);
-    } catch (err) {
-      console.error('Login error:', err.response?.data || err.message);
-      setError('Invalid username or password');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Google login handler
   const handleGoogleSuccess = async (id_token) => {
     setLoading(true);
     setError(null);
     try {
-      console.log('Starting Google login with token length:', id_token?.length);
-
-      const apiUrl = `${getApiBaseUrl()}/api/auth/google`;
-
-      const res = await axios.post(apiUrl, { id_token });
-      console.log('Google login successful:', res.data);
+      const res = await axios.post(`${getApiBaseUrl()}/api/auth/google`, { id_token });
       login(res.data.access_token, res.data.user);
     } catch (err) {
       console.error('Google login error:', err.response?.data || err.message);
-      setError(`Google login failed: ${err.response?.data?.detail || err.message}`);
+      setError(`Google sign-in failed: ${err.response?.data?.detail || err.message}. Try again, or use a different Google account.`);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#eaf1fb] via-[#f6fafd] to-white py-8 sm:py-12 px-4">
-      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-center">
+    <div className="sp-surface min-h-screen bg-ink-800 text-ink-100">
+      {/* ── First viewport: the intaglio field ── */}
+      <section className="relative isolate overflow-hidden">
+        <Engraving />
 
-        {/* Left Side - Branding & Information */}
-        <div className="space-y-6 sm:space-y-8">
-          {/* Header with Logos */}
-          <div className="space-y-4 sm:space-y-6">
-            <div className="flex items-center justify-center lg:justify-start space-x-3 sm:space-x-4">
-              <img src="/millennium-logo.png" alt="Millennium Bank" className="h-10 sm:h-14 w-auto" />
-              <div className="h-8 sm:h-10 w-px bg-gray-300"></div>
-              <img src="/azure-logo.png" alt="Azure Document Intelligence" className="h-8 sm:h-10 w-auto" />
-            </div>
-            <div className="text-center lg:text-left">
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0078D4] leading-tight mb-2 sm:mb-3">
-                My Finances Analyst
-              </h1>
-              <p className="text-lg sm:text-xl text-gray-600 font-medium">
-                Powered by Azure AI Foundry
+        <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 pt-6 sm:px-8 lg:pt-8">
+          <div className="flex items-center gap-3">
+            <RosetteMark size={36} color="#9FD3BF" />
+            <span className="font-display text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-100 [font-stretch:125%]">
+              My Finances Analyst
+            </span>
+          </div>
+          <div className="hidden sm:block">
+            <AuthorLinks />
+          </div>
+        </header>
+
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pb-8 lg:pt-8">
+          {/* Statement + action */}
+          <div className="lg:col-span-5 lg:pt-8">
+            <h1 className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.025em] text-white [font-stretch:118%] [text-wrap:balance] sm:text-[3.3rem] lg:text-[3.6rem]">
+              Bank statements, read by machine.
+            </h1>
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-ink-200">
+              My Finances Analyst pulls every transaction out of Bank Millennium PDF statements with
+              Azure Document Intelligence, sorts it into spending categories, and turns two years of
+              history into a dashboard you can question.
+            </p>
+
+            <div id="sign-in" className="mt-10 scroll-mt-10">
+              <div className="inline-block min-h-[44px]">
+                <GoogleLoginButton onSuccess={handleGoogleSuccess} />
+              </div>
+              <p className="mt-3 text-sm text-ink-300">
+                Any Google account opens the live dashboard.
               </p>
-            </div>
-          </div>
 
-          {/* Key Features */}
-          <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-[#eaf1fb] p-6 sm:p-8 space-y-4 sm:space-y-6">
-            <h3 className="text-xl sm:text-2xl font-bold text-[#b8004c] mb-3 sm:mb-4">Application Capabilities</h3>
-
-            <div className="space-y-3 sm:space-y-4">
-              <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0 mt-1">
-                  <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#0078D4]" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-800 text-sm sm:text-base">AI-Powered Document Processing</h4>
-                  <p className="text-xs sm:text-sm text-gray-600">Azure Document Intelligence extracts structured data from bank statements with 99%+ accuracy</p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0 mt-1">
-                  <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#0078D4]" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-800 text-sm sm:text-base">Advanced Analytics & Visualizations</h4>
-                  <p className="text-xs sm:text-sm text-gray-600">Interactive charts, trend analysis, and category insights across 1,300+ transactions</p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0 mt-1">
-                  <svg className="w-5 h-5 sm:w-6 sm:h-6 text-[#0078D4]" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-800 text-sm sm:text-base">Secure & Scalable Architecture</h4>
-                  <p className="text-xs sm:text-sm text-gray-600">Enterprise-grade security with Google OAuth, MySQL database, and FastAPI backend</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Tech Stack Pills */}
-            <div className="pt-4 border-t border-gray-200">
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Technology Stack</p>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full">Azure AI</span>
-                <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full">FastAPI</span>
-                <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full">MySQL</span>
-                <span className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full">OCR</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Side - Login Card */}
-        <div className="w-full max-w-md mx-auto lg:mx-0">
-          <div className="bg-white shadow-2xl rounded-xl sm:rounded-2xl p-6 sm:p-8 border border-gray-100">
-            <div className="text-center mb-6 sm:mb-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0078D4] mb-2">Welcome Back</h2>
-              <p className="text-sm sm:text-base text-gray-600">Sign in with your Google account to access your financial dashboard</p>
-            </div>
-
-            {/* Google Sign In */}
-            <div className="mb-6">
-              <GoogleLoginButton onSuccess={handleGoogleSuccess} />
-            </div>
-
-            {error && (
-              <div className="mb-4 bg-red-50 border border-red-200 rounded-lg p-3">
-                <p className="text-red-700 text-sm text-center">{error}</p>
-              </div>
-            )}
-
-            {loading && (
-              <div className="flex items-center justify-center py-4">
-                <svg className="animate-spin h-8 w-8 text-[#0078D4]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-              </div>
-            )}
-
-            {/* Security Note */}
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <div className="flex items-center justify-center space-x-2 text-xs text-gray-500">
-                <svg className="w-4 h-4 text-[#0078D4]" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                </svg>
-                <p className="text-center">
-                  Secured with <span className="font-semibold text-[#0078D4]">Azure Cloud</span> & <span className="font-semibold text-[#0078D4]">Google OAuth</span>
+              {error && (
+                <p role="alert" className="mt-4 max-w-md border border-serial/60 bg-serial/15 px-3 py-2 text-sm text-white">
+                  {error}
                 </p>
-              </div>
+              )}
+              {loading && (
+                <p className="mt-4 inline-flex items-center gap-2 text-sm text-ink-200" aria-live="polite">
+                  <RosetteMark size={18} compact color="#9FD3BF" className="animate-spin [animation-duration:2.4s]" title="" />
+                  Signing you in…
+                </p>
+              )}
             </div>
+
+            <dl className="mt-12 grid max-w-md grid-cols-2 gap-6 border-t border-ink-600/70 pt-6">
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Transactions read</dt>
+                <dd className="mt-1 font-figure text-2xl text-white">№ 001368</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Statement period</dt>
+                <dd className="mt-1.5 font-figure text-[15px] leading-snug text-white">
+                  19.10.2019 –<br />26.01.2022
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-8 sm:hidden">
+              <AuthorLinks />
+            </div>
+          </div>
+
+          {/* Proof */}
+          <div className="lg:col-span-7 lg:ml-auto lg:w-full lg:max-w-[620px]">
+            <ReadDocument active={active} setActive={setActive} />
           </div>
         </div>
 
-      </div>
+        {/* MICR pipeline line */}
+        <div className="relative border-t border-ink-600/60 bg-ink-900/70">
+          <ol className="mx-auto flex max-w-7xl flex-nowrap items-center gap-x-4 overflow-x-auto whitespace-nowrap px-5 py-4 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_80%,transparent)] sm:flex-wrap sm:[mask-image:none] sm:gap-y-2 font-figure text-[11px] uppercase tracking-[0.08em] text-ink-200 sm:px-8">
+            {MICR_STAGES.map((s, i) => (
+              <li key={s} className="flex shrink-0 items-center gap-4">
+                {i > 0 && <MicrTransit className="h-3 w-2.5 text-ink-400" />}
+                <span>{s}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── How it is built: the security-paper sheet ── */}
+      <section className="sp-paper bg-paper text-ink-800">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:py-28">
+          <div className="lg:col-span-4">
+            <h2 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] [font-stretch:108%] [text-wrap:balance] sm:text-4xl">
+              One pipeline, built end to end.
+            </h2>
+            <p className="mt-5 max-w-sm leading-relaxed text-ink-700">
+              From a scanned bank page to a chart, every stage is my own code, running on my own server.
+            </p>
+          </div>
+
+          <ol className="lg:col-span-8">
+            {PIPELINE.map((p) => (
+              <li
+                key={p.stage}
+                className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-paper-rule py-5 last:border-b sm:grid-cols-[9rem_1fr_13rem]"
+              >
+                <span className="font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-serial-dark [font-stretch:120%]">
+                  {p.stage}
+                </span>
+                <span className="max-w-[62ch] leading-relaxed text-ink-800">{p.detail}</span>
+                <span className="font-figure text-[11px] leading-6 text-ink-600 sm:text-right">{p.stack}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Credits */}
+        <div className="border-t border-paper-rule bg-paper-light">
+          <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
+              <div className="flex items-center gap-4">
+                <img src="/millennium-logo.png" alt="Bank Millennium" className="h-9 w-auto" />
+                <span className="text-xs leading-snug text-ink-600">Statement<br />format</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <img src="/azure-logo.png" alt="Microsoft Azure" className="h-10 w-auto" />
+                <span className="text-xs leading-snug text-ink-600">Document<br />extraction</span>
+              </div>
+            </div>
+            <p className="max-w-xs text-xs leading-relaxed text-ink-600">
+              Independent portfolio project. Not affiliated with or endorsed by Bank Millennium or Microsoft.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Close ── */}
+      <footer className="relative overflow-hidden bg-ink-800">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-5">
+            <RosetteMark size={56} color="#5E9C8A" />
+            <p className="font-display text-2xl font-semibold leading-tight text-white [font-stretch:108%]">
+              Explore all 1,368 real transactions.
+            </p>
+          </div>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+            <a
+              href="#sign-in"
+              className="inline-flex items-center justify-center bg-ink-100 px-5 py-3 text-sm font-semibold text-ink-900 transition-colors hover:bg-white"
+            >
+              Sign in to the dashboard
+            </a>
+            <AuthorLinks />
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

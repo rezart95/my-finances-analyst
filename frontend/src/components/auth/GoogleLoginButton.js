@@ -9,7 +9,7 @@ const GoogleLoginButton = () => {
     
     // Load Google Sign-In script
     const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
+    script.src = 'https://accounts.google.com/gsi/client?hl=en';
     script.async = true;
     script.defer = true;
     script.onload = () => {
@@ -69,12 +69,13 @@ const GoogleLoginButton = () => {
       window.google.accounts.id.renderButton(
         document.getElementById('googleSignInButton'),
         {
-          theme: 'outline',
+          theme: 'filled_black',
           size: 'large',
           type: 'standard',
           text: 'signin_with',
           shape: 'rectangular',
           logo_alignment: 'left',
+          locale: 'en',
         }
       );
       

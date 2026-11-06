@@ -15,3 +15,40 @@ code {
 * {
   box-sizing: border-box;
 }
+
+/* Security Print landing surface: themed browser defaults */
+.sp-surface {
+  font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  scrollbar-color: #3A7A69 #0B231F;
+}
+.sp-surface ::selection {
+  background: #9FD3BF;
+  color: #081A17;
+}
+.sp-surface .sp-paper ::selection,
+.sp-surface .sp-paper::selection {
+  background: #F6DADA;
+  color: #93242B;
+}
+.sp-surface :focus-visible {
+  outline: 2px solid #9FD3BF;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.sp-surface .sp-paper :focus-visible {
+  outline-color: #B8323A;
+}
+.sp-surface a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-surface *,
+  .sp-surface *::before,
+  .sp-surface *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

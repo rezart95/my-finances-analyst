@@ -1,0 +1,52 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **Primary (landing page): hiring managers and technical recruiters** reviewing this as a portfolio project. They arrive from a CV, LinkedIn, or GitHub link, spend seconds deciding whether the work is serious, and may or may not sign in.
+- **Secondary: the author (Rezart)**, who uses the dashboard on his own Millennium Bank statements.
+
+## Product Purpose
+
+Turns Millennium Bank PDF statements into structured, categorized transaction data and an interactive spending dashboard. As a portfolio piece, success means a hiring manager understands within one viewport what was built, sees that it really works, and either signs in or follows the code.
+
+## Positioning
+
+A complete, deployed end-to-end pipeline built by one developer: scanned bank-statement PDFs → Azure Document Intelligence extraction → rule-based / optional OpenAI categorization → MySQL → FastAPI → React dashboard, self-hosted on Coolify.
+
+## Operating Context
+
+- Landing page = the Google sign-in screen (`frontend/src/pages/LoginPage.js`). Any Google account can sign in and reach the dashboard.
+- Main app: "Document Processor" (upload/camera capture of statements) and "Analytics Dashboard" (Recharts charts, KPIs, tables).
+- Self-hosted on the author's Coolify instance; CRA frontend with Tailwind.
+
+## Capabilities and Constraints
+
+- Auth is Google OAuth (ID-token verification) only in practice.
+- Frontend is Create React App + Tailwind 3; `REACT_APP_*` values are build-time.
+- No guest/demo mode exists. The landing page shows a dashboard preview instead (confirmed decision), with Google sign-in as the primary action.
+
+## Brand Commitments
+
+- Keep the **Millennium Bank** and **Microsoft Azure** logos on the landing page (`frontend/public/millennium-logo.png`, `frontend/public/azure-logo.png`), used as data-source / technology credits, not as endorsement.
+- Product name: **My Finances Analyst**. The old app mark (bar chart with a cyan trend line on navy, `logo512.png`) is to be replaced with a better logo.
+- Show authorship through links only, **no author name on the page**: GitHub repo `https://github.com/rezart95/my-finances-analyst` and a LinkedIn link (URL pending from user).
+
+## Evidence on Hand
+
+- 1,368 transactions extracted, dated 19 Oct 2019 – 26 Jan 2022 (from `AboutPage.js`).
+- `frontend/public/sample-millennium-transaction.png`: a sample source transaction.
+- README demo video (GitHub user-attachments).
+- **Do not use** an extraction accuracy percentage; no measurement exists. No testimonials, users, or company logos beyond the two above.
+
+## Product Principles
+
+1. Show the working pipeline, don't describe it.
+2. Every number on the page must be real.
+3. Respect the hiring manager's time: what it is, proof, action, within one viewport.
+4. Engineering seriousness over marketing gloss.
