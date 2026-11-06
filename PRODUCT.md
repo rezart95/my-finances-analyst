@@ -22,7 +22,7 @@ A complete, deployed end-to-end pipeline built by one developer: scanned bank-st
 ## Operating Context
 
 - Landing page = the Google sign-in screen (`frontend/src/pages/LoginPage.js`). Any Google account can sign in and reach the dashboard.
-- Main app: "Document Processor" (upload/camera capture of statements) and "Analytics Dashboard" (Recharts charts, KPIs, tables).
+- Main app (sectioned, chosen 2026-11-06): Overview, Prices, Habits, Merchants and Scan. Navy sidebar on desktop, bottom tab bar on mobile. Scan is upload or camera capture of statements; the other four are Recharts analyses of 2020 vs 2021 with ruled tables. Chart data and metrics are fixed by the user and must not change; wording and styling may.
 - Self-hosted on the author's Coolify instance; CRA frontend with Tailwind.
 
 ## Capabilities and Constraints
@@ -40,7 +40,7 @@ A complete, deployed end-to-end pipeline built by one developer: scanned bank-st
 
 ## Evidence on Hand
 
-- 1,368 transactions extracted, dated 19 Oct 2019 – 26 Jan 2022 (from `AboutPage.js`).
+- 1,328 transactions extracted, dated 17 Oct 2019 – 31 Jan 2022 (verified against the production database, 2026-11-06).
 - `frontend/public/sample-millennium-transaction.png`: a sample source transaction.
 - README demo video (GitHub user-attachments).
 - **Do not use** an extraction accuracy percentage; no measurement exists. No testimonials, users, or company logos beyond the two above.

@@ -1,90 +1,54 @@
-/**
- * @fileoverview Processing progress indicator component
- * @author My Finances Analyst Team
- * @version 1.0.0
- */
-
 import React from 'react';
 
-/**
- * ProcessingProgress Component
- * @param {Object} props - Component props
- * @param {Object} props.progress - Progress state object
- * @param {Object} props.detailedProgress - Detailed progress data
- * @param {number} props.filesCount - Total number of files
- * @returns {JSX.Element} Processing progress component
- */
-export default function ProcessingProgress({ progress, detailedProgress, filesCount }) {
-  const calculateEstimatedTime = () => {
-    const perFileSec = filesCount <= 10 ? 5.5 : 4.5;
-    let estSec = Math.max(10, Math.min(Math.round(filesCount * perFileSec + filesCount * 0.5), 120));
-    let estMsg = '';
-    if (estSec < 60) {
-      estMsg = `${estSec}s`;
-    } else {
-      const min = Math.floor(estSec / 60);
-      const sec = estSec % 60;
-      estMsg = sec > 0 ? `${min}m ${sec}s` : `${min}m`;
-    }
-    return `⏳ Estimated time: ${estMsg} for ${filesCount} file${filesCount > 1 ? 's' : ''}`;
-  };
+const estimate = (n) => {
+  const perFile = n <= 10 ? 5.5 : 4.5;
+  const sec = Math.max(10, Math.min(Math.round(n * perFile + n * 0.5), 120));
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return s > 0 ? `${m}m ${s}s` : `${m}m`;
+};
 
-  const getProgressPercentage = () => {
-    if (progress.uploadProgress > 0) {
-      return Math.min(progress.uploadProgress + (100 - progress.uploadProgress) * 0.3, 95);
-    }
-    if (detailedProgress) {
-      return Math.round((detailedProgress.completed_files / detailedProgress.total_files) * 100);
-    }
-    return 5;
-  };
+/** Upload then read progress, with a coral read bar on a paper track. */
+export default function ProcessingProgress({ progress, detailedProgress, filesCount }) {
+  const uploading = progress.uploadProgress < 100;
+  let pct = 5;
+  if (progress.uploadProgress > 0) pct = Math.min(progress.uploadProgress + (100 - progress.uploadProgress) * 0.3, 95);
+  else if (detailedProgress) pct = Math.round((detailedProgress.completed_files / detailedProgress.total_files) * 100);
+  const failed = detailedProgress?.failed_files_list || [];
 
   return (
-    <div className="mt-6">
-      <div className="bg-gray-200 rounded-full h-3 mb-3">
-        <div
-          className="bg-[#0078D4] h-3 rounded-full transition-all duration-500 ease-out"
-          style={{ width: `${getProgressPercentage()}%` }}
-        ></div>
-      </div>
-      <div className="flex justify-between items-center text-sm text-gray-600 mb-2">
-        <span className="font-medium">
-          {progress.uploadProgress < 100 ? 'Uploading files...' : 'Azure AI processing'}
-        </span>
-        <span className="text-xs">
-          {progress.uploadProgress < 100 ? `${progress.uploadProgress}% uploaded` : ''}
+    <div className="mt-6" role="status" aria-live="polite">
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="font-medium text-ink-800">{uploading ? 'Uploading' : 'Reading transactions'}</span>
+        <span className="font-figure text-[11px] text-ink-600">
+          {uploading ? `${progress.uploadProgress}%` : `about ${estimate(filesCount)}`}
         </span>
       </div>
+      <div
+        className="mt-2 h-1.5 bg-paper-rule"
+        role="progressbar"
+        aria-valuenow={Math.round(pct)}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Processing progress"
+      >
+        <div className="h-full bg-signal transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+      </div>
+      <p className="mt-2 text-xs text-ink-500">Files are read one at a time so nothing is lost.</p>
 
-      {/* Detailed Progress Information */}
-      {detailedProgress && progress.uploadProgress >= 100 && (
-        <div className="mt-4 space-y-2">
-          {detailedProgress.failed_files_list.length > 0 && (
-            <div className="text-sm">
-              <div className="font-medium text-red-600 mb-1">
-                Failed files ({detailedProgress.failed_files_list.length}):
-              </div>
-              <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
-                {detailedProgress.failed_files_list.map((file, index) => (
-                  <span key={index} className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-red-100 text-red-800">
-                    <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
-                    </svg>
-                    {file}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+      {failed.length > 0 && !uploading && (
+        <div className="mt-4 border border-signal/60 bg-signal-tint/40 px-3 py-2">
+          <p className="text-sm font-medium text-ink-900">
+            <span className="font-figure">{failed.length}</span> {failed.length === 1 ? 'file' : 'files'} could not be read
+          </p>
+          <ul className="mt-1 max-h-24 overflow-y-auto text-xs text-ink-700">
+            {failed.map((f) => (
+              <li key={f} className="truncate">{f}</li>
+            ))}
+          </ul>
         </div>
       )}
-
-      <div className="text-xs text-gray-500 mb-2">
-        💡 Files are processed sequentially for maximum data safety
-      </div>
-      <div className="text-xs text-gray-400">
-        {calculateEstimatedTime()}
-      </div>
     </div>
   );
 }

@@ -1,48 +1,28 @@
-/**
- * @fileoverview Selected files list component
- * @author My Finances Analyst Team
- * @version 1.0.0
- */
-
 import React from 'react';
+import Icon from '../ui/Icon';
 
-/**
- * SelectedFilesList Component
- * @param {Object} props - Component props
- * @param {Array} props.files - Array of selected files
- * @returns {JSX.Element} Selected files list component
- */
+const size = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+/** Selected files as ruled rows: type icon, name, extension, size. */
 export default function SelectedFilesList({ files }) {
   if (files.length === 0) return null;
-
   return (
-    <div className="mt-4">
-      <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 ${files.length > 10 ? 'max-h-48 overflow-y-auto' : ''}`}>
-        {files.map((file, i) => {
-          const isImage = file.type.startsWith('image/');
-          const fileExtension = file.name.split('.').pop().toUpperCase();
-          
-          return (
-            <div key={i} className="flex items-center bg-[#0078D4] bg-opacity-10 border border-[#0078D4] border-opacity-20 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all">
-              {isImage ? (
-                <svg className="w-5 h-5 text-[#0078D4] mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5 text-[#0078D4] mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-                </svg>
-              )}
-              <span className="text-sm font-medium text-gray-800 truncate flex-1" title={file.name}>
-                {file.name}
-              </span>
-              <span className="ml-2 text-xs text-[#0078D4] bg-white px-2 py-0.5 rounded flex-shrink-0">
-                {fileExtension}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+    <div className="mt-6">
+      <p className="text-[11px] uppercase tracking-[0.14em] text-ink-600">
+        Selected <span className="font-figure">{files.length}</span>
+      </p>
+      <ul className={`mt-2 divide-y divide-paper-rule border-y border-paper-rule ${files.length > 6 ? 'max-h-64 overflow-y-auto' : ''}`}>
+        {files.map((file, i) => (
+          <li key={`${file.name}-${i}`} className="flex items-center gap-3 py-2.5">
+            <Icon name={file.type.startsWith('image/') ? 'image' : 'file'} size={18} className="text-ink-500" />
+            <span className="min-w-0 flex-1 truncate text-sm text-ink-800" title={file.name}>
+              {file.name}
+            </span>
+            <span className="font-figure text-[10px] uppercase tracking-[0.1em] text-ink-500">{file.name.split('.').pop()}</span>
+            <span className="w-16 text-right font-figure text-[11px] text-ink-600">{size(file.size)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

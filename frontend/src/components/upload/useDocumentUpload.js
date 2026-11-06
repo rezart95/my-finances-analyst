@@ -100,7 +100,7 @@ export default function useDocumentUpload() {
       setLastFile(filename);
     } catch (error) {
       console.error('Error loading table data:', error);
-      setError('Failed to load table data');
+      setError('The statement was read, but the table could not be loaded. Download the CSV instead.');
     }
   };
 
@@ -135,12 +135,12 @@ export default function useDocumentUpload() {
         setTimeout(() => handleShowTable(response.data.output_file), 0);
       }
     } catch (err) {
-      let errorMessage = err.response?.data?.detail || 'Processing failed';
+      let errorMessage = err.response?.data?.detail || 'The statement could not be read. Check the file is a Bank Millennium statement and try again.';
 
       if (errorMessage.toLowerCase().includes('quota exceeded')) {
-        errorMessage = '🚫 Azure Document Intelligence quota exceeded! You\'ve reached your monthly limit of 500 pages. Please check your Azure portal or contact support for higher limits.';
+        errorMessage = 'The monthly reading limit has been reached, so no more pages can be processed this month. Try again next month.';
       } else if (errorMessage.toLowerCase().includes('rate limit') || errorMessage.toLowerCase().includes('timeout')) {
-        errorMessage = '⏰ Azure API rate limited. S0 tier supports 100 calls per minute. The system will retry automatically.';
+        errorMessage = 'Too many pages were sent at once. Wait a minute, then try again with fewer files.';
       }
 
       setError(errorMessage);
@@ -169,7 +169,7 @@ export default function useDocumentUpload() {
       link.click();
       link.remove();
     } catch (err) {
-      setError('Download failed');
+      setError('The CSV could not be downloaded. Try again.');
     }
   };
 

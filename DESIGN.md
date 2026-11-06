@@ -1,6 +1,6 @@
 ---
 name: My Finances Analyst
-description: Bank statements, read by machine. Cobalt Scan, a security-printed document world for the public landing surface and the brand mark.
+description: Bank statements, read by machine. Cobalt Scan, a security-printed document world for the public landing surface, the brand mark, and the signed-in app (its Operate-mode adaptation).
 colors:
   ink-950: "#08112B"
   ink-900: "#0B1738"
@@ -19,6 +19,8 @@ colors:
   signal-dark: "#B8382A"
   signal-tint: "#FFE1DB"
   plate-white: "#FFFFFF"
+  chart-pale: "#7F9BE6"
+  chart-deep: "#2A4BB0"
 typography:
   display:
     fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
@@ -89,6 +91,29 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0.14em"
+  app-title:
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  section-title:
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.375
+    letterSpacing: "-0.01em"
+  body-app:
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.625
+    fontFeature: "'tnum' 1, 'lnum' 1"
+  figure-strip:
+    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.25
 rounded:
   none: "0px"
   focus: "2px"
@@ -100,6 +125,11 @@ spacing:
   section: "80px"
   section-lg: "112px"
   container: "1280px"
+  rail: "256px"
+  app-container: "1152px"
+  touch: "44px"
+  top-bar: "56px"
+  tab-bar: "64px"
 components:
   button-secondary:
     backgroundColor: "{colors.ink-100}"
@@ -143,6 +173,77 @@ components:
     textColor: "{colors.plate-white}"
     rounded: "{rounded.none}"
     padding: "8px 12px"
+  button-primary:
+    backgroundColor: "{colors.ink-800}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.none}"
+    padding: "0 20px"
+    height: "{spacing.touch}"
+  button-primary-hover:
+    backgroundColor: "{colors.ink-700}"
+    textColor: "{colors.paper}"
+  button-primary-disabled:
+    backgroundColor: "{colors.ink-200}"
+    textColor: "{colors.ink-500}"
+  button-secondary-paper:
+    backgroundColor: "{colors.plate-white}"
+    textColor: "{colors.ink-800}"
+    rounded: "{rounded.none}"
+    padding: "0 20px"
+    height: "{spacing.touch}"
+  button-secondary-paper-hover:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink-800}"
+  nav-rail:
+    backgroundColor: "{colors.ink-800}"
+    textColor: "{colors.ink-200}"
+    width: "{spacing.rail}"
+  nav-item-active:
+    backgroundColor: "{colors.ink-700}"
+    textColor: "{colors.plate-white}"
+    height: "{spacing.touch}"
+  nav-active-marker:
+    backgroundColor: "{colors.signal}"
+    size: "6px"
+  tab-bar:
+    backgroundColor: "{colors.ink-800}"
+    textColor: "{colors.ink-300}"
+    height: "{spacing.tab-bar}"
+  chart-plate:
+    backgroundColor: "{colors.paper-light}"
+    rounded: "{rounded.none}"
+    padding: "16px 20px 12px"
+  chart-tooltip:
+    backgroundColor: "{colors.plate-white}"
+    textColor: "{colors.ink-800}"
+    rounded: "{rounded.none}"
+    padding: "8px 12px"
+  ledger-table:
+    backgroundColor: "{colors.paper-light}"
+    textColor: "{colors.ink-800}"
+    rounded: "{rounded.none}"
+    padding: "10px 16px"
+  ledger-table-head:
+    backgroundColor: "{colors.ink-100}"
+    textColor: "{colors.ink-600}"
+    typography: "{typography.label}"
+  scan-drop-zone:
+    backgroundColor: "{colors.plate-white}"
+    textColor: "{colors.ink-800}"
+    rounded: "{rounded.none}"
+    padding: "64px 24px"
+  scan-drop-zone-active:
+    backgroundColor: "rgba(255,225,219,0.5)"
+  progress-track:
+    backgroundColor: "{colors.paper-rule}"
+    height: "6px"
+  progress-fill:
+    backgroundColor: "{colors.signal}"
+  notice-error-paper:
+    backgroundColor: "rgba(255,225,219,0.4)"
+    textColor: "{colors.ink-900}"
+    rounded: "{rounded.none}"
+    padding: "12px 16px"
 ---
 
 # Design System: My Finances Analyst
@@ -157,6 +258,8 @@ Density is that of a financial document, not a marketing page. Content sits on r
 
 The world must stay visually distinct from the author's other project, bank-expense-tracker-ai: no green grounds, no red-ink accents, no Archivo. Coral is a warm signal on navy, never a red ink on paper.
 
+**Operate mode: the signed-in app.** The same world, carried into a working tool. The navy field becomes an instrument rail (a sidebar on desktop, a top bar and bottom tab bar on a phone) and the paper sheet becomes the work area, where every analysis sits on hairline rules: a figure strip, ruled chart plates, a ruled findings list and ledger tables. Charts speak in two cobalts drawn from the ink family, never in coral; coral stays the marker of what is active (the current section, a running read, a drag over the drop zone). The scan brackets of the mark reappear as the frame of the drop zone where a statement is read.
+
 **Key Characteristics:**
 - Navy intaglio field above, blue-white paper sheet below; no third ground.
 - One coral signal, reserved for read or active values.
@@ -164,6 +267,7 @@ The world must stay visually distinct from the author's other project, bank-expe
 - Square corners, hairline rules, boxed fields; no rounded cards.
 - Guilloché engraving as faint background texture only.
 - One-time read motion (scan line, stamp), fully removed under reduced motion.
+- In the app: navy rail beside a paper work area; charts in two data cobalts on paper-light plates; coral only for the active item and running progress.
 
 ## Colors
 
@@ -182,6 +286,15 @@ A two-ground palette, cheque-ink navy and blue-white paper, with a single coral 
 - **Coral Text** (signal-dark): coral's legible form on paper. Used only where coral must be read as text on paper (a linked category name, the lit chart figure) and as the focus outline on paper. It exists because coral itself fails text contrast on paper.
 - **Coral Tint** (signal-tint): resting hover wash on ledger values and the text-selection background on paper.
 
+### Tertiary (chart data, signed-in app)
+- **Pale Data Cobalt** (chart-pale): the 2020 series in every year-pair chart, and decreases in polarity charts. Also the first series (Salary) of the salary-against-rent chart.
+- **Deep Data Cobalt** (chart-deep): the 2021 series, every single-series chart (the monthly line, merchant visit counts), and increases in polarity charts. Also the second series (Rent) of the salary-against-rent chart.
+- **Chart furniture** reuses the ink and paper family: gridlines in ink-100, axis lines in paper-rule, tick labels in ink-500, the zero line and value labels in ink-800, the hover cursor as a chart-deep wash at 7% (bars) or a 1px dashed ink-800 line (line chart).
+
+The pair was checked with the dataviz validator against the paper-light plate. Polarity is never carried by colour alone: every bar in a polarity chart prints its signed value ("+434.3%", "-58.2%") at its end, and the legend lists only the polarities present ("Got pricier", "Got cheaper"). This supersedes the direction contract's rust-up / cobalt-down plan; the build ships deep cobalt up, pale cobalt down.
+
+**In the signed-in app**, the existing colours take these roles: ink-800 is the rail, the mobile top and bottom bars and the primary button fill; ink-700 is the active rail item, the button hover and the tab bar's top rule; ink-600 at 60% rules the rail's groups; ink-300 is resting rail icons, rail group labels and inactive tab labels; paper is the work-area ground; paper-light is every chart plate and ledger table; paper-rule is every hairline and plate border; signal-dark colours the icon in a notice and the drop-zone icon during a drag.
+
 ### Neutral
 - **Security Paper** (paper): the lower sheet ground and the empty track of chart bars.
 - **Light Paper** (paper-light): the extracted-row panel and the credits band.
@@ -194,6 +307,10 @@ A two-ground palette, cheque-ink navy and blue-white paper, with a single coral 
 **The Navy-On-Coral Rule.** Text on a coral fill is ink-950. White on coral is not used.
 
 **The Two Grounds Rule.** Navy field and blue-white paper are the only page grounds. Plate white belongs to the scanned document; it is never a section background.
+
+**The Data-Cobalt Rule.** Chart series are drawn only in chart-pale and chart-deep. Coral never encodes data in the app, and a third data hue is not added; when a chart needs more than two series it is split.
+
+**The Paper Plate Rule.** In the app, chart plates and ledger tables sit on paper-light inside a 1px paper-rule border. Plate white is reserved for the document (the drop zone that receives it) and for transient overlays that carry no shadow (the chart tooltip and the editing input), plus the fill of the paper secondary button.
 
 ## Typography
 
@@ -217,6 +334,15 @@ A two-ground palette, cheque-ink navy and blue-white paper, with a single coral 
 - **Figure MICR** (Martian Mono 400, 11px, 0.08em, uppercase): the pipeline strip along the fold.
 - **Figure Tag** (Martian Mono 400, 10px, 0.14em, uppercase): field tags and panel headings inside the read document.
 
+### Operate-mode hierarchy (signed-in app)
+- **App Title** (700, 1.75rem mobile, 2rem lg, line-height 1.25, -0.02em): the section name at the top of the work area ("Overview", "Scan a statement"), with a 15px ink-600 description beneath (max 60ch).
+- **Section Title** (600, 1.125rem, line-height 1.375, -0.01em, balanced wrap): the heading of each chart section, ledger and the findings list, with a 14px ink-600 description (max 62ch).
+- **Body App** (400, 15px, line-height 1.625): rail items, findings statements (max 62ch), drop-zone prompt.
+- **Figure Strip** (Martian Mono 400, 1.05rem mobile, 1.25rem sm): the four headline figures, with the unit ("PLN") in 12px ink-500 grotesk beside the figure.
+- **Figure Large** is reused for the rent-burden figures; **Figure** (12px) for ledger figures and the scan result counts set at 1.25rem.
+- **Chart text:** category ticks and legends in 11 to 12px grotesk ink-500 / ink-600; numeric ticks and value labels in Martian Mono 10px. The date range beside the App Title is Figure MICR in ink-500 ("JAN 2020 – DEC 2021").
+- **Label** carries rail group names ("Analysis", "Statements"), figure-strip and result field names, ledger column heads and the selected-files count. **Label Stage** (13px, 600) carries the left column of the findings list.
+
 ### Named Rules
 **The Machine Face Rule.** Every figure (amounts, dates, counts, serials) is set in Martian Mono. Words are never set in the mono except as field tags and the MICR line.
 
@@ -228,6 +354,15 @@ A 12-column grid inside a 1280px container, with 20px gutters on mobile and 32px
 
 ### Named Rules
 **The Rule-Not-Card Rule.** Grouping is done with hairline rules, columns and panels flush to each other, never with floating rounded cards.
+
+### Operate mode (signed-in app)
+Desktop (lg and up): a sticky, full-height navy rail 256px wide on the left, holding the tiled scan mark and wordmark, two labelled groups (Analysis: Overview, Prices, Habits, Merchants; Statements: Scan) and, at the foot behind an ink-600 rule, the account name, email, sign-out and a "Source code" link. The work area is paper, its content capped at 1152px with 48px side padding, 48px top padding and a 64px foot.
+
+Below lg the rail is replaced by a 56px sticky navy top bar (scan mark, the product name "My Finances Analyst", a 44px sign-out icon button) and a fixed 64px navy bottom bar of five equal tabs (icon above an 11px label) that respects the safe-area inset. The work area pads 20px (32px from sm) and leaves 112px at the foot so content clears the tab bar. Sections are addressed by URL hash and scroll to top on change.
+
+The work area opens with the App Title and description; on analysis sections the date range sits right-aligned beside them on desktop and below them on mobile. Each analysis block is a section divided from the next by a paper-rule hairline (24px above the heading, 40px below the plate). The Overview opens with the figure strip: a two-column grid on mobile and four columns from lg, with rules between cells and top and bottom. Salary against rent puts its chart beside a 15rem column of rent-burden figures from lg, stacking below it on mobile. The Scan section is a two-column grid from lg (flexible work column, an 18rem "How it works" ruled list), stacked on mobile with the camera button first. Every interactive target is at least 44px tall.
+
+**The Rail-And-Sheet Rule.** The app keeps the landing's two grounds as two zones: navy for navigation and identity, paper for all work. Content never sits on navy, and navigation never sits on paper.
 
 ## Elevation & Depth
 
@@ -241,9 +376,13 @@ Flat by default. Depth comes from ground contrast (navy field against plate-whit
 ### Named Rules
 **The One Sheet Rule.** Only the scanned document casts a shadow. Paper panels, buttons and the ledger sit flat.
 
+In the signed-in app the One Sheet Rule holds without exception: no rail, bar, plate, table, button, tooltip or input casts a shadow. Overlays separate by a 1px border instead (ink-800 on the chart tooltip, ink-600 on the editing input). Pinned table columns and sticky headers separate by their own fill colour, not by shadow.
+
 ## Shapes
 
 Square corners throughout: the document, panels, field boxes, tags, buttons, the error notice and the highlighter are all 0px. The only radius on the page is the 2px softening on focus outlines. The single rounded silhouette is the scan-mark app tile (rx 112 on a 512 grid; rx 3.5 on the 16-unit favicon grid), which follows app-icon convention and belongs to the mark, not to layout. Recurring geometry: camera-scan corner brackets, boxed fields with an attached tag, rising bars, the MICR transit glyph (one tall bar, two short blocks) between pipeline stages.
+
+In the signed-in app every surface stays square: rail items, tabs, plates, tables, buttons, notices, the progress bar, chart bars, legend swatches (10px squares) and tooltip swatches (8px squares). The active marker is a 6px coral square on the rail and a 2px coral bar along the top of a tab. The line chart's hover dot (5px radius, white ring) is the one round mark, as the point on a line. The drop zone repeats the scan mark's corner brackets: four 24px L-shaped corners in 2px strokes. Icons are drawn on a 24-unit grid with 1.6 strokes, square caps and mitred joins, so they share the brackets' geometry.
 
 ## Components
 
@@ -289,6 +428,61 @@ On the navy field the tile is ink-700; standalone (favicon, app icons, manifest)
 ### Engraving (texture)
 Guilloché paths generated in code: a large faint rosette bleeding off the top right (ink-300 strokes at 16% opacity) and a woven wave band along the fold (ink-400 at 28%). It is background texture behind the navy field only, pointer-inert and hidden from assistive tech.
 
+### Buttons (signed-in app)
+Square, quiet and touch-sized: every app button is at least 44px tall with 20px horizontal padding, 14px 600 text and an optional 18 to 20px icon with an 8px gap.
+- **Primary:** ink-800 fill with paper text; hover ink-700, pressed ink-900. Disabled is ink-200 with ink-500 text and a not-allowed cursor. Used for "Read statement", "Try again", "Sign in again", "Scan a statement", "Download CSV" and the camera action.
+- **Secondary:** plate-white fill, 1px paper-rule border, ink-800 text; hover moves the border to ink-300 and the fill to paper-light, pressed ink-100. Used for "Clear".
+- **Disabled with a reason:** a disabled control carries a visible note beside it explaining why ("Saving is turned off in this demo"), linked by aria-describedby.
+- **Focus:** the paper focus outline (2px signal-dark, offset 3px); on the rail and bars, the navy outline (2px ink-300).
+
+### App Navigation
+- **Rail item:** 44px, 15px text, 20px icon. Resting ink-200 text with ink-300 icon; hover goes to white on ink-900 at 60%. Active is ink-700 with white text and icon, a 6px coral square at the right edge, and aria-current="page".
+- **Rail group label:** Label in ink-300, directly above the group it names.
+- **Bottom tab:** 64px, icon 22px above an 11px label, ink-300 resting, white when active with a 2px coral bar inset along the top edge. Five tabs: Overview, Prices, Habits, Merchants, Scan.
+- **Top bar:** ink-800, scan mark at 28px, product name in 16px 600, sign-out as a 44px icon button with an aria-label.
+
+### Figure Strip
+The Overview's four headline figures set on rules, not cards: Label name, Figure Strip value, unit beside it, optional change note in 11px mono ink-600 ("+54.6% on 2020"). The two yearly totals include salary received as well as spending, so their labels read "Salary + spending, 2020" and "Salary + spending, 2021"; the copy never calls them spending alone.
+
+### Chart Section and Plate
+Each analysis is a section: Section Title, a one-line description, an optional finding paragraph in ink-800, then the chart on a plate (paper-light, 1px paper-rule border, 16px top, 12px bottom, 12px side padding, 20px from sm). The legend sits inside the plate above the chart as an HTML list of 10px square swatches with 12px ink-600 names; single-series charts carry no legend. An optional aside column holds related figures (rent burden).
+
+### Chart Vocabulary
+- **Horizontal bars** for every categorical comparison, so category labels read on a phone: 14px bars for one series, 9px bars with a 2px gap for a year pair, rows sized to the bar count, category axis at 44 to 118px depending on label length, vertical gridlines only.
+- **Line** only for the monthly time series: 2px chart-deep, no dots at rest, horizontal gridlines only, compact numeric ticks ("8.0k").
+- **Polarity bars:** one series coloured per bar (chart-deep up, chart-pale down) with a 1px ink-800 zero line and the signed value printed at the bar end in 10px mono ink-800.
+- **No dual axes.** A second measure moves out of the chart as figures beside it (rent as a share of salary sits beside the salary-against-rent bars).
+- **Tooltip:** square, plate-white, 1px ink-800 border, no shadow; 12px 600 ink-800 heading, rows of an 8px square swatch, series name in ink-600 and the figure in 11px mono ink-900.
+- No entry animation; charts render still.
+
+### Findings List
+"What changed between 2020 and 2021" as a ruled definition list: paper-rule rules between and around rows, 16px row padding, a 10rem Label Stage column against a 15px statement column from sm (stacked below). Figures inside a statement are 13px mono ink-900.
+
+### Ledger Table
+Ruled data tables on paper-light inside a paper-rule border, horizontally scrollable and keyboard-focusable as a labelled region. Header row on ink-100 at 50% with Label column heads; numeric columns right-aligned in 12px mono ink-900, word columns 14px ink-800, 16px by 10px cells. The first column is pinned (sticky left, solid paper-light, header solid ink-100, weight 500) so row names stay visible while the rest scrolls on a phone. Row hover is ink-100 (60% on the scrolling cells). A change column prints signed percentages, ink-900 for increases and ink-500 for decreases.
+
+### Notices
+- **Paper notice (dashboard error and empty):** a ruled block (paper-rule top and bottom, 40px vertical padding, max 36rem) with a 22px signal-dark icon, Section Title, a 14px ink-600 body and a primary recovery action. Error uses role="alert" and offers "Try again", or "Sign in again" when the session expired; empty says "No transactions yet" and sends to Scan.
+- **Inline error (scan):** square, 1px coral border at 60%, coral-tint fill at 40%, alert icon in signal-dark, 14px ink-900 text, role="alert". The same box lists files that could not be read.
+
+### Scan Drop Zone (signature)
+The place where a statement is laid down to be read: a plate-white field (48px vertical padding, 64px from sm) framed by four scan-mark corner brackets (24px, 2px strokes) in ink-400, ink-600 on hover. A 32px file icon in ink-600 sits above a 15px prompt ("Drop statements here, or browse files", the link underlined in ink-300) and a 12px ink-500 format line. During a drag the brackets turn coral, the icon signal-dark and the fill coral tint at 50%. On a phone a full-width primary "Photograph a statement" button opens the rear camera above it, separated by a ruled "or choose files" divider.
+
+### Progress Bar
+The read in progress: a 6px paper-rule track with a coral fill (width transition 500ms), a 14px ink-800 stage name ("Uploading", "Reading transactions") and an 11px mono estimate right-aligned above it, role="progressbar" with live values.
+
+### Selected Files and Result
+Selected files are a ruled list (paper-rule rules, 10px rows): 18px file or image icon in ink-500, name truncated in 14px ink-800, extension in 10px tracked mono, size right-aligned in 11px mono. The finished read is a ruled block with a check icon, "Statement read", two Label and figure pairs (Transactions, Time) and the "Download CSV" primary button.
+
+### Extracted Transactions Table
+The read result as an editable ledger: sticky Label header on paper-light, 14px cells, row hover paper-light, max 70vh scroll. Each cell is a button that turns into a square plate-white input with a 1px ink-600 border and no shadow; empty cells show an ink-300 dash. A disabled "Save to my transactions" primary button carries its reason beside it.
+
+### Loading
+Full-screen sign-in wait: the tiled scan mark at 56px on ink-800 with a 2px coral read line passing over it on a 1.4s loop, message in ink-200. In-dashboard loading uses a skeleton that mirrors the figure strip and two chart plates in ink-100 blocks with a pulse. Both stop under reduced motion.
+
+### Icon Set
+One authored set, inline SVG on a 24-unit grid: 1.6 stroke, square caps, mitred joins, no fills, currentColor. Glyphs: overview (rising bars on a baseline), prices (rising trend), habits (opposed arrows), merchants (shopfront), scan (corner brackets around rising bars, the mark's own form), logout, camera, file, image, download, alert, check, close, refresh, table. Rendered at 18 to 22px in controls and 32px in the drop zone; decorative unless titled.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -299,6 +493,12 @@ Guilloché paths generated in code: a large faint rosette bleeding off the top r
 - **Do** group content with hairline rules (ink-600 on navy, paper-rule on paper) and square panels.
 - **Do** pick the scan-mark geometry by size: pixel grid at 20px and under, compact at 21 to 32px, full above.
 - **Do** keep motion to the one-time scan and stamp, and remove all animation and transitions under reduced motion.
+- **Do** in the app, keep navigation on the navy rail and bars and all work on paper; mark the active section with coral (a 6px square on the rail, a 2px top bar on a tab) and nothing else.
+- **Do** draw charts in chart-pale (2020, decreases) and chart-deep (2021, single series, increases) on paper-light plates with paper-rule borders, and print signed values on polarity bars.
+- **Do** use horizontal bars for categorical comparisons, square HTML legends, and figures beside a chart instead of a second axis.
+- **Do** keep app buttons square and at least 44px: primary ink-800, secondary plate-white with a paper-rule border.
+- **Do** label the yearly totals "Salary + spending", because they include salary received; chart data and metrics are fixed by the user and do not change in redesigns.
+- **Do** draw new icons on the 24-unit grid with 1.6 strokes and square caps.
 
 ### Don't:
 - **Don't** use green grounds, red-ink accents or Archivo anywhere; the world must stay distinct from bank-expense-tracker-ai.
@@ -307,3 +507,6 @@ Guilloché paths generated in code: a large faint rosette bleeding off the top r
 - **Don't** use coral for buttons, headings, links or decoration.
 - **Don't** place uppercase tracked labels as eyebrows above headings; they label the field they sit on.
 - **Don't** use plate white as a section ground.
+- **Don't** encode data in coral, add a third chart hue, or put two measures on dual axes.
+- **Don't** give tooltips, inputs, plates or tables a shadow; overlays separate by a 1px border.
+- **Don't** use emoji or text glyphs as icons; use the authored icon set.

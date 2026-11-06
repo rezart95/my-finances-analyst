@@ -8,7 +8,7 @@ related_targets: []
 # Landing / sign-in page
 
 Scope: `frontend/src/pages/LoginPage.js`, the unauthenticated landing page. Mode: **Persuade**.
-Audience: hiring managers reviewing a portfolio project. Action: Google sign-in (primary); GitHub / LinkedIn (secondary). Proof: real Millennium transaction confirmation (`public/sample-millennium-transaction.png`), 1,368 transactions Oct 2019 – Jan 2022, the actual pipeline. Constraints: keep Millennium + Azure logos as credits; no author name; no accuracy %; synthetic preview data labelled.
+Audience: hiring managers reviewing a portfolio project. Action: Google sign-in (primary); GitHub / LinkedIn (secondary). Proof: real Millennium transaction confirmation (`public/sample-millennium-transaction.png`), 1,328 transactions Oct 2019 – Jan 2022, the actual pipeline. Constraints: keep Millennium + Azure logos as credits; no author name; no accuracy %; synthetic preview data labelled.
 Unresolved: LinkedIn URL (link hidden until provided).
 Adaptation: author links sit top-right in the header on desktop (conventional location a hiring manager scans for code links; keeps Google sign-in the only action in the left column) and under the sign-in on mobile, plus in the closing band.
 

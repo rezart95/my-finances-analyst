@@ -1,45 +1,55 @@
 import React from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { formatCurrency } from '../utils/dataProcessing';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import ChartSection from '../ChartSection';
+import { C, TICK, NUM_TICK, ChartTooltip, compact, LINE_CURSOR } from '../chartKit';
 
-const MonthlyTrends = ({ monthlyTrendData }) => {
-  return (
-    <div className="bg-white rounded-xl shadow-lg p-6">
-      <h3 className="text-lg font-semibold text-gray-800 mb-4">
-        📅 Monthly Spending: Pandemic vs Recovery
-      </h3>
-      <p className="text-sm text-gray-600 mb-4">
-        How spending patterns evolved from lockdown restrictions to post-pandemic recovery
-      </p>
-      <ResponsiveContainer width="100%" height={350}>
-        <LineChart data={monthlyTrendData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis
-            dataKey="month"
-            tick={{ fontSize: 10 }}
-            angle={-45}
-            textAnchor="end"
-            height={80}
-          />
-          <YAxis tick={{ fontSize: 12 }} />
-          <Tooltip
-            formatter={(value, name) => [formatCurrency(value), 'Monthly Spending']}
-            labelFormatter={(label) => `Month: ${label}`}
-          />
-          <Legend />
-          <Line
-            type="monotone"
-            dataKey="amount"
-            stroke="#0078D4"
-            strokeWidth={3}
-            dot={{ fill: "#0078D4", stroke: "#0078D4", strokeWidth: 2, r: 4 }}
-            name="Monthly Spending Trend"
-            connectNulls={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
-  );
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const shortMonth = (m) => {
+  const [mm, yyyy] = String(m).split('/');
+  return `${MONTHS[Number(mm) - 1]} ${String(yyyy).slice(2)}`;
 };
+const longMonth = (m) => {
+  const [mm, yyyy] = String(m).split('/');
+  return `${MONTHS[Number(mm) - 1]} ${yyyy}`;
+};
+
+const MonthlyTrends = ({ monthlyTrendData }) => (
+  <ChartSection
+    id="monthly"
+    title="Monthly spending, lockdown to recovery"
+    description="Everything spent each month across 2020 and 2021, salary excluded."
+  >
+    <ResponsiveContainer width="100%" height={280}>
+      <LineChart data={monthlyTrendData} margin={{ top: 8, right: 12, bottom: 0, left: -8 }}>
+        <CartesianGrid vertical={false} stroke={C.grid} />
+        <XAxis
+          dataKey="month"
+          tick={TICK}
+          tickFormatter={shortMonth}
+          interval="preserveStartEnd"
+          minTickGap={18}
+          axisLine={{ stroke: C.axis }}
+          tickLine={false}
+        />
+        <YAxis tick={NUM_TICK} tickFormatter={compact} axisLine={false} tickLine={false} width={48} />
+        <Tooltip
+          cursor={LINE_CURSOR}
+          content={(p) => <ChartTooltip {...p} label={p.label ? longMonth(p.label) : ''} />}
+        />
+        <Line
+          type="monotone"
+          dataKey="amount"
+          name="Spent"
+          stroke={C.single}
+          strokeWidth={2}
+          dot={false}
+          activeDot={{ r: 5, fill: C.single, stroke: '#fff', strokeWidth: 2 }}
+          connectNulls={false}
+          isAnimationActive={false}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  </ChartSection>
+);
 
 export default MonthlyTrends;

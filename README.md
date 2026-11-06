@@ -1,97 +1,105 @@
 # My Finances Analyst
 
-A comprehensive
+**Bank statements, read by machine.** Photograph or upload a Bank Millennium statement and get every transaction read, categorised and charted: a clear picture of where your money goes.
 
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/mobile-overview.png" alt="Overview screen: headline figures and monthly spending from lockdown to recovery" width="260"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/mobile-prices.png" alt="Prices screen: average cost per purchase by category, 2020 against 2021" width="260"></td>
+    <td align="center" width="33%"><img src="docs/screenshots/mobile-scan.png" alt="Scan screen: photograph a statement or drop PDF files" width="260"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Overview</b>: the big picture</sub></td>
+    <td align="center"><sub><b>Prices</b>: what things cost</sub></td>
+    <td align="center"><sub><b>Scan</b>: add a statement</sub></td>
+  </tr>
+</table>
 
-https://github.com/user-attachments/assets/44c77343-6916-4af2-86d1-dd8a294d306b
+<p align="center">
+  <a href="https://my.financial-insights.uk"><b>Open the live app</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/user-attachments/assets/44c77343-6916-4af2-86d1-dd8a294d306b">Watch the demo</a>
+</p>
 
+---
 
+## What it does
 
+Bank statements are full of useful information, locked in PDFs nobody reads. My Finances Analyst turns them into answers:
 
-A financial analysis platform that processes bank statements, categorizes transactions, and provides insightful visualizations. This application combines PDF extraction, transaction categorization, and a modern web dashboard to help you understand your spending patterns.
+- **Scan in seconds.** Photograph a statement page with your phone or drop in a batch of PDFs, up to 200 at a time.
+- **Every transaction, read for you.** Date, type, amount and description are pulled off the page, then each transaction is sorted into a category such as Groceries, Transport or Rent.
+- **See your spending.** Clear charts show how your habits, prices and biggest merchants changed over time.
+- **Keep your data.** Review the extracted transactions in a table and download them as a CSV.
 
-## Features
+The live app runs on 1,328 real transactions from October 2019 to January 2022, so it tells a real story: how spending changed between the 2020 lockdowns and the 2021 recovery.
 
-- **PDF Processing:** Extract transaction data from bank statements using Azure Document Intelligence
-- **Smart Categorization:** Automatically categorize transactions using AI and rule-based systems
-- **Interactive Dashboard:** Modern React dashboard with comprehensive spending analysis and visualizations
-- **Transaction Analysis:** Compare spending patterns across years with detailed insights
-- **Data Export:** Export processed data to CSV for further analysis
-- **Multi-Bank Support:** Support for different bank statement formats
+## Inside the app
 
-## Prerequisites
+| Section | What you'll find |
+|---|---|
+| **Overview** | Headline figures, monthly spending across 2020 and 2021, salary against rent, and a summary of what changed. |
+| **Prices** | The average cost of a purchase in each category, how everyday essentials got pricier, and a full category ledger. |
+| **Habits** | How often you bought in each category, pandemic purchases such as health and home office, and daily eating and grocery habits. |
+| **Merchants** | Where you paid most often and how the big grocery chains compare, with ledgers for both. |
+| **Scan** | Add statements by camera or file, follow the progress, then review and export the results. |
 
-- Python 3.12
-- [pipenv](https://pipenv.pypa.io/en/latest/) or [virtualenv](https://virtualenv.pypa.io/en/latest/)
-- An active Azure Document Intelligence account and corresponding credentials
+Designed for the phone first, with a bottom tab bar on mobile and a sidebar on desktop.
 
-## Installation
+## How it works
 
-1. **Clone the repository:**
-
-    ```sh
-    git clone https://github.com/rezart95/my-finances-analyst.git
-    cd my-finances-analyst
-    ```
-
-2. **Install dependencies:**
-
-    ```sh
-    pip install -r requirements.txt
-    ```
-
-3. **Configure Environment Variables:**  
-   Create a `.env` file in the root directory with your Azure credentials and other necessary configurations:
-
-    ```env
-    AZURE_FORM_RECOGNIZER_ENDPOINT=<your_endpoint>
-    AZURE_FORM_RECOGNIZER_KEY=<your_key>
-    ```
-
-## Usage
-
-### Backend Processing
-The backend provides REST APIs for transaction processing and categorization:
-
-```sh
-# Start the backend server
-cd backend
-python -m uvicorn main:app --reload
+```
+ Upload  ──▶  Read  ──▶  Categorise  ──▶  Analyse
+ PDF or       Azure AI    Rules, with      Charts and
+ photo        Document    optional AI      ledgers in the
+              Intelligence assistance      dashboard
 ```
 
-### Frontend Dashboard
-The React frontend provides an interactive dashboard for transaction analysis:
+1. **Upload.** Statements arrive as PDFs or phone photos.
+2. **Read.** Microsoft Azure AI Document Intelligence extracts every transaction from the page.
+3. **Categorise.** A rule-based categoriser assigns each transaction a category, with optional AI assistance for the harder cases.
+4. **Analyse.** Transactions are stored and served to an interactive dashboard that compares years, categories and merchants.
+
+## Built with
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Tailwind CSS, Recharts |
+| Backend | Python, FastAPI, SQLAlchemy |
+| Document reading | Microsoft Azure AI Document Intelligence |
+| Data | MySQL |
+| Sign-in | Google Sign-In |
+| Hosting | Docker containers on a self-hosted Coolify server, behind Cloudflare |
+
+## Run it locally
+
+You will need Python 3.12, Node.js 18 or later, a MySQL database and an Azure AI Document Intelligence resource.
 
 ```sh
-# Start the frontend
+git clone https://github.com/rezart95/my-finances-analyst.git
+cd my-finances-analyst
+
+# Backend
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8001
+
+# Frontend (in a second terminal)
 cd frontend
 npm install
 npm start
 ```
 
-### Document Processing
-Upload bank statements through the web interface or use the backend APIs directly for batch processing.
+Credentials are read from a local `.env` file, which is never committed. The settings the backend expects are listed in [`backend/app/config.py`](backend/app/config.py).
 
-## Directory Structure
+## Project structure
 
-- **backend/** – FastAPI backend with transaction processing and categorization APIs
-- **frontend/** – React dashboard application with data visualizations
-- **saved_files/** – Processed transaction data organized by year
-- **MillenniumBank/** – Bank-specific processing scripts and configurations
-- **IntesaSanpaoloBank/** – Additional bank processing utilities
-
-## Contributing
-
-Contributions are welcome! Please open an issue or submit a pull request with enhancements, bug fixes, or suggestions. Make sure to update tests as appropriate.
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+```
+backend/     FastAPI service: sign-in, document reading, categorisation, transactions API
+frontend/    React app: landing page, dashboard and statement scanner
+docs/        Screenshots and design notes
+```
 
 ---
 
-For further information or to report issues, please visit the [GitHub repository](https://github.com/rezart95/my-finances-analyst).
-
-
-
-
+<sub>An independent portfolio project. Not affiliated with or endorsed by Bank Millennium or Microsoft.</sub>

@@ -1,59 +1,49 @@
-/**
- * @fileoverview File upload dropzone component
- * @author My Finances Analyst Team
- * @version 1.0.0
- */
-
 import React from 'react';
+import Icon from '../ui/Icon';
 
-/**
- * FileUploadZone Component
- * @param {Object} props - Component props
- * @param {Function} props.getRootProps - Dropzone root props
- * @param {Function} props.getInputProps - Dropzone input props
- * @param {boolean} props.isDragActive - Whether files are being dragged
- * @param {number} props.filesCount - Number of selected files
- * @returns {JSX.Element} File upload zone component
- */
+/** Scan-corner brackets framing the drop area, echoing the logo. */
+function Corners({ active }) {
+  const c = active ? 'border-signal' : 'border-ink-400 group-hover:border-ink-600';
+  const base = `pointer-events-none absolute h-6 w-6 transition-colors duration-150 ${c}`;
+  return (
+    <>
+      <span aria-hidden className={`${base} left-0 top-0 border-l-2 border-t-2`} />
+      <span aria-hidden className={`${base} right-0 top-0 border-r-2 border-t-2`} />
+      <span aria-hidden className={`${base} bottom-0 right-0 border-b-2 border-r-2`} />
+      <span aria-hidden className={`${base} bottom-0 left-0 border-b-2 border-l-2`} />
+    </>
+  );
+}
+
 export default function FileUploadZone({ getRootProps, getInputProps, isDragActive, filesCount }) {
   return (
     <div
-      {...getRootProps()}
-      className={`border-2 border-dashed rounded-lg p-4 sm:p-6 md:p-8 text-center cursor-pointer transition-colors ${
-        isDragActive
-          ? 'border-[#0078D4] bg-[#0078D4] bg-opacity-5'
-          : 'border-gray-300 hover:border-[#0078D4]'
-      }`}
+      {...getRootProps({
+        className: `group relative flex cursor-pointer flex-col items-center justify-center gap-3 px-6 py-12 text-center transition-colors duration-150 sm:py-16 ${
+          isDragActive ? 'bg-signal-tint/50' : 'bg-white hover:bg-paper-light'
+        }`,
+        'aria-label': 'Choose statement files to upload',
+      })}
     >
       <input {...getInputProps()} />
-      <div className="space-y-2">
-        <svg
-          className="mx-auto h-10 w-10 sm:h-12 sm:w-12 text-[#0078D4]"
-          stroke="currentColor"
-          fill="none"
-          viewBox="0 0 48 48"
-        >
-          <path
-            d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <div className="text-[#0078D4] text-sm sm:text-base">
-          {filesCount > 0 ? (
-            <span className="font-medium">{filesCount} file(s) selected</span>
-          ) : isDragActive ? (
-            <span>Drop the files here...</span>
-          ) : (
-            <span>
-              Drag and drop files here, or{' '}
-              <span className="text-[#005A9E] font-medium">click to select</span>
-            </span>
-          )}
-        </div>
-        <p className="text-xs text-gray-500">PDF or Image files (JPG, PNG, HEIC, WebP) </p>
-      </div>
+      <Corners active={isDragActive} />
+      <span className={isDragActive ? 'text-signal-dark' : 'text-ink-600'}>
+        <Icon name="file" size={32} />
+      </span>
+      <p className="text-[15px] text-ink-800">
+        {isDragActive ? (
+          'Drop to add these files'
+        ) : filesCount > 0 ? (
+          <>
+            <span className="font-figure">{filesCount}</span> {filesCount === 1 ? 'file' : 'files'} ready. Drop more to replace them.
+          </>
+        ) : (
+          <>
+            Drop statements here, or <span className="font-semibold text-ink-900 underline decoration-ink-300 underline-offset-[0.22em]">browse files</span>
+          </>
+        )}
+      </p>
+      <p className="text-xs text-ink-500">PDF, JPG, PNG, HEIC or WebP · up to 200 files</p>
     </div>
   );
 }

@@ -1,76 +1,40 @@
 import React from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
-import { formatCurrency } from '../utils/dataProcessing';
+import ChartSection from '../ChartSection';
+import { HBars, YEAR_SERIES, C } from '../chartKit';
 
-const EssentialAndVolumeAnalysis = ({ essentialCategoriesData, volumeChangeData }) => {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Essential Categories Impact */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          🛒 Essential Categories: Price Impact 2020→2021
-        </h3>
-        <p className="text-sm text-gray-600 mb-4">
-          How essential daily spending categories were affected by post-pandemic recovery
-        </p>
-        <ResponsiveContainer width="100%" height={350}>
-          <BarChart data={essentialCategoriesData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="category" tick={{ fontSize: 12 }} />
-            <YAxis
-              tick={{ fontSize: 12 }}
-              domain={['dataMin - 5', 'dataMax + 5']}
-              label={{ value: 'Price Change %', angle: -90, position: 'insideLeft' }}
-            />
-            <Tooltip formatter={(value) => [`${value}%`, 'Price Change 2020→2021']} />
-            <Legend />
-            <Bar
-              dataKey="change2020to2021"
-              fill="#A855F7"
-              name="Price Change %"
-            >
-              {essentialCategoriesData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.change2020to2021 > 0 ? "#A855F7" : "#FB923C"} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+const pct = (v) => `${Number(v) > 0 ? '+' : ''}${Number(v).toFixed(1)}`;
 
-      {/* Transaction Volume Changes */}
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          📊 Shopping Frequency: Behavioral Changes
-        </h3>
-        <p className="text-sm text-gray-600 mb-4">
-          How transaction volumes changed as adaptation to price increases and recovery
-        </p>
-        <ResponsiveContainer width="100%" height={350}>
-          <BarChart data={volumeChangeData.slice(0, 8)}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis
-              dataKey="category"
-              angle={-45}
-              textAnchor="end"
-              height={80}
-              tick={{ fontSize: 11 }}
-            />
-            <YAxis tick={{ fontSize: 12 }} />
-            <Tooltip
-              formatter={(value, name) => {
-                if (name.includes('Change')) return [`${value}%`, 'Volume Change'];
-                return [value, name === 'count2020' ? '2020 Transactions' :
-                               name === 'count2021' ? '2021 Transactions' : name];
-              }}
-            />
-            <Legend />
-            <Bar dataKey="count2020" fill="#0078D4" name="2020 Transactions" />
-            <Bar dataKey="count2021" fill="#8B5CF6" name="2021 Transactions" />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
-  );
-};
+export const EssentialImpact = ({ essentialCategoriesData }) => (
+  <ChartSection
+    id="essentials"
+    title="Price change on everyday essentials"
+    description="Change in the average transaction from 2020 to 2021."
+    series={[
+      essentialCategoriesData.some((d) => d.change2020to2021 > 0) && { key: 'up', name: 'Got pricier', color: C.up },
+      essentialCategoriesData.some((d) => d.change2020to2021 <= 0) && { key: 'down', name: 'Got cheaper', color: C.down },
+    ].filter(Boolean)}
+  >
+    <HBars
+      data={essentialCategoriesData}
+      series={[{ key: 'change2020to2021', name: 'Change 2020 to 2021', color: C.up }]}
+      colorFor={(row) => (row.change2020to2021 > 0 ? C.up : C.down)}
+      format={pct}
+      unit="%"
+      zeroLine
+      valueLabels
+    />
+  </ChartSection>
+);
 
-export default EssentialAndVolumeAnalysis;
+const volumeSeries = YEAR_SERIES('count2020', 'count2021', '2020 transactions', '2021 transactions');
+
+export const VolumeChange = ({ volumeChangeData }) => (
+  <ChartSection
+    id="frequency"
+    title="How often I bought"
+    description="Number of transactions per category, ordered by the size of the change."
+    series={volumeSeries}
+  >
+    <HBars data={volumeChangeData.slice(0, 8)} series={volumeSeries} format={(v) => `${v}`} />
+  </ChartSection>
+);

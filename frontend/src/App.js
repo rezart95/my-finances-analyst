@@ -1,96 +1,55 @@
-/**
- * @fileoverview Main application component with authentication and dashboard routing
- * @author My Finances Analyst Team
- * @version 1.0.0
- */
-
-import React, { useContext, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import { AuthContext, AuthProvider } from './contexts/AuthContext';
 import Layout from './components/layout/Layout';
+import { SECTIONS } from './components/layout/sections';
 import LoginPage from './pages/LoginPage';
 import DocumentUpload from './components/upload/DocumentUpload';
 import Dashboard from './components/dashboard/Dashboard';
 import LoadingSpinner from './components/ui/LoadingSpinner';
+import useDashboardData from './hooks/useDashboardData';
 import './styles/App.css';
 
-/**
- * Main App Component (authenticated portion)
- * @returns {JSX.Element} The main application component
- */
-function MainApp() {
-  const { user, loading, token } = useContext(AuthContext);
-  const [currentTab, setCurrentTab] = useState('Document Processor');
+const fromHash = () => {
+  const id = window.location.hash.replace('#', '');
+  return SECTIONS.some((s) => s.id === id) ? id : 'overview';
+};
 
-  console.log('MainApp render - user:', user, 'loading:', loading, 'token:', token);
+function SignedInApp({ user, token, logout }) {
+  const [section, setSection] = useState(fromHash);
+  const data = useDashboardData(token);
 
-  // Show loading spinner while authentication is initializing
-  if (loading) {
-    console.log('Showing loading spinner');
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  useEffect(() => {
+    const onHash = () => setSection(fromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
 
-  // Show login page if user is not authenticated
-  if (!user && !token) {
-    console.log('Showing login page - no user or token');
-    return <LoginPage />;
-  }
-
-  /**
-   * Handle tab change
-   * @param {string} tab - The tab to switch to
-   */
-  const handleTabChange = (tab) => {
-    setCurrentTab(tab);
-  };
-
-  /**
-   * Render the main content based on current tab
-   * @returns {JSX.Element} The appropriate component for the current tab
-   */
-  const renderMainContent = () => {
-    switch (currentTab) {
-      case 'Document Processor':
-        return (
-          <div className="w-full">
-            <DocumentUpload />
-          </div>
-        );
-      case 'Analytics Dashboard':
-        return (
-          <div className="w-full">
-            <Dashboard />
-          </div>
-        );
-      default:
-        return (
-          <div className="w-full">
-            <DocumentUpload />
-          </div>
-        );
-    }
-  };
+  const select = useCallback((id) => {
+    if (window.location.hash !== `#${id}`) window.location.hash = id;
+    setSection(id);
+    window.scrollTo(0, 0);
+  }, []);
 
   return (
-    <Layout 
-      currentTab={currentTab}
-      onTabChange={handleTabChange}
-      userInfo={user}
-    >
-      {renderMainContent()}
+    <Layout current={section} onSelect={select} user={user} onSignOut={logout}>
+      {section === 'scan' ? (
+        <DocumentUpload />
+      ) : (
+        <Dashboard section={section} data={data} onNavigate={select} onSignOut={logout} />
+      )}
     </Layout>
   );
 }
 
-/**
- * App Component with AuthProvider wrapper
- * @returns {JSX.Element} The root application component
- */
+function MainApp() {
+  const { user, loading, token, logout } = useContext(AuthContext);
+
+  if (loading) return <LoadingSpinner fullScreen message="Signing you in" />;
+  if (!user && !token) return <LoginPage />;
+  return <SignedInApp user={user} token={token} logout={logout} />;
+}
+
 export default function App() {
-  console.log('App component rendering');
   return (
     <AuthProvider>
       <MainApp />

@@ -131,12 +131,12 @@ function Facts({ className = '' }) {
     <dl className={`grid max-w-md grid-cols-2 gap-6 border-t border-ink-600/70 pt-6 ${className}`}>
       <div>
         <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Transactions read</dt>
-        <dd className="mt-1 font-figure text-2xl text-white">№ 001368</dd>
+        <dd className="mt-1 font-figure text-2xl text-white">№ 001328</dd>
       </div>
       <div>
         <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Statement period</dt>
         <dd className="mt-1.5 font-figure text-[15px] leading-snug text-white">
-          19.10.2019 –<br />26.01.2022
+          17.10.2019 –<br />31.01.2022
         </dd>
       </div>
     </dl>
@@ -421,7 +421,7 @@ export default function LoginPage() {
           <div className="flex items-center gap-5">
             <ScanMark size={56} tile tileColor="#162A5E" />
             <p className="font-display text-2xl font-semibold leading-tight text-white">
-              Explore all 1,368 real transactions.
+              Explore all 1,328 real transactions.
             </p>
           </div>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">

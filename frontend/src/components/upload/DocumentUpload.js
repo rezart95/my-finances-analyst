@@ -1,11 +1,5 @@
-/**
- * @fileoverview Document upload component for PDF bank statement processing
- * @author My Finances Analyst Team
- * @version 1.0.0
- */
-
-import React, { useState } from 'react';
-import ResultTable from '../../components/common/ResultTable';
+import React from 'react';
+import ResultTable from '../common/ResultTable';
 import useDocumentUpload from './useDocumentUpload';
 import FileUploadZone from './FileUploadZone';
 import SelectedFilesList from './SelectedFilesList';
@@ -13,15 +7,16 @@ import ProcessingProgress from './ProcessingProgress';
 import CameraCapture from './CameraCapture';
 import ProcessingResult from './ProcessingResult';
 import ErrorMessage from './ErrorMessage';
+import Icon from '../ui/Icon';
+import { btnPrimary, btnSecondary } from '../ui/buttons';
 
-/**
- * DocumentUpload Component
- * @returns {JSX.Element} Document upload component
- */
+const STEPS = [
+  ['Add', 'Photograph each page or drop the PDF. Several statements can go in at once.'],
+  ['Read', 'Every transaction is read off the page: date, type, amount and description.'],
+  ['Check', 'Review the extracted table, then download the transactions as a CSV.'],
+];
+
 export default function DocumentUpload() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [unsavedChanges, setUnsavedChanges] = useState(false);
-
   const {
     files,
     processing,
@@ -38,114 +33,63 @@ export default function DocumentUpload() {
     onDrop,
     processDocument,
     downloadFile,
-    resetState
+    resetState,
   } = useDocumentUpload();
 
-  const handleUnsavedChange = (hasUnsavedChanges) => {
-    setUnsavedChanges(hasUnsavedChanges);
-  };
+  const n = files.length;
+  const label = processing
+    ? progress.uploadProgress < 100
+      ? 'Uploading…'
+      : 'Reading…'
+    : n > 1
+      ? `Read ${n} statements`
+      : 'Read statement';
 
   return (
-    <div className="w-full">
-      <div className="bg-white shadow-xl rounded-xl border border-gray-100">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-start justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-[#0078D4]">
-              Upload Transaction Documents
-            </h2>
-          </div>
-          <button
-            onClick={() => setCollapsed(c => !c)}
-            className="ml-4 mt-1 p-1 rounded-full hover:bg-gray-100 transition-colors"
-            title={collapsed ? 'Expand' : 'Collapse'}
-            aria-label={collapsed ? 'Expand upload card' : 'Collapse upload card'}
-          >
-            {collapsed ? (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#0078D4]">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v8m0 0l-4-4m4 4l4-4" />
-              </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5 text-[#0078D4]">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 12H8m0 0l4-4m-4 4l4 4" />
-              </svg>
+    <div>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
+        <div className="min-w-0">
+          <CameraCapture onCapture={onDrop} />
+          <FileUploadZone getRootProps={getRootProps} getInputProps={getInputProps} isDragActive={isDragActive} filesCount={n} />
+          <SelectedFilesList files={files} />
+          {processing && <ProcessingProgress progress={progress} detailedProgress={detailedProgress} filesCount={n} />}
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <button type="button" onClick={processDocument} disabled={!n || processing} className={`${btnPrimary} sm:min-w-[12rem]`}>
+              {!processing && <Icon name="scan" size={18} />}
+              {label}
+            </button>
+            {(n > 0 || result || error) && (
+              <button type="button" onClick={resetState} disabled={processing} className={btnSecondary}>
+                Clear
+              </button>
             )}
-          </button>
+          </div>
+
+          <ErrorMessage error={error} />
+          <ProcessingResult result={result} onDownload={downloadFile} />
         </div>
-        
-        {!collapsed && (
-          <div className="p-6">
-            {/* File Upload Area */}
-            <FileUploadZone
-              getRootProps={getRootProps}
-              getInputProps={getInputProps}
-              isDragActive={isDragActive}
-              filesCount={files.length}
-            />
 
-            {/* Selected Files List */}
-            <SelectedFilesList files={files} />
-
-            {/* Progress Bar */}
-            {processing && (
-              <ProcessingProgress
-                progress={progress}
-                detailedProgress={detailedProgress}
-                filesCount={files.length}
-              />
-            )}
-
-            {/* Camera Capture Option (Mobile Only) */}
-            <CameraCapture onCapture={onDrop} />
-
-            {/* Action Buttons */}
-            <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={processDocument}
-                disabled={!files.length || processing}
-                className="flex-1 bg-[#0078D4] text-white py-2 px-4 rounded-md hover:bg-[#005A9E] disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors text-sm sm:text-base"
-              >
-                {processing ? (
-                  <span className="flex items-center justify-center">
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    {progress.uploadProgress < 100
-                      ? `Uploading ${files.length} file${files.length > 1 ? 's' : ''}...`
-                      : `Processing ${files.length} doc${files.length > 1 ? 's' : ''}...`
-                    }
-                  </span>
-                ) : (
-                  `Process ${files.length} Document${files.length > 1 ? 's' : ''}`
-                )}
-              </button>
-              <button
-                onClick={resetState}
-                className="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 transition-colors text-sm sm:text-base sm:w-auto w-full"
-              >
-                Reset
-              </button>
-            </div>
-
-            {/* Error Message */}
-            <ErrorMessage error={error} />
-
-            {/* Success Result */}
-            <ProcessingResult result={result} onDownload={downloadFile} />
-          </div>
-        )}
+        <aside aria-labelledby="how-h">
+          <h2 id="how-h" className="text-base font-semibold text-ink-900">
+            How it works
+          </h2>
+          <ol className="mt-3 divide-y divide-paper-rule border-y border-paper-rule">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} className="flex gap-3 py-3.5">
+                <span className="font-figure text-[11px] leading-6 text-ink-500">{i + 1}</span>
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">{t}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-ink-600">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-3 text-xs leading-relaxed text-ink-500">Built for Bank Millennium statements in Polish.</p>
+        </aside>
       </div>
 
-      {/* Result Table */}
-      {tableData && (
-        <ResultTable
-          columns={tableData.columns}
-          rows={tableData.rows}
-          filename={lastFile}
-          token={token}
-          onUnsavedChange={handleUnsavedChange}
-        />
-      )}
+      {tableData && <ResultTable columns={tableData.columns} rows={tableData.rows} filename={lastFile} token={token} />}
     </div>
   );
 }
