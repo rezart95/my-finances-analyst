@@ -8,7 +8,7 @@ import { getApiBaseUrl } from '../utils/constants';
 
 /* Author links. LinkedIn renders only once a URL is set here. */
 const GITHUB_URL = 'https://github.com/rezart95/my-finances-analyst';
-const LINKEDIN_URL = '';
+const LINKEDIN_URL = 'https://pl.linkedin.com/in/rezart-abazi';
 
 /*
  * Field boxes over the real Millennium confirmation (1039×727 source),

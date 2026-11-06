@@ -36,7 +36,7 @@ A complete, deployed end-to-end pipeline built by one developer: scanned bank-st
 - Keep the **Millennium Bank** and **Microsoft Azure** logos on the landing page (`frontend/public/millennium-logo.png`, `frontend/public/azure-logo.png`), used as data-source / technology credits, not as endorsement.
 - Product name: **My Finances Analyst**. Logo (chosen 2026-11-06): the "scan mark", camera-scan corners framing three rising bars with the tallest in coral (`frontend/src/components/brand/ScanMark.js`). It replaced an abstract guilloché rosette the user rejected as unrelated to the topic. The logo must say "statement → analytics" and stay legible at 16px and on phone home screens.
 - Must stay visually distinct from the author's other project **bank-expense-tracker-ai** (bottle-green spine, green ruled paper, red ink, violet stamp, Archivo). Avoid green grounds, red-ink accents and Archivo here.
-- Show authorship through links only, **no author name on the page**: GitHub repo `https://github.com/rezart95/my-finances-analyst` and a LinkedIn link (URL pending from user).
+- Show authorship through links only, **no author name on the page**: GitHub repo `https://github.com/rezart95/my-finances-analyst` and LinkedIn `https://pl.linkedin.com/in/rezart-abazi`.
 
 ## Evidence on Hand
 

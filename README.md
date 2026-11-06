@@ -19,6 +19,8 @@
   <a href="https://my.financial-insights.uk"><b>Open the live app</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/user-attachments/assets/44c77343-6916-4af2-86d1-dd8a294d306b">Watch the demo</a>
+  &nbsp;·&nbsp;
+  <a href="https://pl.linkedin.com/in/rezart-abazi">Connect on LinkedIn</a>
 </p>
 
 ---
