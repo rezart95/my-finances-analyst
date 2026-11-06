@@ -213,18 +213,18 @@ A two-ground palette, cheque-ink navy and blue-white paper, with a single coral 
 - **Label** (400, 11px, 0.14em, uppercase): field names above figures ("Transactions read", "Statement period").
 - **Label Stage** (600, 13px, 0.14em, uppercase): row labels in the pipeline list, the left column of a ruled table.
 - **Figure Large** (Martian Mono 400, 1.5rem): headline figures such as the transaction count.
-- **Figure** (Martian Mono 400, 12px): ledger values, stack credits (11px).
+- **Figure** (Martian Mono 400, 12px): ledger values.
 - **Figure MICR** (Martian Mono 400, 11px, 0.08em, uppercase): the pipeline strip along the fold.
 - **Figure Tag** (Martian Mono 400, 10px, 0.14em, uppercase): field tags and panel headings inside the read document.
 
 ### Named Rules
-**The Machine Face Rule.** Every figure (amounts, dates, counts, serials, stack names) is set in Martian Mono. Words are never set in the mono except as field tags and the MICR line.
+**The Machine Face Rule.** Every figure (amounts, dates, counts, serials) is set in Martian Mono. Words are never set in the mono except as field tags and the MICR line.
 
 **The Field Label Rule.** Uppercase tracked text labels a field, a row or a panel it sits directly on. It is never a free-floating eyebrow above a heading.
 
 ## Layout
 
-A 12-column grid inside a 1280px container, with 20px gutters on mobile and 32px from sm up. The first viewport splits 5/12 statement and action (left) against 7/12 proof (right, capped at 620px and pushed to the right edge); below lg it stacks, proof after action. The paper sheet uses a 4/8 split: heading column, then a ruled list whose rows run on a 9rem label / flexible description / 13rem stack grid from sm up, stacking to one column below. Sections breathe at 80px vertical padding, 112px from lg; rows inside ruled lists are 20px. Panels inside the read document use 16px horizontal cells. The MICR strip scrolls horizontally on mobile behind a right-edge fade mask and wraps from sm up. Breakpoints are Tailwind defaults (sm 640, md 768, lg 1024).
+A 12-column grid inside a 1280px container, with 20px gutters on mobile and 32px from sm up. The first viewport splits 5/12 statement and action (left) against 7/12 proof (right, capped at 620px and pushed to the right edge); below lg it stacks, proof after action. The paper sheet uses a 4/8 split: heading column, then a ruled list of three plain-language steps whose rows run on a 12rem label / flexible description grid from sm up, stacking to one column below. Copy on this surface speaks to a customer (what you get), never as an engineering write-up: no tech-stack names. The credits band shows the Millennium and Azure logos only, with no captions or disclaimer text. Sections breathe at 80px vertical padding, 112px from lg; rows inside ruled lists are 20px. Panels inside the read document use 16px horizontal cells. The MICR strip carries four short stage words (Upload, Read, Categorise, Analyse) and wraps if needed; it never scrolls. Breakpoints are Tailwind defaults (sm 640, md 768, lg 1024).
 
 ### Named Rules
 **The Rule-Not-Card Rule.** Grouping is done with hairline rules, columns and panels flush to each other, never with floating rounded cards.

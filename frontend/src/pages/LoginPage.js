@@ -30,40 +30,22 @@ const MONTH = [
   { cat: 'Subscriptions', amount: 64.98 },
 ];
 
-const PIPELINE = [
+const STEPS = [
   {
-    stage: 'Capture',
-    detail: 'Upload PDF statements, or photograph a confirmation with the phone camera.',
-    stack: 'React · react-dropzone',
+    stage: 'Upload',
+    detail: 'Drag in your PDF statements, or snap a photo of a transaction confirmation with your phone.',
   },
   {
-    stage: 'Extract',
-    detail: 'Azure Document Intelligence reads each page into typed fields: type, dates, account, card, amount, description.',
-    stack: 'Azure Document Intelligence',
+    stage: 'Sorted for you',
+    detail: 'Every transaction is read automatically and filed into one of 28 spending categories: groceries, rent, dining out and more.',
   },
   {
-    stage: 'Categorise',
-    detail: 'Merchant names are normalised, then sorted into 28 spending categories by keyword rules, with an optional OpenAI pass for the rest.',
-    stack: 'Python · rules + OpenAI',
-  },
-  {
-    stage: 'Store & serve',
-    detail: 'Transactions persist in MySQL behind a FastAPI REST API. Sign-in is Google OAuth with JWT sessions.',
-    stack: 'FastAPI · SQLAlchemy · MySQL',
-  },
-  {
-    stage: 'Analyse',
-    detail: 'An interactive dashboard: monthly trends, category breakdowns, merchant analysis, transaction tables, CSV export.',
-    stack: 'React · Recharts · Tailwind',
-  },
-  {
-    stage: 'Ship',
-    detail: 'Backend and frontend are containerised and self-hosted on a Coolify server.',
-    stack: 'Docker · Coolify',
+    stage: 'See your spending',
+    detail: 'Monthly trends, your top merchants and category breakdowns in one dashboard. Export to CSV any time.',
   },
 ];
 
-const MICR_STAGES = ['PDF statement', 'Azure Document Intelligence', 'Categoriser', 'MySQL', 'FastAPI', 'React dashboard'];
+const MICR_STAGES = ['Upload', 'Read', 'Categorise', 'Analyse'];
 
 /* MICR E-13B "transit" symbol, drawn rather than relying on font coverage. */
 function MicrTransit({ className = '' }) {
@@ -345,9 +327,8 @@ export default function LoginPage() {
               <mark className="bg-transparent bg-[linear-gradient(transparent_14%,#FF6B57_14%,#FF6B57_94%,transparent_94%)] px-[0.06em] text-ink-950 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">read by machine.</mark>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-ink-200">
-              My Finances Analyst pulls every transaction out of Bank Millennium PDF statements with
-              Azure Document Intelligence, sorts it into spending categories, and turns two years of
-              history into a dashboard you can question.
+              Turn your Bank Millennium statements into a clear picture of your spending: every
+              transaction read, categorised and charted automatically.
             </p>
 
             <div id="sign-in" className="mt-10 scroll-mt-10">
@@ -387,9 +368,9 @@ export default function LoginPage() {
 
         {/* MICR pipeline line */}
         <div className="relative border-t border-ink-600/60 bg-ink-900/70">
-          <ol className="mx-auto flex max-w-7xl flex-nowrap items-center gap-x-4 overflow-x-auto whitespace-nowrap px-5 py-4 [scrollbar-width:none] [mask-image:linear-gradient(to_right,#000_80%,transparent)] sm:flex-wrap sm:[mask-image:none] sm:gap-y-2 font-figure text-[11px] uppercase tracking-[0.08em] text-ink-200 sm:px-8">
+          <ol className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 whitespace-nowrap px-5 py-4 sm:gap-x-4 font-figure text-[11px] uppercase tracking-[0.08em] text-ink-200 sm:px-8">
             {MICR_STAGES.map((s, i) => (
-              <li key={s} className="flex shrink-0 items-center gap-4">
+              <li key={s} className="flex shrink-0 items-center gap-3 sm:gap-4">
                 {i > 0 && <MicrTransit className="h-3 w-2.5 text-ink-400" />}
                 <span>{s}</span>
               </li>
@@ -403,24 +384,23 @@ export default function LoginPage() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:py-28">
           <div className="lg:col-span-4">
             <h2 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] [text-wrap:balance] sm:text-4xl">
-              One pipeline, built end to end.
+              From statement to clarity in three steps.
             </h2>
             <p className="mt-5 max-w-sm leading-relaxed text-ink-700">
-              From a scanned bank page to a chart, every stage is my own code, running on my own server.
+              Upload your bank statements and see exactly where your money goes.
             </p>
           </div>
 
           <ol className="lg:col-span-8">
-            {PIPELINE.map((p) => (
+            {STEPS.map((p) => (
               <li
                 key={p.stage}
-                className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-paper-rule py-5 last:border-b sm:grid-cols-[9rem_1fr_13rem]"
+                className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-paper-rule py-5 last:border-b sm:grid-cols-[12rem_1fr]"
               >
                 <span className="font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-600">
                   {p.stage}
                 </span>
                 <span className="max-w-[62ch] leading-relaxed text-ink-800">{p.detail}</span>
-                <span className="font-figure text-[11px] leading-6 text-ink-600 sm:text-right">{p.stack}</span>
               </li>
             ))}
           </ol>
@@ -428,20 +408,9 @@ export default function LoginPage() {
 
         {/* Credits */}
         <div className="border-t border-paper-rule bg-paper-light">
-          <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
-              <div className="flex items-center gap-4">
-                <img src="/millennium-logo.png" alt="Bank Millennium" className="h-9 w-auto" />
-                <span className="text-xs leading-snug text-ink-600">Statement<br />format</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <img src="/azure-logo.png" alt="Microsoft Azure" className="h-10 w-auto" />
-                <span className="text-xs leading-snug text-ink-600">Document<br />extraction</span>
-              </div>
-            </div>
-            <p className="max-w-xs text-xs leading-relaxed text-ink-600">
-              Independent portfolio project. Not affiliated with or endorsed by Bank Millennium or Microsoft.
-            </p>
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-12 gap-y-6 px-5 py-10 sm:px-8">
+            <img src="/millennium-logo.png" alt="Bank Millennium" className="h-9 w-auto" />
+            <img src="/azure-logo.png" alt="Microsoft Azure" className="h-10 w-auto" />
           </div>
         </div>
       </section>
