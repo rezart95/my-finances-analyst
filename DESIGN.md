@@ -23,94 +23,94 @@ colors:
   chart-deep: "#2A4BB0"
 typography:
   display:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "3.6rem"
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.025em"
   headline:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1.25
   wordmark:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "-0.01em"
   body-lead:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "17px"
     fontWeight: 400
     lineHeight: 1.625
-    fontFeature: "'tnum' 1, 'lnum' 1"
+    fontFeature: "'lnum' 1"
   body:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
-    fontFeature: "'tnum' 1, 'lnum' 1"
+    fontFeature: "'lnum' 1"
   label:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "11px"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0.14em"
   label-stage:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "13px"
     fontWeight: 600
     lineHeight: 1.5
     letterSpacing: "0.14em"
   figure-lg:
-    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontFamily: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace"
     fontSize: "1.5rem"
     fontWeight: 400
     lineHeight: 1.33
   figure:
-    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontFamily: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace"
     fontSize: "12px"
     fontWeight: 400
     lineHeight: 1.5
   figure-micr:
-    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontFamily: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace"
     fontSize: "11px"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0.08em"
   figure-tag:
-    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontFamily: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace"
     fontSize: "10px"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0.14em"
   app-title:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.02em"
   section-title:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.375
     letterSpacing: "-0.01em"
   body-app:
-    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Schibsted Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: 1.625
-    fontFeature: "'tnum' 1, 'lnum' 1"
+    fontFeature: "'lnum' 1"
   figure-strip:
-    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontFamily: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, monospace"
     fontSize: "1.25rem"
     fontWeight: 400
     lineHeight: 1.25
@@ -263,7 +263,7 @@ The world must stay visually distinct from the author's other project, bank-expe
 **Key Characteristics:**
 - Navy intaglio field above, blue-white paper sheet below; no third ground.
 - One coral signal, reserved for read or active values.
-- Familjen Grotesk for words, Martian Mono for every figure.
+- Schibsted Grotesk for words, JetBrains Mono for every figure.
 - Square corners, hairline rules, boxed fields; no rounded cards.
 - Guilloché engraving as faint background texture only.
 - One-time read motion (scan line, stamp), fully removed under reduced motion.
@@ -314,11 +314,11 @@ The pair was checked with the dataviz validator against the paper-light plate. P
 
 ## Typography
 
-**Display Font:** Familjen Grotesk (with ui-sans-serif, system-ui)
-**Body Font:** Familjen Grotesk
-**Label/Mono Font:** Martian Mono (with ui-monospace, SFMono-Regular)
+**Display Font:** Schibsted Grotesk (with ui-sans-serif, system-ui)
+**Body Font:** Schibsted Grotesk
+**Label/Mono Font:** JetBrains Mono (with ui-monospace, SFMono-Regular)
 
-**Character:** A compact, slightly idiosyncratic grotesk carries every word; a wide, engineered monospace carries every number, the way a statement prints its values in a machine face. The whole surface sets tabular lining numerals.
+**Character:** A firm, newspaper-bred grotesk (chosen by the user 2026-11-06 over the rounder Familjen Grotesk) carries every word; a narrow, engineered monospace carries every number, the way a statement prints its values in a machine face. Running text sets proportional lining numerals; tables and every mono figure set tabular numerals (tabular spacing in the grotesk widens punctuation, so it is never applied to prose).
 
 ### Hierarchy
 - **Display** (700, 2.6rem mobile, 3.3rem sm, 3.6rem lg, line-height 1.1, -0.025em, balanced wrap): the single landing headline.
@@ -329,22 +329,22 @@ The pair was checked with the dataviz validator against the paper-light plate. P
 - **Body** (400, 1rem, line-height 1.625, max 62ch): pipeline descriptions and supporting copy.
 - **Label** (400, 11px, 0.14em, uppercase): field names above figures ("Transactions read", "Statement period").
 - **Label Stage** (600, 13px, 0.14em, uppercase): row labels in the pipeline list, the left column of a ruled table.
-- **Figure Large** (Martian Mono 400, 1.5rem): headline figures such as the transaction count.
-- **Figure** (Martian Mono 400, 12px): ledger values.
-- **Figure MICR** (Martian Mono 400, 11px, 0.08em, uppercase): the pipeline strip along the fold.
-- **Figure Tag** (Martian Mono 400, 10px, 0.14em, uppercase): field tags and panel headings inside the read document.
+- **Figure Large** (JetBrains Mono 400, 1.5rem): headline figures such as the transaction count.
+- **Figure** (JetBrains Mono 400, 12px): ledger values.
+- **Figure MICR** (JetBrains Mono 400, 11px, 0.08em, uppercase): the pipeline strip along the fold.
+- **Figure Tag** (JetBrains Mono 400, 10px, 0.14em, uppercase): field tags and panel headings inside the read document.
 
 ### Operate-mode hierarchy (signed-in app)
 - **App Title** (700, 1.75rem mobile, 2rem lg, line-height 1.25, -0.02em): the section name at the top of the work area ("Overview", "Scan a statement"), with a 15px ink-600 description beneath (max 60ch).
 - **Section Title** (600, 1.125rem, line-height 1.375, -0.01em, balanced wrap): the heading of each chart section, ledger and the findings list, with a 14px ink-600 description (max 62ch).
 - **Body App** (400, 15px, line-height 1.625): rail items, findings statements (max 62ch), drop-zone prompt.
-- **Figure Strip** (Martian Mono 400, 1.05rem mobile, 1.25rem sm): the four headline figures, with the unit ("PLN") in 12px ink-500 grotesk beside the figure.
+- **Figure Strip** (JetBrains Mono 400, 1.05rem mobile, 1.25rem sm): the four headline figures, with the unit ("PLN") in 12px ink-500 grotesk beside the figure.
 - **Figure Large** is reused for the rent-burden figures; **Figure** (12px) for ledger figures and the scan result counts set at 1.25rem.
-- **Chart text:** category ticks and legends in 11 to 12px grotesk ink-500 / ink-600; numeric ticks and value labels in Martian Mono 10px. The date range beside the App Title is Figure MICR in ink-500 ("JAN 2020 – DEC 2021").
+- **Chart text:** category ticks and legends in 11 to 12px grotesk ink-500 / ink-600; numeric ticks and value labels in JetBrains Mono 10px. The date range beside the App Title is Figure MICR in ink-500 ("JAN 2020 – DEC 2021").
 - **Label** carries rail group names ("Analysis", "Statements"), figure-strip and result field names, ledger column heads and the selected-files count. **Label Stage** (13px, 600) carries the left column of the findings list.
 
 ### Named Rules
-**The Machine Face Rule.** Every figure (amounts, dates, counts, serials) is set in Martian Mono. Words are never set in the mono except as field tags and the MICR line.
+**The Machine Face Rule.** Every figure (amounts, dates, counts, serials) is set in JetBrains Mono. Words are never set in the mono except as field tags and the MICR line.
 
 **The Field Label Rule.** Uppercase tracked text labels a field, a row or a panel it sits directly on. It is never a free-floating eyebrow above a heading.
 
@@ -402,7 +402,7 @@ The extracted-field marker laid over the scanned document.
 ### Ledger Row
 The extracted transaction as data.
 - **Panel:** light paper, ink-800 text, square, a paper-rule header strip carrying a Figure Tag heading and a mono meta line.
-- **Values:** Martian Mono 12px; a lit value takes a coral fill with ink-950 text; resting hover is coral tint. The derived category reads in signal-dark at rest.
+- **Values:** JetBrains Mono 12px; a lit value takes a coral fill with ink-950 text; resting hover is coral tint. The derived category reads in signal-dark at rest.
 
 ### Category Bars
 A ruled horizontal bar list on paper, not a charting library.
@@ -442,7 +442,7 @@ Square, quiet and touch-sized: every app button is at least 44px tall with 20px 
 - **Top bar:** ink-800, scan mark at 28px, product name in 16px 600, sign-out as a 44px icon button with an aria-label.
 
 ### Figure Strip
-The Overview's four headline figures set on rules, not cards: Label name, Figure Strip value, unit beside it, optional change note in 11px mono ink-600 ("+54.6% on 2020"). The two yearly totals include salary received as well as spending, so their labels read "Salary + spending, 2020" and "Salary + spending, 2021"; the copy never calls them spending alone.
+The Overview's four headline figures set on rules, not cards: Label name, Figure Strip value, unit beside it, optional change note in 11px mono ink-600 ("+3.2% on 2020"). The two yearly totals are spending only (salary income excluded, user decision 2026-11-06), labelled "Spent in 2020" and "Spent in 2021".
 
 ### Chart Section and Plate
 Each analysis is a section: Section Title, a one-line description, an optional finding paragraph in ink-800, then the chart on a plate (paper-light, 1px paper-rule border, 16px top, 12px bottom, 12px side padding, 20px from sm). The legend sits inside the plate above the chart as an HTML list of 10px square swatches with 12px ink-600 names; single-series charts carry no legend. An optional aside column holds related figures (rent burden).
@@ -489,7 +489,7 @@ One authored set, inline SVG on a 24-unit grid: 1.6 stroke, square caps, mitred 
 - **Do** keep the first viewport on cheque-ink navy (ink-800) and the lower sheet on blue-white paper.
 - **Do** reserve coral for read or active values, and set ink-950 text on any coral fill.
 - **Do** use signal-dark, not coral, when coral meaning has to be read as text on paper.
-- **Do** set every figure in Martian Mono with tabular lining numerals.
+- **Do** set every figure in JetBrains Mono with tabular lining numerals.
 - **Do** group content with hairline rules (ink-600 on navy, paper-rule on paper) and square panels.
 - **Do** pick the scan-mark geometry by size: pixel grid at 20px and under, compact at 21 to 32px, full above.
 - **Do** keep motion to the one-time scan and stamp, and remove all animation and transitions under reduced motion.
@@ -497,7 +497,7 @@ One authored set, inline SVG on a 24-unit grid: 1.6 stroke, square caps, mitred 
 - **Do** draw charts in chart-pale (2020, decreases) and chart-deep (2021, single series, increases) on paper-light plates with paper-rule borders, and print signed values on polarity bars.
 - **Do** use horizontal bars for categorical comparisons, square HTML legends, and figures beside a chart instead of a second axis.
 - **Do** keep app buttons square and at least 44px: primary ink-800, secondary plate-white with a paper-rule border.
-- **Do** label the yearly totals "Salary + spending", because they include salary received; chart data and metrics are fixed by the user and do not change in redesigns.
+- **Do** keep the yearly totals as spending only, salary excluded (user decision); chart data and metrics are fixed by the user and do not change in redesigns.
 - **Do** draw new icons on the 24-unit grid with 1.6 strokes and square caps.
 
 ### Don't:

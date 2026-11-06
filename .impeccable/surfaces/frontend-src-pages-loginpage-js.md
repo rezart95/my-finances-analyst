@@ -16,7 +16,7 @@ Adaptation: author links sit top-right in the header on desktop (conventional lo
 
 THESIS: The page is a security-printed financial document that has just been machine-read. It refuses the category default of a white SaaS hero with a browser-framed screenshot and three feature cards.
 
-OWN-WORLD (revised 2026-11-06, round "Cobalt Scan"): cheque-ink navy field (#0F1E4A family) owning the first viewport; fine-line guilloché engraving and wave bands in pale cobalt; blue-white paper (#EEF2FB) for the lower sheet; coral (#FF6B57) only for what was read or is active, navy text on coral; Martian Mono for figures, Familjen Grotesk for headings and body. Logo is the scan mark (scan corners + rising bars). Content sits on rules and fields, never in rounded cards. Must not resemble bank-expense-tracker-ai (green, red ink, Archivo).
+OWN-WORLD (revised 2026-11-06, round "Cobalt Scan"): cheque-ink navy field (#0F1E4A family) owning the first viewport; fine-line guilloché engraving and wave bands in pale cobalt; blue-white paper (#EEF2FB) for the lower sheet; coral (#FF6B57) only for what was read or is active, navy text on coral; JetBrains Mono for figures, Schibsted Grotesk for headings and body. Logo is the scan mark (scan corners + rising bars). Content sits on rules and fields, never in rounded cards. Must not resemble bank-expense-tracker-ai (green, red ink, Archivo).
 
 STORY: A visitor sees a real bank document turn into ledger data, believes one engineer built and shipped the whole pipeline, and signs in or opens the code.
 

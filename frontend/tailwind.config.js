@@ -31,8 +31,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        display: ['"Familjen Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        figure: ['"Martian Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ['"Schibsted Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        figure: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       keyframes: {
         scan: {

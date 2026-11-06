@@ -16,10 +16,10 @@ const AnalysisInsights = ({
 
   const rows = [
     {
-      label: 'Money in and out',
+      label: 'Overall',
       text: (
         <>
-          Salary received plus spending {spendingChange2021 >= 0 ? 'rose' : 'fell'} by{' '}
+          Total spending {spendingChange2021 >= 0 ? 'rose' : 'fell'} by{' '}
           <F>{Math.abs(spendingChange2021).toFixed(1)}%</F> from 2020 to 2021.
         </>
       ),

@@ -36,8 +36,8 @@ export const YEAR_SERIES = (key2020, key2021, n2020 = '2020', n2021 = '2021') =>
   { key: key2021, name: n2021, color: C.y2021 },
 ];
 
-export const TICK = { fontSize: 11, fill: C.tick, fontFamily: '"Familjen Grotesk", ui-sans-serif, sans-serif' };
-export const NUM_TICK = { ...TICK, fontFamily: '"Martian Mono", ui-monospace, monospace', fontSize: 10 };
+export const TICK = { fontSize: 11, fill: C.tick, fontFamily: '"Schibsted Grotesk", ui-sans-serif, sans-serif' };
+export const NUM_TICK = { ...TICK, fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: 10 };
 
 /** Thousands-separated figure with two decimals. */
 export function money(v) {
@@ -136,7 +136,7 @@ export function HBars({
                 dataKey={s.key}
                 position="right"
                 formatter={(v) => `${format(v)}${unit}`}
-                style={{ fontFamily: '"Martian Mono", ui-monospace, monospace', fontSize: 10, fill: C.ink }}
+                style={{ fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: 10, fill: C.ink }}
               />
             )}
           </Bar>

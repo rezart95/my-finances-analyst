@@ -17,9 +17,16 @@ code {
 }
 
 /* Cobalt Scan landing surface: themed browser defaults */
-.sp-surface {
-  font-family: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
+/* Tabular figures only where numbers line up: Schibsted Grotesk widens
+   punctuation under tnum, so running text keeps proportional spacing. */
+.sp-surface table,
+.sp-surface .font-figure {
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sp-surface {
+  font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: lining-nums;
   scrollbar-color: #3D5A9A #0B1738;
 }
 .sp-surface ::selection {

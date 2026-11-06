@@ -15,9 +15,9 @@ import { btnPrimary } from '../ui/buttons';
 function FigureStrip({ a }) {
   const change = a.spendingChange2021;
   const items = [
-    { label: 'Salary + spending, 2020', value: money(a.totalSpent2020), unit: 'PLN' },
+    { label: 'Spent in 2020', value: money(a.totalSpent2020), unit: 'PLN' },
     {
-      label: 'Salary + spending, 2021',
+      label: 'Spent in 2021',
       value: money(a.totalSpent2021),
       unit: 'PLN',
       note: `${change >= 0 ? '+' : ''}${change.toFixed(1)}% on 2020`,

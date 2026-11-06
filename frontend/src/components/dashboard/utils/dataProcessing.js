@@ -25,15 +25,15 @@ export function filterDataByYear(data, year) {
   return data.filter(tx => tx.transaction_date && tx.transaction_date.startsWith(year.toString()));
 }
 
-// Calculate overall spending trends
+// Calculate overall spending trends (salary income excluded)
 export function calculateOverallSpending(filteredData, data2020, data2021) {
   const totalSpent2020 = data2020.reduce((sum, tx) => {
-    const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+    const amount = tx.category === 'Salary' ? 0 : (tx.amount_spent || 0); // spending only, salary excluded
     return sum + amount;
   }, 0);
 
   const totalSpent2021 = data2021.reduce((sum, tx) => {
-    const amount = tx.category === 'Salary' ? (tx.amount_received || 0) : (tx.amount_spent || 0);
+    const amount = tx.category === 'Salary' ? 0 : (tx.amount_spent || 0); // spending only, salary excluded
     return sum + amount;
   }, 0);
 
