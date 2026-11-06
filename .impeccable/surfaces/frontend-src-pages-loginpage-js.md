@@ -16,12 +16,12 @@ Adaptation: author links sit top-right in the header on desktop (conventional lo
 
 THESIS: The page is a security-printed financial document that has just been machine-read. It refuses the category default of a white SaaS hero with a browser-framed screenshot and three feature cards.
 
-OWN-WORLD: Intaglio ink-green field (#0E2B26 family) owning the first viewport; fine-line guilloché rosettes and wave bands in lighter green; pale sea-green security-paper tint for the lower sheet; serial-number red for highlights and the active state; numbering-machine mono for figures, expanded engraved-label grotesk for headings. Content sits on rules and fields, never in rounded cards.
+OWN-WORLD (revised 2026-11-06, round "Cobalt Scan"): cheque-ink navy field (#0F1E4A family) owning the first viewport; fine-line guilloché engraving and wave bands in pale cobalt; blue-white paper (#EEF2FB) for the lower sheet; coral (#FF6B57) only for what was read or is active, navy text on coral; Martian Mono for figures, Familjen Grotesk for headings and body. Logo is the scan mark (scan corners + rising bars). Content sits on rules and fields, never in rounded cards. Must not resemble bank-expense-tracker-ai (green, red ink, Archivo).
 
 STORY: A visitor sees a real bank document turn into ledger data, believes one engineer built and shipped the whole pipeline, and signs in or opens the code.
 
-FIRST VIEWPORT: Left 5/12: rosette logo + wordmark, headline at display scale, one-line description, Google sign-in, GitHub / LinkedIn links. Right 7/12: the Millennium confirmation plate with extracted fields boxed, linked to a ledger row and a small category chart beneath. Bottom edge: MICR-style pipeline line. Signature interaction: hovering any field lights the same value across document, ledger and chart.
+FIRST VIEWPORT: Left 5/12: tiled scan-mark logo + sentence-case wordmark, headline at display scale with coral highlighter on "read by machine.", one-line description, Google sign-in, GitHub / LinkedIn links. Right 7/12: the Millennium confirmation plate with extracted fields boxed, linked to a ledger row and a small category chart beneath. Bottom edge: MICR-style pipeline line. Signature interaction: hovering any field lights the same value across document, ledger and chart.
 
-FORM: Security Print (cheque / bond / banknote intaglio), candidate 7 of 7 on the grounded list; seed key cf779f84; code-led.
+FORM: Security Print (cheque / bond / banknote intaglio), candidate 7 of 7 on the grounded list; seed key cf779f84; code-led. Palette, type and logo re-chosen by the user in the Cobalt Scan round (decision comp .impeccable/mocks/decision/cobalt.png).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

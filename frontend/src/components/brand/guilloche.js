@@ -1,7 +1,7 @@
 /**
  * Guilloché geometry: the fine-line engraving used on cheques and banknotes.
- * Pure functions returning SVG path strings, so the same engine draws the
- * logo mark, the large background rosette, and the wave bands.
+ * Pure functions returning SVG path strings for the landing page's faint
+ * background engraving: the large rosette and the wave bands.
  */
 
 const TAU = Math.PI * 2;

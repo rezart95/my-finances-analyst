@@ -4,46 +4,48 @@
   "title": "Design System: My Finances Analyst",
   "extensions": {
     "colorMeta": {
-      "ink-950": { "role": "primary", "displayName": "Intaglio Ink, Deepest", "tonalRamp": ["#081A17", "#0B231F", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#5E9C8A", "#9FD3BF"] },
-      "ink-900": { "role": "primary", "displayName": "Intaglio Ink, MICR Band", "tonalRamp": ["#081A17", "#0B231F", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#5E9C8A", "#9FD3BF"] },
-      "ink-800": { "role": "primary", "displayName": "Intaglio Ink", "tonalRamp": ["#081A17", "#0B231F", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#9FD3BF", "#E1F0E9"] },
-      "ink-700": { "role": "primary", "displayName": "Ink, Paper Text", "tonalRamp": ["#081A17", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#5E9C8A", "#9FD3BF", "#E1F0E9"] },
-      "ink-600": { "role": "primary", "displayName": "Ink, Rule and Label", "tonalRamp": ["#081A17", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#5E9C8A", "#9FD3BF", "#E1F0E9"] },
-      "ink-500": { "role": "primary", "displayName": "Ink, Quiet Caption", "tonalRamp": ["#081A17", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#5E9C8A", "#9FD3BF", "#E1F0E9"] },
-      "ink-400": { "role": "primary", "displayName": "Wave-Band Green", "tonalRamp": ["#081A17", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#5E9C8A", "#9FD3BF", "#E1F0E9"] },
-      "ink-300": { "role": "primary", "displayName": "Engraving Green", "tonalRamp": ["#081A17", "#0E2B26", "#143A33", "#1F5C4F", "#3A7A69", "#5E9C8A", "#9FD3BF", "#E1F0E9"] },
-      "ink-200": { "role": "primary", "displayName": "Pale Ink, Lead Text", "tonalRamp": ["#081A17", "#0E2B26", "#1F5C4F", "#5E9C8A", "#9FD3BF", "#C4E3D6", "#E1F0E9", "#F5F9F7"] },
-      "ink-100": { "role": "primary", "displayName": "Pale Ink, Wordmark", "tonalRamp": ["#081A17", "#0E2B26", "#1F5C4F", "#5E9C8A", "#9FD3BF", "#C4E3D6", "#E1F0E9", "#F5F9F7"] },
-      "paper": { "role": "neutral", "displayName": "Security Paper", "tonalRamp": ["#1E2A25", "#36463F", "#55675F", "#7A8C84", "#A3B5AD", "#C9DAD2", "#EAF2EE", "#F5F9F7"] },
-      "paper-light": { "role": "neutral", "displayName": "Paper Light", "tonalRamp": ["#1E2A25", "#36463F", "#55675F", "#7A8C84", "#A3B5AD", "#C9DAD2", "#EAF2EE", "#F5F9F7"] },
-      "paper-rule": { "role": "neutral", "displayName": "Paper Rule", "tonalRamp": ["#1E2A25", "#36463F", "#55675F", "#7A8C84", "#A3B5AD", "#C9DAD2", "#EAF2EE", "#F5F9F7"] },
-      "serial": { "role": "secondary", "displayName": "Serial Red", "tonalRamp": ["#3A0E11", "#5E161B", "#93242B", "#B8323A", "#D0626A", "#E49A9F", "#F6DADA", "#FCF0F0"] },
-      "serial-dark": { "role": "secondary", "displayName": "Serial Dark", "tonalRamp": ["#3A0E11", "#5E161B", "#93242B", "#B8323A", "#D0626A", "#E49A9F", "#F6DADA", "#FCF0F0"] },
-      "serial-tint": { "role": "secondary", "displayName": "Serial Tint", "tonalRamp": ["#3A0E11", "#5E161B", "#93242B", "#B8323A", "#D0626A", "#E49A9F", "#F6DADA", "#FCF0F0"] },
-      "plate-white": { "role": "neutral", "displayName": "Plate White", "tonalRamp": ["#262626", "#474747", "#6B6B6B", "#919191", "#B5B5B5", "#D6D6D6", "#EFEFEF", "#FFFFFF"] }
+      "ink-950": { "role": "primary", "displayName": "Deep Ink", "tonalRamp": ["#08112B", "#0B1738", "#0F1E4A", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#C6D1EC"] },
+      "ink-900": { "role": "primary", "displayName": "Deep Ink, MICR strip", "tonalRamp": ["#08112B", "#0B1738", "#0F1E4A", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#C6D1EC"] },
+      "ink-800": { "role": "primary", "displayName": "Cheque-Ink Navy", "tonalRamp": ["#08112B", "#0B1738", "#0F1E4A", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#C6D1EC"] },
+      "ink-700": { "role": "primary", "displayName": "Engraving Navy", "tonalRamp": ["#08112B", "#0B1738", "#0F1E4A", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#C6D1EC"] },
+      "ink-600": { "role": "primary", "displayName": "Cobalt Rule", "tonalRamp": ["#08112B", "#0B1738", "#0F1E4A", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#C6D1EC"] },
+      "ink-500": { "role": "primary", "displayName": "Engraving Cobalt", "tonalRamp": ["#0B1738", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#9FB0D8", "#C6D1EC", "#E3E9F7"] },
+      "ink-400": { "role": "primary", "displayName": "Engraving Cobalt, light", "tonalRamp": ["#0B1738", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#9FB0D8", "#C6D1EC", "#E3E9F7"] },
+      "ink-300": { "role": "primary", "displayName": "Engraving Cobalt, pale", "tonalRamp": ["#0B1738", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#9FB0D8", "#C6D1EC", "#E3E9F7"] },
+      "ink-200": { "role": "primary", "displayName": "Pale Cobalt", "tonalRamp": ["#0B1738", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#9FB0D8", "#C6D1EC", "#E3E9F7"] },
+      "ink-100": { "role": "primary", "displayName": "Pale Cobalt, lightest", "tonalRamp": ["#0B1738", "#162A5E", "#23407F", "#3D5A9A", "#6F86BE", "#9FB0D8", "#C6D1EC", "#E3E9F7"] },
+      "paper": { "role": "neutral", "displayName": "Security Paper", "tonalRamp": ["#1A1F2B", "#2E3546", "#4A5468", "#6D7890", "#96A1B8", "#CCD6EC", "#EEF2FB", "#F7F9FD"] },
+      "paper-light": { "role": "neutral", "displayName": "Light Paper", "tonalRamp": ["#1A1F2B", "#2E3546", "#4A5468", "#6D7890", "#96A1B8", "#CCD6EC", "#EEF2FB", "#F7F9FD"] },
+      "paper-rule": { "role": "neutral", "displayName": "Paper Rule", "tonalRamp": ["#1A1F2B", "#2E3546", "#4A5468", "#6D7890", "#96A1B8", "#CCD6EC", "#EEF2FB", "#F7F9FD"] },
+      "signal": { "role": "secondary", "displayName": "Signal Coral", "tonalRamp": ["#3A0E08", "#5E1A11", "#8E2A1F", "#B8382A", "#E0503E", "#FF6B57", "#FFA596", "#FFE1DB"] },
+      "signal-dark": { "role": "secondary", "displayName": "Coral Text", "tonalRamp": ["#3A0E08", "#5E1A11", "#8E2A1F", "#B8382A", "#E0503E", "#FF6B57", "#FFA596", "#FFE1DB"] },
+      "signal-tint": { "role": "secondary", "displayName": "Coral Tint", "tonalRamp": ["#3A0E08", "#5E1A11", "#8E2A1F", "#B8382A", "#E0503E", "#FF6B57", "#FFA596", "#FFE1DB"] },
+      "plate-white": { "role": "neutral", "displayName": "Plate White", "tonalRamp": ["#1A1F2B", "#4A5468", "#96A1B8", "#CCD6EC", "#E3E9F7", "#EEF2FB", "#F7F9FD", "#FFFFFF"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The single hero headline on the ink field; 2.6rem mobile to 3.6rem desktop, width 118%, balanced wrap." },
-      "headline": { "displayName": "Headline", "purpose": "Section headings on security paper; 1.875rem to 2.25rem." },
-      "title": { "displayName": "Title", "purpose": "Closing statement beside the large rosette mark." },
-      "body": { "displayName": "Body", "purpose": "Pipeline descriptions, max 62ch." },
-      "body-lead": { "displayName": "Body Lead", "purpose": "Hero description on the field, max 34rem." },
-      "label-engraved": { "displayName": "Engraved Label", "purpose": "Wordmark (12px, 0.2em, width 125%) and pipeline stage names (13px, 0.14em, width 120%), uppercase." },
-      "figure": { "displayName": "Figure", "purpose": "Every data value: ledger cells, stack credits, panel captions (10px uppercase 0.14em)." },
-      "figure-hero": { "displayName": "Figure Hero", "purpose": "The headline statistic (No. 001368)." },
-      "label-micr": { "displayName": "MICR Label", "purpose": "Pipeline stages along the field's bottom edge, uppercase." }
+      "display": { "displayName": "Display", "purpose": "The single landing headline; 2.6rem mobile, 3.3rem sm, 3.6rem lg, balanced wrap." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings on the paper sheet; 1.875rem to 2.25rem." },
+      "title": { "displayName": "Title", "purpose": "Closing-band statement." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "Sentence-case product name beside the scan mark; 1.125rem to 1.25rem." },
+      "body-lead": { "displayName": "Body Lead", "purpose": "One-paragraph description under the headline, max 34rem." },
+      "body": { "displayName": "Body", "purpose": "Pipeline descriptions and supporting copy, max 62ch." },
+      "label": { "displayName": "Field Label", "purpose": "Uppercase tracked names of the field directly beneath." },
+      "label-stage": { "displayName": "Stage Label", "purpose": "Left-column row labels in the ruled pipeline list." },
+      "figure-lg": { "displayName": "Figure Large", "purpose": "Headline figures such as the transaction count." },
+      "figure": { "displayName": "Figure", "purpose": "Ledger values; stack credits at 11px." },
+      "figure-micr": { "displayName": "Figure MICR", "purpose": "The pipeline strip along the first-viewport fold." },
+      "figure-tag": { "displayName": "Figure Tag", "purpose": "Field tags and panel headings inside the read document." }
     },
     "shadows": [
-      { "name": "plate", "value": "0 24px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.05)", "purpose": "Only the real scanned document plate on the ink field." },
-      { "name": "scan-glow", "value": "0 0 14px 2px rgba(184,50,58,0.35)", "purpose": "The 2px serial read line during its one-time pass." },
-      { "name": "stamp-ring", "value": "0 0 0 5px rgba(184,50,58,0.32)", "purpose": "Peak of the one-time field-box stamp flash (keyframe, not a resting shadow)." }
+      { "name": "plate-lift", "value": "0 24px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.05)", "purpose": "The scanned source document only." },
+      { "name": "field-keyline", "value": "0 0 0 1px rgba(15,30,74,0.9)", "purpose": "Outer edge of every coral field box." },
+      { "name": "stamp-flash", "value": "0 0 0 5px rgba(255,107,87,0.4)", "purpose": "Peak of the one-time stamp animation on field boxes." }
     ],
     "motion": [
-      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Scan pass and stamp flash." },
-      { "name": "scan", "value": "1.6s ease-out-expo 0.25s, once", "purpose": "Serial read line sweeps the document plate top to bottom." },
-      { "name": "stamp", "value": "0.7s ease-out-expo, once, staggered 0.45s + field top offset", "purpose": "Field boxes flash a serial ring as they are read." },
-      { "name": "state-color", "value": "200ms", "purpose": "Hover and linked-highlight colour transitions." },
-      { "name": "mark-spin", "value": "2.4s linear infinite", "purpose": "Compact rosette as the signing-in indicator." },
+      { "name": "ease-read", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Shared easing for the scan pass and the stamp." },
+      { "name": "scan", "value": "1.6s ease-read, 0.25s delay, once", "purpose": "A 2px coral line sweeps the scanned document top to bottom, fading in and out." },
+      { "name": "stamp", "value": "0.7s ease-read, once, delay 0.45s plus box top as a fraction of a second", "purpose": "Each field box flashes a coral ink ring as the scan reaches it." },
+      { "name": "state-colour", "value": "200ms colour transition", "purpose": "Field, ledger and chart lighting on hover or focus." },
       { "name": "reduced-motion", "value": "animation: none; transition: none", "purpose": "All motion removed under prefers-reduced-motion." }
     ],
     "breakpoints": [
@@ -54,93 +56,114 @@
   },
   "components": [
     {
-      "name": "Ink Solid Button",
+      "name": "Secondary Button",
       "kind": "button",
-      "refersTo": "button-ink-solid",
-      "description": "Secondary action on the ink field; square, pale ink fill.",
-      "html": "<div class=\"ds-field\"><a href=\"#\" class=\"ds-btn-ink\">Sign in to the dashboard</a></div>",
-      "css": ".ds-field { background: #0E2B26; padding: 32px; } .ds-btn-ink { display: inline-flex; align-items: center; justify-content: center; background: #E1F0E9; color: #0B231F; padding: 12px 20px; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 0; transition: background-color 150ms; } .ds-btn-ink:hover { background: #FFFFFF; } .ds-btn-ink:focus-visible { outline: 2px solid #9FD3BF; outline-offset: 3px; border-radius: 2px; }"
+      "refersTo": "button-secondary",
+      "description": "Square pale-cobalt action on the navy field; returns to the sign-in anchor.",
+      "html": "<div class=\"ds-field\"><a href=\"#\" class=\"ds-btn-secondary\">Sign in to the dashboard</a></div>",
+      "css": ".ds-field { background: #0F1E4A; padding: 32px; } .ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; background: #E3E9F7; color: #0B1738; padding: 12px 20px; font: 600 14px/20px 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif; text-decoration: none; border-radius: 0; transition: background-color 150ms; } .ds-btn-secondary:hover { background: #FFFFFF; } .ds-btn-secondary:focus-visible { outline: 2px solid #9FB0D8; outline-offset: 3px; border-radius: 2px; }"
     },
     {
       "name": "Author Link",
       "kind": "nav",
-      "refersTo": "link-on-ink",
-      "description": "Icon-led text link on the ink field (paper variant hovers serial).",
-      "html": "<div class=\"ds-field\"><a href=\"#\" class=\"ds-link\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z\"/></svg><span>Source on GitHub</span></a></div>",
-      "css": ".ds-field { background: #0E2B26; padding: 32px; } .ds-link { display: inline-flex; align-items: center; gap: 8px; color: #C4E3D6; font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 14px; text-decoration: none; transition: color 150ms; } .ds-link:hover { color: #FFFFFF; } .ds-link:focus-visible { outline: 2px solid #9FD3BF; outline-offset: 3px; border-radius: 2px; }"
+      "refersTo": "author-link",
+      "description": "Header and closing-band link to the source code, icon plus text.",
+      "html": "<div class=\"ds-field\"><a href=\"#\" class=\"ds-author-link\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z\"/></svg><span>Source on GitHub</span></a></div>",
+      "css": ".ds-field { background: #0F1E4A; padding: 32px; } .ds-author-link { display: inline-flex; align-items: center; gap: 8px; color: #C6D1EC; font: 400 14px/20px 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif; text-decoration: none; transition: color 150ms; } .ds-author-link:hover { color: #FFFFFF; } .ds-author-link:focus-visible { outline: 2px solid #9FB0D8; outline-offset: 3px; border-radius: 2px; }"
     },
     {
       "name": "Field Box",
       "kind": "custom",
       "refersTo": "field-box",
-      "description": "Serial box drawn over a real scanned value, with its key tag; lights linked values on hover or focus.",
-      "html": "<div class=\"ds-plate\"><span class=\"ds-val\">-27.20 PLN</span><button type=\"button\" class=\"ds-fieldbox\" aria-label=\"Highlight amount posted\"><span class=\"ds-tag\">AMOUNT · 03</span></button></div>",
-      "css": ".ds-plate { position: relative; background: #FFFFFF; padding: 24px 140px 24px 24px; font: 13px ui-sans-serif, system-ui, sans-serif; color: #333; display: inline-block; } .ds-val { position: relative; } .ds-fieldbox { position: absolute; left: 18px; top: 18px; width: 92px; height: 28px; border: 1.5px solid rgba(184,50,58,0.7); background: rgba(184,50,58,0.04); border-radius: 0; cursor: pointer; transition: background-color 200ms, border-color 200ms; } .ds-fieldbox:hover { background: rgba(184,50,58,0.10); } .ds-fieldbox:focus-visible { border-color: #B8323A; background: rgba(184,50,58,0.15); outline: 2px solid #B8323A; outline-offset: 3px; } .ds-tag { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; white-space: nowrap; background: #B8323A; color: #FFFFFF; padding: 0 4px; font-family: 'Martian Mono', ui-monospace, monospace; font-size: 10px; line-height: 1.5em; letter-spacing: 0.025em; }"
+      "description": "Signature extracted-field marker over the scanned document, with attached coral tag.",
+      "html": "<div class=\"ds-plate\"><span class=\"ds-plate-label\">Amount posted</span><button type=\"button\" class=\"ds-field-box\">-27.20 PLN<span class=\"ds-field-tag\">AMOUNT</span></button></div>",
+      "css": ".ds-plate { display: flex; align-items: center; gap: 48px; background: #FFFFFF; padding: 24px 96px 24px 24px; font: 400 12px/1.5 system-ui, sans-serif; color: #333; box-shadow: 0 24px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(0,0,0,0.05); } .ds-plate-label { font-weight: 600; } .ds-field-box { position: relative; padding: 3px 6px; border: 2px solid #FF6B57; background: rgba(255,107,87,0.06); box-shadow: 0 0 0 1px rgba(15,30,74,0.9); border-radius: 0; font: inherit; color: inherit; cursor: pointer; transition: background-color 200ms; } .ds-field-box:hover { background: rgba(255,107,87,0.15); } .ds-field-box:focus-visible { background: rgba(255,107,87,0.20); outline: 2px solid #B8382A; outline-offset: 3px; } .ds-field-tag { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; padding: 0 4px; background: #FF6B57; color: #08112B; font: 400 10px/1.5em 'Martian Mono', ui-monospace, monospace; letter-spacing: 0.05em; white-space: nowrap; opacity: 0.8; } .ds-field-box:hover .ds-field-tag, .ds-field-box:focus-visible .ds-field-tag { opacity: 1; }"
     },
     {
-      "name": "Ledger Panel",
+      "name": "Ledger Row",
       "kind": "card",
-      "refersTo": "ledger-panel",
-      "description": "Flat paper-light panel of extracted data: mono caption bar, ledger row, ruled dividers. Not a rounded card.",
-      "html": "<div class=\"ds-ledger\"><div class=\"ds-ledger-cap\"><span>Extracted row</span><span class=\"ds-ledger-meta\">daily no. 6 · 2019-12-09</span></div><div class=\"ds-ledger-row\"><button type=\"button\" class=\"ds-cell\">2019-12-09</button><button type=\"button\" class=\"ds-cell\">MCDONALDS</button><span class=\"ds-cat\">Fast Food</span><button type=\"button\" class=\"ds-cell ds-cell-lit\">-27.20</button></div></div>",
-      "css": ".ds-ledger { background: #F5F9F7; color: #0E2B26; border-radius: 0; max-width: 560px; } .ds-ledger-cap { display: flex; justify-content: space-between; border-bottom: 1px solid #C9DAD2; padding: 8px 16px; font-family: 'Martian Mono', ui-monospace, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: #1F5C4F; } .ds-ledger-meta { text-transform: none; letter-spacing: 0; color: #3A7A69; } .ds-ledger-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px 20px; padding: 12px 16px; font-family: 'Martian Mono', ui-monospace, monospace; font-size: 12px; } .ds-cell { font: inherit; color: inherit; background: none; border: 0; text-align: left; padding: 0 4px; margin: 0 -4px; cursor: pointer; transition: background-color 150ms, color 150ms; } .ds-cell:hover { background: #F6DADA; } .ds-cell:focus-visible { outline: 2px solid #B8323A; outline-offset: 3px; border-radius: 2px; } .ds-cell-lit, .ds-cell-lit:hover { background: #B8323A; color: #FFFFFF; } .ds-cat { color: #93242B; padding: 0 4px; margin: 0 -4px; }"
+      "refersTo": "ledger-row",
+      "description": "The extracted transaction as data: a flush paper panel with mono values, one lit.",
+      "html": "<div class=\"ds-ledger\"><div class=\"ds-ledger-head\"><span>Extracted row</span><span class=\"ds-ledger-meta\">daily no. 6 · 2019-12-09</span></div><div class=\"ds-ledger-body\"><button type=\"button\" class=\"ds-ledger-val\">2019-12-09</button><button type=\"button\" class=\"ds-ledger-val\">MCDONALDS</button><span class=\"ds-ledger-cat\">Fast Food</span><button type=\"button\" class=\"ds-ledger-val ds-lit\">-27.20</button></div></div>",
+      "css": ".ds-ledger { background: #F7F9FD; color: #0F1E4A; max-width: 560px; border-radius: 0; } .ds-ledger-head { display: flex; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid #CCD6EC; font: 400 10px/1.5 'Martian Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.14em; color: #23407F; } .ds-ledger-meta { text-transform: none; letter-spacing: 0; color: #3D5A9A; } .ds-ledger-body { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px 20px; padding: 12px 16px; font: 400 12px/1.5 'Martian Mono', ui-monospace, monospace; } .ds-ledger-val { background: none; border: 0; font: inherit; color: inherit; text-align: left; padding: 0 4px; margin: 0 -4px; cursor: pointer; transition: background-color 200ms; } .ds-ledger-val:hover { background: #FFE1DB; } .ds-ledger-val:focus-visible { outline: 2px solid #B8382A; outline-offset: 3px; border-radius: 2px; } .ds-ledger-val.ds-lit { background: #FF6B57; color: #08112B; } .ds-ledger-cat { padding: 0 4px; margin: 0 -4px; color: #B8382A; }"
+    },
+    {
+      "name": "Category Bars",
+      "kind": "custom",
+      "refersTo": "ledger-row",
+      "description": "Ruled horizontal bar list on paper; the linked category lights coral.",
+      "html": "<ul class=\"ds-bars\"><li><span class=\"ds-bar-cat\">Groceries</span><span class=\"ds-bar-track\"><span class=\"ds-bar\" style=\"width:100%\"></span></span><span class=\"ds-bar-fig\">612.40</span></li><li class=\"ds-linked\"><span class=\"ds-bar-cat\">Fast Food</span><span class=\"ds-bar-track\"><span class=\"ds-bar\" style=\"width:30%\"></span></span><span class=\"ds-bar-fig\">186.90</span></li><li><span class=\"ds-bar-cat\">Subscriptions</span><span class=\"ds-bar-track\"><span class=\"ds-bar\" style=\"width:11%\"></span></span><span class=\"ds-bar-fig\">64.98</span></li></ul>",
+      "css": ".ds-bars { list-style: none; margin: 0; padding: 12px 16px 16px; background: #F7F9FD; max-width: 560px; display: grid; gap: 6px; } .ds-bars li { display: grid; grid-template-columns: 7.5rem 1fr 4rem; align-items: center; gap: 12px; font: 400 11px/1.4 'Familjen Grotesk', ui-sans-serif, sans-serif; color: #162A5E; } .ds-bar-track { position: relative; height: 8px; background: #EEF2FB; } .ds-bar { position: absolute; inset: 0 auto 0 0; background: rgba(111,134,190,0.7); transition: background-color 200ms; } .ds-bar-fig { text-align: right; font-family: 'Martian Mono', ui-monospace, monospace; } .ds-linked .ds-bar { background: #23407F; } .ds-bars:hover .ds-linked .ds-bar { background: #FF6B57; } .ds-bars:hover .ds-linked .ds-bar-cat { font-weight: 600; color: #B8382A; } .ds-bars:hover .ds-linked .ds-bar-fig { color: #B8382A; }"
     },
     {
       "name": "MICR Pipeline Line",
-      "kind": "nav",
+      "kind": "custom",
       "refersTo": "micr-line",
-      "description": "Mono stage sequence along the bottom of the ink field, separated by drawn E-13B transit symbols.",
-      "html": "<ol class=\"ds-micr\"><li>PDF statement</li><li><svg viewBox=\"0 0 7 12\" class=\"ds-transit\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"2.4\" height=\"12\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"2\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"7.4\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/></svg>Azure Document Intelligence</li><li><svg viewBox=\"0 0 7 12\" class=\"ds-transit\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"2.4\" height=\"12\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"2\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"7.4\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/></svg>MySQL</li></ol>",
-      "css": ".ds-micr { list-style: none; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 20px; background: rgba(11,35,31,0.95); border-top: 1px solid rgba(31,92,79,0.6); font-family: 'Martian Mono', ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #C4E3D6; } .ds-micr li { display: flex; align-items: center; gap: 16px; } .ds-transit { width: 10px; height: 12px; color: #5E9C8A; }"
+      "description": "Fold line of the first viewport: pipeline stages separated by the MICR transit glyph.",
+      "html": "<ol class=\"ds-micr\"><li>PDF statement</li><li><svg viewBox=\"0 0 7 12\" width=\"10\" height=\"12\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"2.4\" height=\"12\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"2\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"7.4\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/></svg>Azure Document Intelligence</li><li><svg viewBox=\"0 0 7 12\" width=\"10\" height=\"12\" aria-hidden=\"true\"><rect x=\"0\" y=\"0\" width=\"2.4\" height=\"12\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"2\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/><rect x=\"4.6\" y=\"7.4\" width=\"2.4\" height=\"2.6\" fill=\"currentColor\"/></svg>MySQL</li></ol>",
+      "css": ".ds-micr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; padding: 16px 32px; list-style: none; background: #0F1E4A; background-image: linear-gradient(rgba(11,23,56,0.7), rgba(11,23,56,0.7)); border-top: 1px solid rgba(35,64,127,0.6); font: 400 11px/1.5 'Martian Mono', ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.08em; color: #C6D1EC; } .ds-micr li { display: flex; align-items: center; gap: 16px; } .ds-micr svg { color: #6F86BE; }"
     },
     {
-      "name": "Ruled Pipeline Row",
+      "name": "Headline Highlighter",
       "kind": "custom",
-      "refersTo": "ledger-panel",
-      "description": "Three-column row on security paper: engraved serial-dark stage, body detail, mono stack credit, separated by paper rules.",
-      "html": "<ol class=\"ds-rules\"><li><span class=\"ds-stage\">Extract</span><span class=\"ds-detail\">Azure Document Intelligence reads each page into typed fields.</span><span class=\"ds-stack\">Azure Document Intelligence</span></li><li><span class=\"ds-stage\">Ship</span><span class=\"ds-detail\">Backend and frontend are containerised and self-hosted.</span><span class=\"ds-stack\">Docker · Coolify</span></li></ol>",
-      "css": ".ds-rules { list-style: none; margin: 0; padding: 24px; background: #EAF2EE; color: #0E2B26; } .ds-rules li { display: grid; grid-template-columns: 9rem 1fr 13rem; gap: 4px 32px; padding: 20px 0; border-top: 1px solid #C9DAD2; } .ds-rules li:last-child { border-bottom: 1px solid #C9DAD2; } .ds-stage { font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; font-stretch: 120%; color: #93242B; } .ds-detail { font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 16px; line-height: 1.625; max-width: 62ch; } .ds-stack { font-family: 'Martian Mono', ui-monospace, monospace; font-size: 11px; line-height: 24px; color: #1F5C4F; text-align: right; }"
+      "refersTo": "display",
+      "description": "Display headline with the read phrase marked by a coral band, navy text on coral.",
+      "html": "<div class=\"ds-field\"><h1 class=\"ds-display\">Bank statements, <mark class=\"ds-mark\">read by machine.</mark></h1></div>",
+      "css": ".ds-field { background: #0F1E4A; padding: 32px; } .ds-display { margin: 0; max-width: 12ch; font: 700 3.6rem/1.1 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; color: #FFFFFF; text-wrap: balance; } .ds-mark { background: linear-gradient(transparent 14%, #FF6B57 14%, #FF6B57 94%, transparent 94%); color: #08112B; padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }"
     },
     {
-      "name": "Rosette Mark",
+      "name": "Scan Mark",
       "kind": "custom",
-      "refersTo": "",
-      "description": "Guilloché rosette logo, stroke only, empty centre; generated by guilloche.js. Shown here as the compact 8-fold variant.",
-      "html": "<div class=\"ds-field\"><svg class=\"ds-mark\" viewBox=\"0 0 100 100\" role=\"img\" aria-label=\"My Finances Analyst\"><g fill=\"none\" stroke=\"#9FD3BF\" stroke-width=\"3.2\"><circle cx=\"50\" cy=\"50\" r=\"37\"/><circle cx=\"50\" cy=\"50\" r=\"30\"/><circle cx=\"50\" cy=\"50\" r=\"44\"/></g></svg><span class=\"ds-wordmark\">My Finances Analyst</span></div>",
-      "css": ".ds-field { background: #0E2B26; padding: 32px; display: flex; align-items: center; gap: 12px; } .ds-mark { width: 36px; height: 36px; } .ds-wordmark { font-family: Archivo, ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2em; font-stretch: 125%; color: #E1F0E9; }"
+      "refersTo": "ink-700",
+      "description": "Brand mark: scan corners framing three rising bars, tallest coral. Full geometry shown (above 32px).",
+      "html": "<div class=\"ds-field\"><svg class=\"ds-scanmark\" viewBox=\"0 0 512 512\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"My Finances Analyst\"><rect width=\"512\" height=\"512\" rx=\"112\" fill=\"#162A5E\"/><g fill=\"none\" stroke=\"#EEF2FB\" stroke-width=\"30\" stroke-linecap=\"square\"><path d=\"M112 186V112H186\"/><path d=\"M326 112H400V186\"/><path d=\"M400 326V400H326\"/><path d=\"M186 400H112V326\"/></g><rect x=\"172\" y=\"276\" width=\"44\" height=\"76\" fill=\"#EEF2FB\"/><rect x=\"234\" y=\"226\" width=\"44\" height=\"126\" fill=\"#EEF2FB\"/><rect x=\"296\" y=\"160\" width=\"44\" height=\"192\" fill=\"#FF6B57\"/></svg><span class=\"ds-wordmark\">My Finances Analyst</span></div>",
+      "css": ".ds-field { display: flex; align-items: center; gap: 12px; background: #0F1E4A; padding: 32px; } .ds-scanmark { display: block; } .ds-wordmark { font: 600 1.25rem/1.4 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; color: #FFFFFF; }"
+    },
+    {
+      "name": "Error Notice",
+      "kind": "custom",
+      "refersTo": "alert-error",
+      "description": "Square sign-in failure notice on the navy field.",
+      "html": "<div class=\"ds-field\"><p role=\"alert\" class=\"ds-alert\">Google sign-in failed. Try again, or use a different Google account.</p></div>",
+      "css": ".ds-field { background: #0F1E4A; padding: 32px; } .ds-alert { margin: 0; max-width: 28rem; padding: 8px 12px; border: 1px solid rgba(255,107,87,0.6); background: rgba(255,107,87,0.15); color: #FFFFFF; font: 400 14px/20px 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif; border-radius: 0; }"
     }
   ],
   "narrative": {
-    "northStar": "The Machine-Read Banknote",
-    "overview": "The landing surface is a security-printed financial document that has just passed through a reader. An intaglio ink-green field owns the first viewport. Fine-line guilloché rosettes and woven wave bands are engraved into it at low opacity, generated parametrically rather than drawn. Below the field sits a pale sea-green sheet of security paper. Serial-number red is the only warm colour. It marks what the machine has read: boxed fields, lit ledger cells, the active state.\n\nContent sits on rules and fields, never in rounded cards. Hierarchy comes from hairline rules, ink-versus-paper tonal shifts, and two type voices: an expanded engraved-label grotesk for words and a numbering-machine mono for figures. Density is document-like: small mono captions, tabular numerals, generous section breathing between dense rows.\n\nThis world currently covers only the public landing surface (`LoginPage.js`) and the brand mark. The authenticated app has not been migrated to it (see Do's and Don'ts).",
+    "northStar": "The Cobalt Scan",
+    "overview": "A cheque-ink navy document that has just passed under a scanner. The first viewport is the intaglio field: a deep navy ground (ink 800) with fine-line guilloché engraving (a faint rosette and a woven wave band) drawn in pale cobalt at low opacity, the way security printing carries its pattern behind the value. The lower half of the page is the security-paper sheet: a blue-white paper ground with hairline rules. Across both, one coral signal marks only what the machine read or what is currently active: boxed fields on the source document, the highlighted phrase in the headline, the lit ledger value, the tallest bar of the logo.\n\nDensity is that of a financial document, not a marketing page. Content sits on rules, columns and fields; figures are set in a monospace with tabular lining numerals; labels are small, tracked uppercase field names. Motion is a single read pass: a coral scan line sweeps the document once and each field box flashes a one-time stamp, then everything holds still. Hover links the same value across document, ledger and chart.\n\nThe world must stay visually distinct from the author's other project, bank-expense-tracker-ai: no green grounds, no red-ink accents, no Archivo. Coral is a warm signal on navy, never a red ink on paper.",
     "keyCharacteristics": [
-      "Two grounds only: ink field (dark) and security paper (light), alternating by section.",
-      "Parametric guilloché (rosette bands, woven waves) as the sole ornament, always fine-line and low-opacity.",
-      "Serial red reserved for read/active/highlight states.",
-      "Square corners everywhere; separation by 1px rules.",
-      "Archivo on its width axis for words, Martian Mono for every figure."
+      "Navy intaglio field above, blue-white paper sheet below; no third ground.",
+      "One coral signal, reserved for read or active values.",
+      "Familjen Grotesk for words, Martian Mono for every figure.",
+      "Square corners, hairline rules, boxed fields; no rounded cards.",
+      "Guilloché engraving as faint background texture only.",
+      "One-time read motion (scan line, stamp), fully removed under reduced motion."
     ],
     "rules": [
-      { "name": "The Signal Ink Rule", "body": "Serial red marks what has been read or is active. It never fills a section, never decorates, and never appears as a heading colour on the ink field.", "section": "colors" },
-      { "name": "The Two Grounds Rule", "body": "A section is either ink field or security paper. There is no third surface colour; white exists only as the scanned document plate.", "section": "colors" },
-      { "name": "The Figures Are Mono Rule", "body": "Every number, date, amount, serial, or stack identifier is set in Martian Mono. Archivo never carries a data value.", "section": "typography" },
-      { "name": "The Width Axis Rule", "body": "Hierarchy in Archivo comes from width as much as size: display 118%, headings and closing title 108%, engraved labels 120-125%. Body copy stays at normal width.", "section": "typography" },
-      { "name": "The One Plate Rule", "body": "Only a real scanned document gets a shadow. Ledger panels, rows and buttons stay flat on their ground.", "section": "elevation" }
+      { "name": "The Read-Only Coral Rule", "body": "Coral marks what the machine read or what is currently active, nothing else. No coral buttons, coral headings, coral decoration or coral icons beyond the mark's tallest bar.", "section": "colors" },
+      { "name": "The Navy-On-Coral Rule", "body": "Text on a coral fill is ink-950. White on coral is not used.", "section": "colors" },
+      { "name": "The Two Grounds Rule", "body": "Navy field and blue-white paper are the only page grounds. Plate white belongs to the scanned document; it is never a section background.", "section": "colors" },
+      { "name": "The Machine Face Rule", "body": "Every figure (amounts, dates, counts, serials, stack names) is set in Martian Mono. Words are never set in the mono except as field tags and the MICR line.", "section": "typography" },
+      { "name": "The Field Label Rule", "body": "Uppercase tracked text labels a field, a row or a panel it sits directly on. It is never a free-floating eyebrow above a heading.", "section": "typography" },
+      { "name": "The Rule-Not-Card Rule", "body": "Grouping is done with hairline rules, columns and panels flush to each other, never with floating rounded cards.", "section": "layout" },
+      { "name": "The One Sheet Rule", "body": "Only the scanned document casts a shadow. Paper panels, buttons and the ledger sit flat.", "section": "elevation" }
     ],
     "dos": [
-      "Do set every figure, date and amount in Martian Mono with tabular lining numerals.",
-      "Do separate content with 1px rules (paper-rule on paper, ink-600 at 60-70% on the field) instead of containers.",
-      "Do generate ornament from `guilloche.js` (rosetteBand, waveBand) in a single ink-scale stroke colour at low opacity (16-28%) behind content.",
-      "Do reserve serial red for read, active and highlight states, and use serial-dark for red text on paper.",
-      "Do theme browser defaults inside the surface: ink-300 selection and focus on the field, serial-tint selection and serial focus on paper, ink-500 on ink-900 scrollbar.",
-      "Do keep motion one-shot and remove it entirely under reduced motion."
+      "Do keep the first viewport on cheque-ink navy (ink-800) and the lower sheet on blue-white paper.",
+      "Do reserve coral for read or active values, and set ink-950 text on any coral fill.",
+      "Do use signal-dark, not coral, when coral meaning has to be read as text on paper.",
+      "Do set every figure in Martian Mono with tabular lining numerals.",
+      "Do group content with hairline rules (ink-600 on navy, paper-rule on paper) and square panels.",
+      "Do pick the scan-mark geometry by size: pixel grid at 20px and under, compact at 21 to 32px, full above.",
+      "Do keep motion to the one-time scan and stamp, and remove all animation and transitions under reduced motion."
     ],
     "donts": [
-      "Don't put content in rounded cards or give panels a radius; corners are square.",
-      "Don't add drop shadows to anything except a real scanned document plate.",
-      "Don't introduce a third ground colour or a blue token; the old Azure blue (#0078D4) is not part of this system (the Azure logo stays only as a credit image).",
-      "Don't set data values in Archivo or headings in Martian Mono.",
-      "Don't draw guilloché as raster imagery or at full opacity behind text."
+      "Don't use green grounds, red-ink accents or Archivo anywhere; the world must stay distinct from bank-expense-tracker-ai.",
+      "Don't use the guilloché rosette as a logo or icon; the scan mark is the only mark, and engraving is texture.",
+      "Don't put content in rounded or shadowed cards; the only shadow is the scanned document plate.",
+      "Don't use coral for buttons, headings, links or decoration.",
+      "Don't place uppercase tracked labels as eyebrows above headings; they label the field they sit on.",
+      "Don't use plate white as a section ground."
     ]
   }
 }

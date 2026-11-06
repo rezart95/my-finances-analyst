@@ -5,32 +5,33 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Security Print palette: intaglio ink on tinted security paper
+        // Cobalt Scan palette: cheque-ink navy, blue-white paper, coral signal
         ink: {
-          950: '#081A17',
-          900: '#0B231F',
-          800: '#0E2B26',
-          700: '#143A33',
-          600: '#1F5C4F',
-          500: '#3A7A69',
-          400: '#5E9C8A',
-          300: '#9FD3BF',
-          200: '#C4E3D6',
-          100: '#E1F0E9',
+          950: '#08112B',
+          900: '#0B1738',
+          800: '#0F1E4A',
+          700: '#162A5E',
+          600: '#23407F',
+          500: '#3D5A9A',
+          400: '#6F86BE',
+          300: '#9FB0D8',
+          200: '#C6D1EC',
+          100: '#E3E9F7',
         },
         paper: {
-          DEFAULT: '#EAF2EE',
-          light: '#F5F9F7',
-          rule: '#C9DAD2',
+          DEFAULT: '#EEF2FB',
+          light: '#F7F9FD',
+          rule: '#CCD6EC',
         },
-        serial: {
-          DEFAULT: '#B8323A',
-          dark: '#93242B',
-          tint: '#F6DADA',
+        // Coral marks what was read or is active, nothing else
+        signal: {
+          DEFAULT: '#FF6B57',
+          dark: '#B8382A',
+          tint: '#FFE1DB',
         },
       },
       fontFamily: {
-        display: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Familjen Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         figure: ['"Martian Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       keyframes: {
@@ -42,9 +43,9 @@ module.exports = {
         },
         // Field boxes are always visible; the stamp is a one-time ink flash.
         stamp: {
-          '0%': { boxShadow: '0 0 0 0 rgba(184,50,58,0)' },
-          '35%': { boxShadow: '0 0 0 5px rgba(184,50,58,0.32)' },
-          '100%': { boxShadow: '0 0 0 0 rgba(184,50,58,0)' },
+          '0%': { boxShadow: '0 0 0 0 rgba(255,107,87,0)' },
+          '35%': { boxShadow: '0 0 0 5px rgba(255,107,87,0.4)' },
+          '100%': { boxShadow: '0 0 0 0 rgba(255,107,87,0)' },
         },
       },
       animation: {

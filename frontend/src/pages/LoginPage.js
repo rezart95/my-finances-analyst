@@ -2,7 +2,7 @@ import React, { useState, useContext, useMemo } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../contexts/AuthContext';
 import GoogleLoginButton from '../components/auth/GoogleLoginButton';
-import RosetteMark from '../components/brand/RosetteMark';
+import ScanMark from '../components/brand/ScanMark';
 import { rosetteBand, waveBand } from '../components/brand/guilloche';
 import { getApiBaseUrl } from '../utils/constants';
 
@@ -15,10 +15,10 @@ const LINKEDIN_URL = '';
  * as percentages of the image. Each key links document, ledger and chart.
  */
 const FIELDS = [
-  { key: 'type', label: 'Transaction type', value: 'PAYMENT CARD TRANSACTION', box: { l: 49, t: 42.4, w: 27.5, h: 5.6 } },
-  { key: 'date', label: 'Transaction date', value: '2019-12-09', box: { l: 49, t: 54.1, w: 11.8, h: 5.6 } },
-  { key: 'amount', label: 'Amount posted', value: '−27.20 PLN', box: { l: 49, t: 84.3, w: 12.6, h: 5.6 } },
-  { key: 'desc', label: 'Description', value: 'McDonalds 38, Warszaw', box: { l: 49, t: 90.3, w: 35.6, h: 5.6 } },
+  { key: 'type', tag: 'TYPE', label: 'Transaction type', value: 'PAYMENT CARD TRANSACTION', box: { l: 49, t: 42.4, w: 27.5, h: 5.6 } },
+  { key: 'date', tag: 'DATE', label: 'Transaction date', value: '2019-12-09', box: { l: 49, t: 54.1, w: 11.8, h: 5.6 } },
+  { key: 'amount', tag: 'AMOUNT', label: 'Amount posted', value: '−27.20 PLN', box: { l: 49, t: 84.3, w: 12.6, h: 5.6 } },
+  { key: 'desc', tag: 'DESC', label: 'Description', value: 'McDonalds 38, Warszaw', box: { l: 49, t: 90.3, w: 35.6, h: 5.6 } },
 ];
 
 /* Illustrative month for the chart. Not real data; labelled on the page. */
@@ -97,7 +97,7 @@ function AuthorLinks({ tone = 'ink' }) {
   const base =
     tone === 'ink'
       ? 'text-ink-200 hover:text-white'
-      : 'text-ink-800 hover:text-serial';
+      : 'text-ink-800 hover:text-signal';
   return (
     <div className="flex items-center gap-5 text-sm">
       <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 transition-colors ${base}`}>
@@ -130,16 +130,34 @@ function Engraving() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <svg viewBox="0 0 100 100" className="absolute -right-[18%] -top-[22%] w-[78vmax] max-w-[1100px] opacity-[0.16]">
-        <g fill="none" stroke="#9FD3BF" strokeWidth="0.12">
+        <g fill="none" stroke="#9FB0D8" strokeWidth="0.12">
           {rosette.map((d, i) => <path key={i} d={d} />)}
         </g>
       </svg>
       <svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice" className="absolute bottom-0 left-0 w-full h-20 opacity-[0.28]">
-        <g fill="none" stroke="#5E9C8A" strokeWidth="0.8">
+        <g fill="none" stroke="#6F86BE" strokeWidth="0.8">
           {band.map((d, i) => <path key={i} d={d} />)}
         </g>
       </svg>
     </div>
+  );
+}
+
+/* The two real facts, rendered once per breakpoint position. */
+function Facts({ className = '' }) {
+  return (
+    <dl className={`grid max-w-md grid-cols-2 gap-6 border-t border-ink-600/70 pt-6 ${className}`}>
+      <div>
+        <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Transactions read</dt>
+        <dd className="mt-1 font-figure text-2xl text-white">№ 001368</dd>
+      </div>
+      <div>
+        <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Statement period</dt>
+        <dd className="mt-1.5 font-figure text-[15px] leading-snug text-white">
+          19.10.2019 –<br />26.01.2022
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -159,9 +177,12 @@ function ReadDocument({ active, setActive }) {
     <figure className="relative">
       {/* Source document */}
       <div className="relative bg-white shadow-[0_24px_60px_-20px_rgba(0,0,0,0.55)] ring-1 ring-black/5">
-        {/* Under sm the plate crops to the value column so the boxed fields stay legible on a phone. */}
-        <div className="relative aspect-[1104/1000] overflow-hidden sm:aspect-auto">
-         <div className="absolute left-[-104.5%] top-[-70.2%] w-[227.3%] sm:static sm:w-full">
+        {/* Under sm: the bank's header strip, then the value column at a legible scale. */}
+        <div className="overflow-hidden border-b border-dashed border-ink-200 sm:hidden" aria-hidden="true">
+          <img src="/sample-millennium-transaction.png" alt="" className="block w-full" style={{ marginBottom: '-61%' }} />
+        </div>
+        <div className="relative aspect-[1203/1000] overflow-hidden sm:aspect-auto">
+         <div className="absolute left-[-95.8%] top-[-70.2%] w-[208.3%] sm:static sm:w-full">
           <img
             src="/sample-millennium-transaction.png"
             alt="A real Bank Millennium transaction confirmation: payment card transaction, 9 December 2019, minus 27.20 PLN at McDonalds Warsaw."
@@ -169,16 +190,16 @@ function ReadDocument({ active, setActive }) {
             width="1039"
             height="727"
           />
-          {FIELDS.map((f, i) => (
+          {FIELDS.map((f) => (
             <button
               key={f.key}
               type="button"
               aria-label={`Highlight ${f.label.toLowerCase()}`}
               {...hoverProps(f.key)}
-              className={`absolute animate-stamp border-[1.5px] border-solid transition-colors duration-200 ${
+              className={`absolute animate-stamp border-2 border-solid shadow-[0_0_0_1px_rgba(15,30,74,0.9)] transition-colors duration-200 ${
                 active === f.key
-                  ? 'border-serial bg-serial/15'
-                  : 'border-serial/70 bg-serial/[0.04] hover:bg-serial/10'
+                  ? 'border-signal bg-signal/20'
+                  : 'border-signal bg-signal/[0.06] hover:bg-signal/15'
               }`}
               style={{
                 left: `${f.box.l}%`,
@@ -189,17 +210,17 @@ function ReadDocument({ active, setActive }) {
               }}
             >
               <span
-                className={`absolute left-full top-1/2 ml-1.5 hidden -translate-y-1/2 whitespace-nowrap bg-serial px-1 font-figure text-[10px] leading-[1.5em] tracking-wide text-white transition-opacity sm:block ${
+                className={`absolute left-full top-1/2 ml-1.5 -translate-y-1/2 whitespace-nowrap bg-signal px-1 font-figure text-[10px] leading-[1.5em] tracking-wide text-ink-950 transition-opacity ${
                   active === f.key ? 'opacity-100' : 'opacity-80'
                 }`}
               >
-                {f.key.toUpperCase()} · {String(i + 1).padStart(2, '0')}
+                {f.tag}
               </span>
             </button>
           ))}
           {/* one-time read pass */}
           <div className="absolute inset-x-0 top-0 h-full pointer-events-none" aria-hidden="true">
-            <div className="animate-scan h-[2px] w-full opacity-0 bg-serial/70 shadow-[0_0_14px_2px_rgba(184,50,58,0.35)]" />
+            <div className="animate-scan h-[2px] w-full opacity-0 bg-signal" />
           </div>
          </div>
         </div>
@@ -223,7 +244,7 @@ function ReadDocument({ active, setActive }) {
             return isCategory ? (
               <span
                 key={key}
-                className={`px-1 -mx-1 transition-colors ${lit ? 'bg-serial text-white' : 'text-serial-dark'}`}
+                className={`px-1 -mx-1 transition-colors ${lit ? 'bg-signal text-ink-950' : 'text-signal-dark'}`}
               >
                 {val}
               </span>
@@ -233,7 +254,7 @@ function ReadDocument({ active, setActive }) {
                 type="button"
                 {...hoverProps(key)}
                 className={`text-left px-1 -mx-1 transition-colors ${
-                  lit ? 'bg-serial text-white' : 'hover:bg-serial-tint'
+                  lit ? 'bg-signal text-ink-950' : 'hover:bg-signal-tint'
                 } ${key === 'amount' ? 'sm:text-right' : ''}`}
               >
                 {val}
@@ -253,16 +274,16 @@ function ReadDocument({ active, setActive }) {
               const lit = m.linked && linkedLit;
               return (
                 <li key={m.cat} className="grid grid-cols-[7.5rem_1fr_4rem] items-center gap-3 text-[11px]">
-                  <span className={`truncate ${lit ? 'font-semibold text-serial-dark' : 'text-ink-700'}`}>{m.cat}</span>
+                  <span className={`truncate ${lit ? 'font-semibold text-signal-dark' : 'text-ink-700'}`}>{m.cat}</span>
                   <span className="relative h-2 bg-paper">
                     <span
                       className={`absolute inset-y-0 left-0 transition-colors duration-200 ${
-                        lit ? 'bg-serial' : m.linked ? 'bg-ink-600' : 'bg-ink-400/70'
+                        lit ? 'bg-signal' : m.linked ? 'bg-ink-600' : 'bg-ink-400/70'
                       }`}
                       style={{ width: `${(m.amount / max) * 100}%` }}
                     />
                   </span>
-                  <span className={`text-right font-figure ${lit ? 'text-serial-dark' : 'text-ink-700'}`}>
+                  <span className={`text-right font-figure ${lit ? 'text-signal-dark' : 'text-ink-700'}`}>
                     {m.amount.toFixed(2)}
                   </span>
                 </li>
@@ -306,8 +327,8 @@ export default function LoginPage() {
 
         <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 pt-6 sm:px-8 lg:pt-8">
           <div className="flex items-center gap-3">
-            <RosetteMark size={36} color="#9FD3BF" />
-            <span className="font-display text-[12px] font-semibold uppercase tracking-[0.2em] text-ink-100 [font-stretch:125%]">
+            <ScanMark size={40} tile tileColor="#162A5E" />
+            <span className="font-display text-lg font-semibold tracking-[-0.01em] text-white sm:text-xl">
               My Finances Analyst
             </span>
           </div>
@@ -319,8 +340,9 @@ export default function LoginPage() {
         <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 pb-12 pt-10 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pb-8 lg:pt-8">
           {/* Statement + action */}
           <div className="lg:col-span-5 lg:pt-8">
-            <h1 className="font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.025em] text-white [font-stretch:118%] [text-wrap:balance] sm:text-[3.3rem] lg:text-[3.6rem]">
-              Bank statements, read by machine.
+            <h1 className="font-display text-[2.6rem] font-bold leading-[1.1] tracking-[-0.025em] text-white [text-wrap:balance] sm:text-[3.3rem] lg:text-[3.6rem]">
+              Bank statements,{' '}
+              <mark className="bg-transparent bg-[linear-gradient(transparent_14%,#FF6B57_14%,#FF6B57_94%,transparent_94%)] px-[0.06em] text-ink-950 [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">read by machine.</mark>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-ink-200">
               My Finances Analyst pulls every transaction out of Bank Millennium PDF statements with
@@ -335,41 +357,31 @@ export default function LoginPage() {
               <p className="mt-3 text-sm text-ink-300">
                 Any Google account opens the live dashboard.
               </p>
+              <div className="mt-5 sm:hidden">
+                <AuthorLinks />
+              </div>
 
               {error && (
-                <p role="alert" className="mt-4 max-w-md border border-serial/60 bg-serial/15 px-3 py-2 text-sm text-white">
+                <p role="alert" className="mt-4 max-w-md border border-signal/60 bg-signal/15 px-3 py-2 text-sm text-white">
                   {error}
                 </p>
               )}
               {loading && (
                 <p className="mt-4 inline-flex items-center gap-2 text-sm text-ink-200" aria-live="polite">
-                  <RosetteMark size={18} compact color="#9FD3BF" className="animate-spin [animation-duration:2.4s]" title="" />
+                  <ScanMark size={18} className="animate-pulse" title="" />
                   Signing you in…
                 </p>
               )}
             </div>
 
-            <dl className="mt-12 grid max-w-md grid-cols-2 gap-6 border-t border-ink-600/70 pt-6">
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Transactions read</dt>
-                <dd className="mt-1 font-figure text-2xl text-white">№ 001368</dd>
-              </div>
-              <div>
-                <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-300">Statement period</dt>
-                <dd className="mt-1.5 font-figure text-[15px] leading-snug text-white">
-                  19.10.2019 –<br />26.01.2022
-                </dd>
-              </div>
-            </dl>
+            <Facts className="mt-12 hidden lg:grid" />
 
-            <div className="mt-8 sm:hidden">
-              <AuthorLinks />
-            </div>
           </div>
 
           {/* Proof */}
           <div className="lg:col-span-7 lg:ml-auto lg:w-full lg:max-w-[620px]">
             <ReadDocument active={active} setActive={setActive} />
+            <Facts className="mt-10 lg:hidden" />
           </div>
         </div>
 
@@ -390,7 +402,7 @@ export default function LoginPage() {
       <section className="sp-paper bg-paper text-ink-800">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-12 lg:py-28">
           <div className="lg:col-span-4">
-            <h2 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] [font-stretch:108%] [text-wrap:balance] sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold leading-tight tracking-[-0.02em] [text-wrap:balance] sm:text-4xl">
               One pipeline, built end to end.
             </h2>
             <p className="mt-5 max-w-sm leading-relaxed text-ink-700">
@@ -404,7 +416,7 @@ export default function LoginPage() {
                 key={p.stage}
                 className="grid grid-cols-1 gap-x-8 gap-y-1 border-t border-paper-rule py-5 last:border-b sm:grid-cols-[9rem_1fr_13rem]"
               >
-                <span className="font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-serial-dark [font-stretch:120%]">
+                <span className="font-display text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-600">
                   {p.stage}
                 </span>
                 <span className="max-w-[62ch] leading-relaxed text-ink-800">{p.detail}</span>
@@ -438,8 +450,8 @@ export default function LoginPage() {
       <footer className="relative overflow-hidden bg-ink-800">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
-            <RosetteMark size={56} color="#5E9C8A" />
-            <p className="font-display text-2xl font-semibold leading-tight text-white [font-stretch:108%]">
+            <ScanMark size={56} tile tileColor="#162A5E" />
+            <p className="font-display text-2xl font-semibold leading-tight text-white">
               Explore all 1,368 real transactions.
             </p>
           </div>

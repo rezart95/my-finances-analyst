@@ -1,251 +1,309 @@
 ---
 name: My Finances Analyst
-description: Bank statements, read by machine. Security-printed document world for the public landing surface.
+description: Bank statements, read by machine. Cobalt Scan, a security-printed document world for the public landing surface and the brand mark.
 colors:
-  ink-950: "#081A17"
-  ink-900: "#0B231F"
-  ink-800: "#0E2B26"
-  ink-700: "#143A33"
-  ink-600: "#1F5C4F"
-  ink-500: "#3A7A69"
-  ink-400: "#5E9C8A"
-  ink-300: "#9FD3BF"
-  ink-200: "#C4E3D6"
-  ink-100: "#E1F0E9"
-  paper: "#EAF2EE"
-  paper-light: "#F5F9F7"
-  paper-rule: "#C9DAD2"
-  serial: "#B8323A"
-  serial-dark: "#93242B"
-  serial-tint: "#F6DADA"
+  ink-950: "#08112B"
+  ink-900: "#0B1738"
+  ink-800: "#0F1E4A"
+  ink-700: "#162A5E"
+  ink-600: "#23407F"
+  ink-500: "#3D5A9A"
+  ink-400: "#6F86BE"
+  ink-300: "#9FB0D8"
+  ink-200: "#C6D1EC"
+  ink-100: "#E3E9F7"
+  paper: "#EEF2FB"
+  paper-light: "#F7F9FD"
+  paper-rule: "#CCD6EC"
+  signal: "#FF6B57"
+  signal-dark: "#B8382A"
+  signal-tint: "#FFE1DB"
   plate-white: "#FFFFFF"
 typography:
   display:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "3.6rem"
     fontWeight: 700
-    lineHeight: 1.02
+    lineHeight: 1.1
     letterSpacing: "-0.025em"
-    fontVariation: "'wdth' 118"
   headline:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 700
     lineHeight: 1.25
     letterSpacing: "-0.02em"
-    fontVariation: "'wdth' 108"
   title:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 600
     lineHeight: 1.25
-    fontVariation: "'wdth' 108"
+  wordmark:
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: "-0.01em"
+  body-lead:
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.625
+    fontFeature: "'tnum' 1, 'lnum' 1"
   body:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
     fontFeature: "'tnum' 1, 'lnum' 1"
-  body-lead:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "17px"
-    fontWeight: 400
-    lineHeight: 1.625
-  label-engraved:
-    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
-    letterSpacing: "0.14em"
-    fontVariation: "'wdth' 120"
-  figure:
-    fontFamily: "Martian Mono, ui-monospace, SFMono-Regular, monospace"
-    fontSize: "12px"
-    fontWeight: 400
-  figure-hero:
-    fontFamily: "Martian Mono, ui-monospace, SFMono-Regular, monospace"
-    fontSize: "1.5rem"
-    fontWeight: 400
-  label-micr:
-    fontFamily: "Martian Mono, ui-monospace, SFMono-Regular, monospace"
+  label:
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
     fontSize: "11px"
     fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0.14em"
+  label-stage:
+    fontFamily: "\"Familjen Grotesk\", ui-sans-serif, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.5
+    letterSpacing: "0.14em"
+  figure-lg:
+    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: 1.33
+  figure:
+    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: 1.5
+  figure-micr:
+    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontSize: "11px"
+    fontWeight: 400
+    lineHeight: 1.5
     letterSpacing: "0.08em"
+  figure-tag:
+    fontFamily: "\"Martian Mono\", ui-monospace, SFMono-Regular, monospace"
+    fontSize: "10px"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "0.14em"
 rounded:
   none: "0px"
   focus: "2px"
 spacing:
-  gutter: "20px"
-  gutter-wide: "32px"
-  rule-row: "20px"
+  gutter-mobile: "20px"
+  gutter: "32px"
+  row: "20px"
+  cell: "16px"
   section: "80px"
-  section-wide: "112px"
+  section-lg: "112px"
   container: "1280px"
 components:
-  button-ink-solid:
+  button-secondary:
     backgroundColor: "{colors.ink-100}"
     textColor: "{colors.ink-900}"
     rounded: "{rounded.none}"
     padding: "12px 20px"
-  button-ink-solid-hover:
+  button-secondary-hover:
     backgroundColor: "{colors.plate-white}"
     textColor: "{colors.ink-900}"
-  link-on-ink:
-    textColor: "{colors.ink-200}"
-  link-on-ink-hover:
-    textColor: "{colors.plate-white}"
-  link-on-paper:
-    textColor: "{colors.ink-800}"
-  link-on-paper-hover:
-    textColor: "{colors.serial}"
   field-box:
-    backgroundColor: "{colors.serial-tint}"
-    textColor: "{colors.serial}"
+    backgroundColor: "rgba(255,107,87,0.06)"
     rounded: "{rounded.none}"
+  field-box-active:
+    backgroundColor: "rgba(255,107,87,0.20)"
   field-tag:
-    backgroundColor: "{colors.serial}"
-    textColor: "{colors.plate-white}"
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.ink-950}"
+    typography: "{typography.figure-tag}"
+    rounded: "{rounded.none}"
     padding: "0 4px"
-  ledger-panel:
+  ledger-row:
     backgroundColor: "{colors.paper-light}"
     textColor: "{colors.ink-800}"
+    typography: "{typography.figure}"
     rounded: "{rounded.none}"
     padding: "12px 16px"
-  ledger-cell-lit:
-    backgroundColor: "{colors.serial}"
-    textColor: "{colors.plate-white}"
+  ledger-value-lit:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.ink-950}"
   micr-line:
-    backgroundColor: "{colors.ink-900}"
+    backgroundColor: "rgba(11,23,56,0.7)"
     textColor: "{colors.ink-200}"
-    typography: "{typography.label-micr}"
-    padding: "16px 20px"
+    typography: "{typography.figure-micr}"
+    padding: "16px 32px"
+  author-link:
+    textColor: "{colors.ink-200}"
+  author-link-hover:
+    textColor: "{colors.plate-white}"
+  alert-error:
+    backgroundColor: "rgba(255,107,87,0.15)"
+    textColor: "{colors.plate-white}"
+    rounded: "{rounded.none}"
+    padding: "8px 12px"
 ---
 
 # Design System: My Finances Analyst
 
 ## Overview
 
-**Creative North Star: "The Machine-Read Banknote"**
+**Creative North Star: "The Cobalt Scan"**
 
-The landing surface is a security-printed financial document that has just passed through a reader. An intaglio ink-green field owns the first viewport. Fine-line guilloché rosettes and woven wave bands are engraved into it at low opacity, generated parametrically rather than drawn. Below the field sits a pale sea-green sheet of security paper. Serial-number red is the only warm colour. It marks what the machine has read: boxed fields, lit ledger cells, the active state.
+A cheque-ink navy document that has just passed under a scanner. The first viewport is the intaglio field: a deep navy ground (ink 800) with fine-line guilloché engraving (a faint rosette and a woven wave band) drawn in pale cobalt at low opacity, the way security printing carries its pattern behind the value. The lower half of the page is the security-paper sheet: a blue-white paper ground with hairline rules. Across both, one coral signal marks only what the machine read or what is currently active: boxed fields on the source document, the highlighted phrase in the headline, the lit ledger value, the tallest bar of the logo.
 
-Content sits on rules and fields, never in rounded cards. Hierarchy comes from hairline rules, ink-versus-paper tonal shifts, and two type voices: an expanded engraved-label grotesk for words and a numbering-machine mono for figures. Density is document-like: small mono captions, tabular numerals, generous section breathing between dense rows.
+Density is that of a financial document, not a marketing page. Content sits on rules, columns and fields; figures are set in a monospace with tabular lining numerals; labels are small, tracked uppercase field names. Motion is a single read pass: a coral scan line sweeps the document once and each field box flashes a one-time stamp, then everything holds still. Hover links the same value across document, ledger and chart.
 
-This world currently covers only the public landing surface (`LoginPage.js`) and the brand mark. The authenticated app has not been migrated to it (see Do's and Don'ts).
+The world must stay visually distinct from the author's other project, bank-expense-tracker-ai: no green grounds, no red-ink accents, no Archivo. Coral is a warm signal on navy, never a red ink on paper.
 
 **Key Characteristics:**
-- Two grounds only: ink field (dark) and security paper (light), alternating by section.
-- Parametric guilloché (rosette bands, woven waves) as the sole ornament, always fine-line and low-opacity.
-- Serial red reserved for read/active/highlight states.
-- Square corners everywhere; separation by 1px rules.
-- Archivo on its width axis for words, Martian Mono for every figure.
+- Navy intaglio field above, blue-white paper sheet below; no third ground.
+- One coral signal, reserved for read or active values.
+- Familjen Grotesk for words, Martian Mono for every figure.
+- Square corners, hairline rules, boxed fields; no rounded cards.
+- Guilloché engraving as faint background texture only.
+- One-time read motion (scan line, stamp), fully removed under reduced motion.
 
 ## Colors
 
-A cool, monochrome ink-green scale on tinted paper, with one red signal ink.
+A two-ground palette, cheque-ink navy and blue-white paper, with a single coral signal.
 
 ### Primary
-- **Intaglio Ink** (ink-800): the field colour. First viewport, closing footer, `theme-color`, favicon ground. Its neighbours ink-900 (MICR line band, button text) and ink-950 (selection text) sit beneath it; ink-700/600 carry body text and labels on paper and the 1px rules on the field (ink-600 at 60-70% opacity).
-- **Engraving Green** (ink-300): the line colour of the rosette mark on the field, the focus ring on ink, and the selection highlight. ink-400 draws the wave band and the closing mark; ink-500 is the scrollbar thumb and quiet captions on paper.
-- **Pale Ink** (ink-200, ink-100): text on the field. ink-200 for lead copy and links, ink-100 for the wordmark and the solid footer button.
+- **Cheque-Ink Navy** (ink-800): the first-viewport field, the closing footer, the theme and manifest background colour, and the logo tile. The colour of the world.
+- **Engraving Navy** (ink-700): the logo tile on the navy field, so the mark reads as a printed plate one step lighter than the ground.
+- **Deep Ink** (ink-900, ink-950): the MICR pipeline strip (ink-900 at 70%), and text set on coral (ink-950).
+- **Cobalt Rule** (ink-600): rules on the navy field (at 60 to 70%), stage labels and figure captions on paper, the linked chart bar at rest.
+- **Engraving Cobalt** (ink-500, ink-400, ink-300): scrollbar thumb (ink-500), wave-band strokes and resting chart bars (ink-400), rosette strokes, field labels on navy, focus ring and text selection on navy (ink-300).
+- **Pale Cobalt** (ink-200, ink-100): body copy and links on navy (ink-200), base text on navy and the secondary button fill (ink-100).
 
 ### Secondary
-- **Serial Red** (serial): the read-state ink. Field-box borders on the source document (70% at rest, full when active), field tags, the scan line, lit ledger cells and chart bars, focus ring on paper, hover on paper links. **Serial Dark** (serial-dark) carries red text on paper (pipeline stage labels, category value, lit chart labels) and paper selection text. **Serial Tint** (serial-tint) is hover fill for ledger cells and paper selection.
+- **Signal Coral** (signal): the read-and-active colour. Field box borders and tags, the scan line, the headline highlighter, a lit ledger value or chart bar, the stamp flash, the tallest bar of the scan mark. Text on coral is always ink-950.
+- **Coral Text** (signal-dark): coral's legible form on paper. Used only where coral must be read as text on paper (a linked category name, the lit chart figure) and as the focus outline on paper. It exists because coral itself fails text contrast on paper.
+- **Coral Tint** (signal-tint): resting hover wash on ledger values and the text-selection background on paper.
 
 ### Neutral
-- **Security Paper** (paper): ground of the lower "how it is built" sheet; chart bar track.
-- **Paper Light** (paper-light): the extracted-ledger panel and the credits band.
-- **Paper Rule** (paper-rule): every hairline divider on paper.
-- **Plate White** (#FFFFFF): only the real document scan itself, plus headline and figure text on the field.
+- **Security Paper** (paper): the lower sheet ground and the empty track of chart bars.
+- **Light Paper** (paper-light): the extracted-row panel and the credits band.
+- **Paper Rule** (paper-rule): every hairline on paper (row separators, pipeline list rules, panel dividers).
+- **Plate White** (plate-white): the scanned source document only, plus headline and figure text on navy.
 
 ### Named Rules
-**The Signal Ink Rule.** Serial red marks what has been read or is active. It never fills a section, never decorates, and never appears as a heading colour on the ink field.
+**The Read-Only Coral Rule.** Coral marks what the machine read or what is currently active, nothing else. No coral buttons, coral headings, coral decoration or coral icons beyond the mark's tallest bar.
 
-**The Two Grounds Rule.** A section is either ink field or security paper. There is no third surface colour; white exists only as the scanned document plate.
+**The Navy-On-Coral Rule.** Text on a coral fill is ink-950. White on coral is not used.
+
+**The Two Grounds Rule.** Navy field and blue-white paper are the only page grounds. Plate white belongs to the scanned document; it is never a section background.
 
 ## Typography
 
-**Display Font:** Archivo (variable, wdth 62-125, wght 100-900), fallback ui-sans-serif, system-ui
-**Body Font:** Archivo
-**Label/Mono Font:** Martian Mono (variable, wdth 75-112.5), fallback ui-monospace, SFMono-Regular
+**Display Font:** Familjen Grotesk (with ui-sans-serif, system-ui)
+**Body Font:** Familjen Grotesk
+**Label/Mono Font:** Martian Mono (with ui-monospace, SFMono-Regular)
 
-**Character:** Archivo opened up on its width axis reads like engraved banknote lettering; Martian Mono reads like a numbering machine. Words are grotesk, figures are mono, and the surface sets `tabular-nums lining-nums` throughout.
+**Character:** A compact, slightly idiosyncratic grotesk carries every word; a wide, engineered monospace carries every number, the way a statement prints its values in a machine face. The whole surface sets tabular lining numerals.
 
 ### Hierarchy
-- **Display** (700, 2.6rem mobile to 3.6rem desktop, line-height 1.02, -0.025em, width 118%, balanced wrap): the single hero headline on the field.
-- **Headline** (700, 1.875rem to 2.25rem, tight leading, -0.02em, width 108%): section headings on paper.
-- **Title** (600, 1.5rem, width 108%): the closing statement beside the large mark.
-- **Body** (400, 16px, line-height 1.625, max 62ch): pipeline descriptions; **body-lead** (17px, max 34rem) for the hero description.
-- **Engraved label** (600, 12-13px, uppercase, 0.14-0.2em tracking, width 120-125%): the wordmark and pipeline stage names. Small definition terms use 11px uppercase 0.14em without the width stretch.
-- **Figure** (Martian Mono 400, 10-12px): ledger values, stack credits, panel captions (10px uppercase 0.14em). **Figure-hero** (24px) for the headline statistic.
-- **MICR label** (Martian Mono, 11px, uppercase, 0.08em): the pipeline line along the field's bottom edge.
+- **Display** (700, 2.6rem mobile, 3.3rem sm, 3.6rem lg, line-height 1.1, -0.025em, balanced wrap): the single landing headline.
+- **Headline** (700, 1.875rem to 2.25rem, line-height 1.25, -0.02em): section headings on the paper sheet.
+- **Title** (600, 1.5rem): the closing-band statement.
+- **Wordmark** (600, 1.125rem to 1.25rem, -0.01em, sentence case): "My Finances Analyst" beside the scan mark.
+- **Body Lead** (400, 17px, line-height 1.625, max 34rem): the one-paragraph description under the headline.
+- **Body** (400, 1rem, line-height 1.625, max 62ch): pipeline descriptions and supporting copy.
+- **Label** (400, 11px, 0.14em, uppercase): field names above figures ("Transactions read", "Statement period").
+- **Label Stage** (600, 13px, 0.14em, uppercase): row labels in the pipeline list, the left column of a ruled table.
+- **Figure Large** (Martian Mono 400, 1.5rem): headline figures such as the transaction count.
+- **Figure** (Martian Mono 400, 12px): ledger values, stack credits (11px).
+- **Figure MICR** (Martian Mono 400, 11px, 0.08em, uppercase): the pipeline strip along the fold.
+- **Figure Tag** (Martian Mono 400, 10px, 0.14em, uppercase): field tags and panel headings inside the read document.
 
 ### Named Rules
-**The Figures Are Mono Rule.** Every number, date, amount, serial, or stack identifier is set in Martian Mono. Archivo never carries a data value.
+**The Machine Face Rule.** Every figure (amounts, dates, counts, serials, stack names) is set in Martian Mono. Words are never set in the mono except as field tags and the MICR line.
 
-**The Width Axis Rule.** Hierarchy in Archivo comes from width as much as size: display 118%, headings and closing title 108%, engraved labels 120-125%. Body copy stays at normal width.
+**The Field Label Rule.** Uppercase tracked text labels a field, a row or a panel it sits directly on. It is never a free-floating eyebrow above a heading.
 
 ## Layout
 
-A 12-column grid inside a 1280px container, with 20px side gutters on mobile and 32px from `sm`. The first viewport splits 5/12 statement and action against 7/12 proof (the proof column capped at 620px and pushed right); the paper sheet splits 4/12 heading against 8/12 ruled list. Everything collapses to a single column under `lg`. Paper sections breathe at 80px vertical padding, 112px at `lg`; ruled list rows use 20px vertical padding. On mobile the MICR line becomes a horizontal scroller with a right-edge fade mask, and author links move from the header to beneath the sign-in.
+A 12-column grid inside a 1280px container, with 20px gutters on mobile and 32px from sm up. The first viewport splits 5/12 statement and action (left) against 7/12 proof (right, capped at 620px and pushed to the right edge); below lg it stacks, proof after action. The paper sheet uses a 4/8 split: heading column, then a ruled list whose rows run on a 9rem label / flexible description / 13rem stack grid from sm up, stacking to one column below. Sections breathe at 80px vertical padding, 112px from lg; rows inside ruled lists are 20px. Panels inside the read document use 16px horizontal cells. The MICR strip scrolls horizontally on mobile behind a right-edge fade mask and wraps from sm up. Breakpoints are Tailwind defaults (sm 640, md 768, lg 1024).
+
+### Named Rules
+**The Rule-Not-Card Rule.** Grouping is done with hairline rules, columns and panels flush to each other, never with floating rounded cards.
 
 ## Elevation & Depth
 
-Flat by default. Depth comes from the ink/paper tonal shift and from guilloché engraving behind content, not from stacked surfaces. One physical shadow exists: the scanned document plate lifts off the ink field like paper on a desk.
+Flat by default. Depth comes from ground contrast (navy field against plate-white document) and from the engraving layer behind content. Exactly one real shadow exists: the scanned document plate lifts off the navy field like a sheet laid on a desk. Field boxes carry a one-pixel navy outline so the coral border holds against both white paper and printed text.
 
 ### Shadow Vocabulary
-- **Plate** (`box-shadow: 0 24px 60px -20px rgba(0,0,0,0.55)`, plus a 1px black/5% ring): only the real source-document image on the ink field.
-- **Scan glow** (`box-shadow: 0 0 14px 2px rgba(184,50,58,0.35)`): the 2px serial-red read line during its single pass.
+- **Plate lift** (`box-shadow: 0 24px 60px -20px rgba(0,0,0,0.55)`, plus a 1px black ring at 5%): the scanned source document only.
+- **Field keyline** (`box-shadow: 0 0 0 1px rgba(15,30,74,0.9)`): outer edge of every coral field box.
+- **Stamp flash** (animated `box-shadow: 0 0 0 5px rgba(255,107,87,0.4)` at 35%, returning to none): one-time ink flash on each field box as the scan passes.
 
 ### Named Rules
-**The One Plate Rule.** Only a real scanned document gets a shadow. Ledger panels, rows and buttons stay flat on their ground.
+**The One Sheet Rule.** Only the scanned document casts a shadow. Paper panels, buttons and the ledger sit flat.
 
 ## Shapes
 
-Square corners throughout (0px): document plate, ledger panel, field boxes, error notice, footer button. The only radius is the 2px on focus outlines. Borders are 1px rules (paper-rule on paper, ink-600 at 60-70% on the field); field boxes use a 1.5px serial border. The recurring silhouette is the guilloché ring: a closed curve r(θ) = R + A·sin(kθ + phase), drawn in phase-staggered families. The same engine (`components/brand/guilloche.js`) draws the logo mark, the background rosette and the wave band. The MICR E-13B transit symbol is drawn as SVG and separates pipeline stages. Platform app icons (favicon.svg, PWA icons) use the OS rounded-square container around the mark; that is platform framing, not a surface shape.
+Square corners throughout: the document, panels, field boxes, tags, buttons, the error notice and the highlighter are all 0px. The only radius on the page is the 2px softening on focus outlines. The single rounded silhouette is the scan-mark app tile (rx 112 on a 512 grid; rx 3.5 on the 16-unit favicon grid), which follows app-icon convention and belongs to the mark, not to layout. Recurring geometry: camera-scan corner brackets, boxed fields with an attached tag, rising bars, the MICR transit glyph (one tall bar, two short blocks) between pipeline stages.
 
 ## Components
 
 ### Buttons
-- **Shape:** square (0px).
-- **Primary (on ink):** Google's own rendered sign-in button (`filled_black`, rectangular, large), held at a 44px minimum height. It is the one primary action.
-- **Ink solid (secondary, on ink):** ink-100 fill, ink-900 text, 600 weight 14px, 12px by 20px padding; hover fills plate white. Used for the closing "Sign in to the dashboard" anchor.
-- **Focus:** 2px ink-300 outline, 3px offset on the field; serial outline on paper.
+Square and quiet; the primary action is Google's own button.
+- **Primary:** Google Identity Services button, rendered by Google (outline theme, large, rectangular, "Sign in with Google"), held in a 44px-minimum slot. Its styling is Google's and is not restyled.
+- **Secondary:** pale cobalt fill (ink-100) with ink-900 text, 600 weight, 14px, 12px by 20px padding, square. Hover goes to plate white. Used for "Sign in to the dashboard" in the closing band, which jumps back to the sign-in anchor.
+- **Focus:** a 2px ink-300 outline offset 3px on navy; ink outline turns signal-dark on paper.
 
-### Links
-- **On ink:** ink-200 text with an inline 16px SVG brand icon; hover goes white. **On paper:** ink-800, hover serial. Underlines, when present, sit 0.22em below at 1px.
+### Field Box (signature)
+The extracted-field marker laid over the scanned document.
+- **Shape:** square, 2px solid coral border, 1px navy keyline outside it.
+- **Fill:** coral at 6% at rest, 15% on hover, 20% when active.
+- **Tag:** a coral block attached to the right edge holding the field name (Figure Tag, ink-950 on coral), 80% opacity at rest, full when active.
+- **Behaviour:** each box is a button; hover or focus sets the shared active key, which lights the same value in the ledger row and the linked chart bar. On load each box stamps once, staggered by its vertical position.
 
-### Ledger panel
-- **Style:** paper-light block directly under the document plate, square, with paper-rule dividers between a 10px mono caption bar, the extracted row (12px mono, four columns on `sm`+), and a horizontal bar chart (8px bars on a paper track, ink-400/70 at rest, ink-600 for the linked category, serial when lit).
+### Ledger Row
+The extracted transaction as data.
+- **Panel:** light paper, ink-800 text, square, a paper-rule header strip carrying a Figure Tag heading and a mono meta line.
+- **Values:** Martian Mono 12px; a lit value takes a coral fill with ink-950 text; resting hover is coral tint. The derived category reads in signal-dark at rest.
 
-### Field box (signature)
-- **Style:** 1.5px serial border at 70% over a 4% serial wash, positioned in percentages over the real scan; active state goes full-strength border with 15% fill. Each carries a serial tag of the field key and a two-digit index in mono. Boxes stamp in once on load with a staggered 0.7s serial ring flash.
-- **Behaviour:** hovering or focusing a field box lights the same value across document, ledger row and chart (serial fill, white text).
+### Category Bars
+A ruled horizontal bar list on paper, not a charting library.
+- **Row:** 7.5rem label, flexible track, 4rem mono figure. Track is paper, 8px tall, square.
+- **Bars:** ink-400 at 70% at rest, ink-600 for the linked category, coral when lit; label and figure turn signal-dark when lit. Illustrative data carries an italic "Illustrative figures" note.
 
-### MICR line
-- **Style:** full-width band at ink-900/70 with a top rule, holding the pipeline stages in 11px uppercase mono, separated by drawn transit symbols in ink-400. A woven guilloché wave band sits behind it at 28% opacity.
+### MICR Pipeline Line
+The fold line of the first viewport, read like a cheque's bottom edge: Figure MICR text in ink-200 on ink-900 at 70%, an ink-600 rule above, stages separated by the drawn MICR transit glyph in ink-400.
 
-### Rosette mark (signature)
-- **Style:** two interlaced guilloché bands (9-fold outer, 15-fold inner) around an empty centre, single colour, stroke only. Below 64px the stroke thickens 1.6x; the `compact` variant (one 8-fold band, heavy stroke) is for 16-26px uses and the loading spinner (2.4s rotation). ink-300 on the field, ink-400 at closing scale.
+### Navigation / Author Links
+No navigation bar. The header carries the tiled scan mark and wordmark left, author links right (desktop) or under the sign-in (mobile). Author links are 14px text with a 16px inline SVG icon, ink-200 resting and white on hover over navy; underlines sit 0.22em below with 1px thickness.
 
-### Ruled list
-- **Style:** rows separated by paper-rule top borders, last row closed with a bottom border; three columns on `sm`+ (9rem engraved serial-dark label, body text, 13rem right-aligned mono stack credit).
+### Error Notice
+A square notice with a coral border at 60% and coral fill at 15%, white text, `role="alert"`.
 
-### Motion
-- One-time only: a 1.6s scan pass (ease `cubic-bezier(0.16, 1, 0.3, 1)`, 0.25s delay) and the field-box stamp. Hover colour transitions run 200ms. All animation and transition is removed under `prefers-reduced-motion`.
+### Scan Mark (brand)
+Camera-scan corner brackets framing three rising bars; the tallest bar is coral, the frame and other bars are paper on a navy tile. Three geometries, chosen by rendered size:
+- **Full** (above 32px): 30-unit strokes on a 512 grid, slender bars.
+- **Compact** (21 to 32px): heavier 48-unit strokes, longer brackets and wider bars so it survives header sizes.
+- **Pixel** (20px and under): a hand-hinted 16-unit grid with crisp edges, every stroke on whole pixels and a 1px gap between bars. This geometry is the favicon.
+On the navy field the tile is ink-700; standalone (favicon, app icons, manifest) it is ink-800. The mark is decorative (empty title) when the wordmark sits beside it.
+
+### Engraving (texture)
+Guilloché paths generated in code: a large faint rosette bleeding off the top right (ink-300 strokes at 16% opacity) and a woven wave band along the fold (ink-400 at 28%). It is background texture behind the navy field only, pointer-inert and hidden from assistive tech.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** set every figure, date and amount in Martian Mono with tabular lining numerals.
-- **Do** separate content with 1px rules (paper-rule on paper, ink-600 at 60-70% on the field) instead of containers.
-- **Do** generate ornament from `guilloche.js` (rosetteBand, waveBand) in a single ink-scale stroke colour at low opacity (16-28%) behind content.
-- **Do** reserve serial red for read, active and highlight states, and use serial-dark for red text on paper.
-- **Do** theme browser defaults inside the surface: ink-300 selection and focus on the field, serial-tint selection and serial focus on paper, ink-500 on ink-900 scrollbar.
-- **Do** keep motion one-shot and remove it entirely under reduced motion.
+- **Do** keep the first viewport on cheque-ink navy (ink-800) and the lower sheet on blue-white paper.
+- **Do** reserve coral for read or active values, and set ink-950 text on any coral fill.
+- **Do** use signal-dark, not coral, when coral meaning has to be read as text on paper.
+- **Do** set every figure in Martian Mono with tabular lining numerals.
+- **Do** group content with hairline rules (ink-600 on navy, paper-rule on paper) and square panels.
+- **Do** pick the scan-mark geometry by size: pixel grid at 20px and under, compact at 21 to 32px, full above.
+- **Do** keep motion to the one-time scan and stamp, and remove all animation and transitions under reduced motion.
 
 ### Don't:
-- **Don't** put content in rounded cards or give panels a radius; corners are square.
-- **Don't** add drop shadows to anything except a real scanned document plate.
-- **Don't** introduce a third ground colour or a blue token; the old Azure blue (#0078D4) is not part of this system (the Azure logo stays only as a credit image).
-- **Don't** set data values in Archivo or headings in Martian Mono.
-- **Don't** draw guilloché as raster imagery or at full opacity behind text.
+- **Don't** use green grounds, red-ink accents or Archivo anywhere; the world must stay distinct from bank-expense-tracker-ai.
+- **Don't** use the guilloché rosette as a logo or icon; the scan mark is the only mark, and engraving is texture.
+- **Don't** put content in rounded or shadowed cards; the only shadow is the scanned document plate.
+- **Don't** use coral for buttons, headings, links or decoration.
+- **Don't** place uppercase tracked labels as eyebrows above headings; they label the field they sit on.
+- **Don't** use plate white as a section ground.
