@@ -76,7 +76,7 @@ sudo systemctl restart cloudflared
 
 ## Tunnel 2: `financial-insights` (Docker-managed, token auth)
 
-Hosts Statement Lens and Almanac, all proxied through Coolify's Traefik proxy (`coolify-proxy`). The tunnel and container keep their original `financial-insights` name.
+Hosts Statement Lens and Fiscal Manager, all proxied through Coolify's Traefik proxy (`coolify-proxy`). The tunnel and container keep their original `financial-insights` name.
 
 **Domain move, 2026-11-24.** The public hostnames moved from `financial-insights.uk` to `fiscalmanager.uk`; the old hostnames no longer resolve. Verified that day: Coolify's `fqdn` and the env vars (`REACT_APP_API_URL`, `EXTRA_CORS_ORIGINS`) point at the new names, and each new hostname answers 200. The routes themselves are managed in the Cloudflare dashboard and were not read from here.
 
@@ -95,8 +95,8 @@ A credential: stored only in `DEPLOYMENT_BLUEPRINT.md` (local) and the Cloudflar
 
 | Hostname | App | Target |
 |---|---|---|
-| `fiscalmanager.uk` | Almanac frontend | `http://coolify-proxy:80` |
-| `api.fiscalmanager.uk` | Almanac API | `http://coolify-proxy:80` |
+| `fiscalmanager.uk` | Fiscal Manager frontend | `http://coolify-proxy:80` |
+| `api.fiscalmanager.uk` | Fiscal Manager API | `http://coolify-proxy:80` |
 | `my.fiscalmanager.uk` | Statement Lens frontend | `http://coolify-proxy:80` |
 | `my-api.fiscalmanager.uk` | Statement Lens API | `http://coolify-proxy:80` |
 | catch-all | | `http_status:404` |
@@ -158,7 +158,7 @@ Known mappings as of 2026-08-14:
 
 Container names WILL change on redeploy — re-run the label search rather than trusting this table long-term.
 
-The Almanac API health endpoint is `/api/health/` (GET only) — NOT `/health` or `/`. Those paths correctly 404; that is not a bug.
+The Fiscal Manager API health endpoint is `/api/health/` (GET only) — NOT `/health` or `/`. Those paths correctly 404; that is not a bug.
 
 ```bash
 curl -s https://api.fiscalmanager.uk/api/health/
@@ -222,7 +222,7 @@ Not necessarily a bug — check the app's actual defined routes before assuming 
 sudo systemctl status cloudflared
 curl -I https://footbolski.org
 
-# financial-insights (Statement Lens and Almanac)
+# financial-insights (Statement Lens and Fiscal Manager)
 docker ps | grep cloudflared-financial-insights
 docker inspect cloudflared-financial-insights --format '{{json .NetworkSettings.Networks}}'
 curl -I https://fiscalmanager.uk
