@@ -1,5 +1,3 @@
-<img src="frontend/public/logo192.png" width="72" alt="Statement Lens logo: a magnifier passing over a statement page">
-
 # Statement Lens
 
 **Bank statements, read by machine.** Photograph or upload a Bank Millennium statement and get every transaction read, categorised and charted: a clear picture of where your money goes.
