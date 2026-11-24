@@ -14,7 +14,7 @@ At the root stay `README.md`, this file, `DESIGN.md` and `PRODUCT.md` (the desig
 
 Semantic Versioning from **v1.0.0 (2026-11-24)**. The version is the `VERSION` file plus the git tag `vX.Y.Z` and a GitHub Release; the `version` fields in `frontend/package.json` and `backend/app/main.py` are not used.
 
-The repo has only `main`, and **every push to `main` deploys both apps to production** (Coolify GitHub App webhook). So every push that changes the running apps is a release: add the change under `## [Unreleased]` in `CHANGELOG.md`, bump `VERSION` and date the section in the same push, check production, then tag and publish. Full steps: `developers_guide/RELEASE_PROCESS.md`.
+The repo has only `main`. **Pushing does not deploy**: deploys are started by hand in Coolify (MCP `deploy`), backend first, then frontend, one build at a time. Every deploy that changes the running apps is a release: add the change under `## [Unreleased]` in `CHANGELOG.md`, bump `VERSION` and date the section, push, deploy, check production, then tag the deployed commit and publish the GitHub Release. A frontend build that dies in `npm ci` with exit 255 is a build-helper failure: retry once. Full steps: `developers_guide/RELEASE_PROCESS.md`.
 
 ## Architecture
 
@@ -47,7 +47,7 @@ The owner's Coolify instance on a repurposed laptop running Linux on the home LA
 | Database `my-finances-db` | `wwefje4vepe743nsi7pxxeai` | `standalone-mysql` (mysql:8), private (no public port) |
 | App `backend` | `ffz8vsli2ll19ws2g0v21fa9` | Dockerfile, base directory `/backend`, port 8000, `https://my-api.fiscalmanager.uk` |
 | App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile, base directory `/frontend`, nginx on 80, `https://my.fiscalmanager.uk` |
-| GitHub App connection | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | installed on `rezart95/my-finances-analyst` |
+| GitHub App connection | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | installed on `rezart95/my-finances-analyst`; source for both apps, but pushes do not trigger deploys |
 
 Env vars are set in Coolify (values only there, in the local `.env` and in the local blueprint): `DATABASE_URI`, `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OPENAI_API_KEY` (optional), `SECRET_KEY`, `EXTRA_CORS_ORIGINS`, `LLAMA_CLOUD_API_KEY` (unused). Frontend build-time: `REACT_APP_API_URL`, `REACT_APP_GOOGLE_CLIENT_ID`.
 

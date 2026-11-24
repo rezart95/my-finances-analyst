@@ -4,9 +4,11 @@ How a change reaches production, and how production releases are versioned. Vers
 
 ## How changes reach production
 
-The repo has one branch, `main` (owner decision), and one environment, `production`. **Every push to `main` deploys both apps**: the Coolify GitHub App receives the push webhook and rebuilds the backend and the frontend at `my-api.fiscalmanager.uk` and `my.fiscalmanager.uk`. There is no UAT.
+The repo has one branch, `main` (owner decision), and one environment, `production`. There is no UAT.
 
-So a push to `main` is a release. Push only changes that are ready for production, and make every push that changes the running apps a versioned release (below). Documentation-only commits also trigger a rebuild, but nothing users see changes; they are listed under `## [Unreleased]` and ship with the next version.
+**Pushing to `main` does not deploy.** Coolify builds from `main`, but deploys are started by hand: every deploy in the history is API-triggered, and the v1.0.0 push started nothing (checked 2026-11-24). Deploy with the Coolify MCP `deploy` tool (or the dashboard), **one build at a time**: the backend (`ffz8vsli2ll19ws2g0v21fa9`), wait for it to finish, then the frontend (`ddbm78g07pj06eqnbm83hk9e`). The server is a small laptop; parallel Docker builds compete for it.
+
+Still, `main` is what the next deploy ships, so push only changes that are ready for production, and make every deploy that changes the running apps a versioned release (below). Documentation-only commits need no deploy; list them under `## [Unreleased]` and they ship with the next version.
 
 Before pushing a frontend change, run `npm run build` locally; there is no automated test suite to catch a broken build (see `LOCAL_DEVELOPMENT.md`).
 
@@ -24,7 +26,7 @@ The version is the **`VERSION` file at the repo root plus the git tag `vX.Y.Z`**
 
 1. **Record the change.** In `CHANGELOG.md`, add lines under `## [Unreleased]` in the group that fits: Added, Changed, Fixed, Removed. Write for the person using the app, not as a commit log.
 2. **Version it in the same push.** Bump `VERSION`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and leave a fresh empty `## [Unreleased]` above it. Choose X.Y.Z by the rules above.
-3. **Push to `main`.** This starts both deploys. Follow them in Coolify (the MCP `list_deployments` tool or the dashboard) until both apps report `running:healthy`.
+3. **Push to `main`, then deploy** the backend and, after it finishes, the frontend (MCP `deploy` with `wait: true`, or the dashboard). Deploy only the app that changed when the other is untouched. If the frontend build dies during `npm ci` with exit code 255 and no npm error, the build helper failed, not the code: retry once (it happened on the v1.0.0 deploy and the retry passed). A failed deploy leaves the previous version running.
 4. **Check production.**
 
    ```bash
@@ -33,10 +35,10 @@ The version is the **`VERSION` file at the repo root plus the git tag `vX.Y.Z`**
    ```
 
    Then open the app and check the screens the release touched.
-5. **Tag and publish** the release commit:
+5. **Tag and publish** the deployed commit:
 
    ```bash
-   git tag -a vX.Y.Z -m "vX.Y.Z"
+   git tag -a vX.Y.Z <deployed-commit> -m "vX.Y.Z"   # the commit Coolify deployed
    git push origin vX.Y.Z
    # put the changelog section for X.Y.Z in a file, then:
    gh release create vX.Y.Z --title "vX.Y.Z" --notes-file release-notes.md
@@ -46,7 +48,7 @@ If a release needs manual steps (a MAJOR), do them in Coolify before pushing, an
 
 ## Hotfix
 
-With a single branch, a hotfix is a PATCH release: fix it, bump `VERSION` by a PATCH with its `## [X.Y.Z] - YYYY-MM-DD` section, push, check production, then tag and publish as above. If the push itself broke production, redeploy the previous commit from Coolify while the fix is prepared, and say so in the hotfix's changelog entry.
+With a single branch, a hotfix is a PATCH release: fix it, bump `VERSION` by a PATCH with its `## [X.Y.Z] - YYYY-MM-DD` section, push, deploy, check production, then tag and publish as above. If a deploy broke production, roll back to the previous image from Coolify (MCP `deployment` `rollback_images`, then `deploy` with `rollback_to`) while the fix is prepared, and say so in the hotfix's changelog entry.
 
 ## Related
 

@@ -6,6 +6,9 @@ Releases before 1.0.0 were not versioned.
 
 ## [Unreleased]
 
+### Changed
+- Release process corrected: pushing to `main` does not deploy; deploys are started by hand in Coolify, backend first, then frontend.
+
 ## [1.0.0] - 2026-11-24
 
 The baseline: everything in production on this day, under the new name.

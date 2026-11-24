@@ -10,7 +10,7 @@ Statement Lens runs on the owner's self-hosted Coolify instance: a repurposed la
 | App `backend` | `ffz8vsli2ll19ws2g0v21fa9` | Dockerfile build, base directory `/backend`, port 8000, health check `GET /api/health/`. Domain `https://my-api.fiscalmanager.uk`. Persistent volume at `/app/saved_files`. |
 | App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile build, base directory `/frontend`, nginx on port 80, health check `GET /`. Domain `https://my.fiscalmanager.uk`. |
 | Database `my-finances-db` | `wwefje4vepe743nsi7pxxeai` | `standalone-mysql` (mysql:8), private: reachable only on the `coolify` Docker network, by the uuid as hostname. |
-| GitHub App | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | Installed on `rezart95/my-finances-analyst`; push to `main` deploys both apps. |
+| GitHub App | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | Installed on `rezart95/my-finances-analyst`; the source both apps build from. Pushes do not trigger deploys: deploy by hand (`RELEASE_PROCESS.md`). |
 
 Each app also keeps a Coolify `sslip.io` address (`http://<app-uuid>.217.8.175.225.sslip.io`), HTTP only.
 
@@ -58,6 +58,7 @@ For anything longer than 255 characters, write the script into `/tmp` in base64 
   ```
 
 - **`sslip.io` addresses do not work from the home LAN.** Consumer routers cannot loop a request back through their own public IP (NAT hairpin). Test them from an outside network, or use the tunnel domains.
+- **A frontend build can die in `npm ci`** with `exit code 255` from `docker exec ... build.sh` and no npm error: the build helper failed, not the code. Retry once; the previous version keeps running meanwhile.
 - **Frontend values are build-time.** Changing `REACT_APP_API_URL` or `REACT_APP_GOOGLE_CLIENT_ID` in Coolify needs a frontend redeploy, not a restart.
 
 ## Migration history

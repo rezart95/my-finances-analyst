@@ -60,4 +60,4 @@ All routes are mounted under `/api`: `google` (sign-in), `auth/*` (unused passwo
 
 ## Environments
 
-One environment, `production`. Every push to `main` deploys both apps (see `RELEASE_PROCESS.md`). Coolify can build pull-request previews, but none run and the preview database setting is stale (see `OPERATIONS_RUNBOOK.md`).
+One environment, `production`, deployed by hand from `main` (pushes do not deploy; see `RELEASE_PROCESS.md`). Coolify can build pull-request previews, but none run and the preview database setting is stale (see `OPERATIONS_RUNBOOK.md`).
