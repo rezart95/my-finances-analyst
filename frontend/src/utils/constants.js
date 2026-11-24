@@ -1,6 +1,6 @@
 /**
  * @fileoverview Application constants and configuration values
- * @author My Finances Analyst Team
+ * @author Statement Lens
  * @version 1.0.0
  */
 

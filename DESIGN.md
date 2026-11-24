@@ -1,5 +1,5 @@
 ---
-name: My Finances Analyst
+name: Statement Lens
 description: Bank statements, read by machine. Cobalt Scan, a security-printed document world for the public landing surface, the brand mark, and the signed-in app (its Operate-mode adaptation).
 colors:
   ink-950: "#08112B"
@@ -246,13 +246,13 @@ components:
     padding: "12px 16px"
 ---
 
-# Design System: My Finances Analyst
+# Design System: Statement Lens
 
 ## Overview
 
 **Creative North Star: "The Cobalt Scan"**
 
-A cheque-ink navy document that has just passed under a scanner. The first viewport is the intaglio field: a deep navy ground (ink 800) with fine-line guilloché engraving (a faint rosette and a woven wave band) drawn in pale cobalt at low opacity, the way security printing carries its pattern behind the value. The lower half of the page is the security-paper sheet: a blue-white paper ground with hairline rules. Across both, one coral signal marks only what the machine read or what is currently active: boxed fields on the source document, the highlighted phrase in the headline, the lit ledger value, the tallest bar of the logo.
+A cheque-ink navy document that has just passed under a scanner. The first viewport is the intaglio field: a deep navy ground (ink 800) with fine-line guilloché engraving (a faint rosette and a woven wave band) drawn in pale cobalt at low opacity, the way security printing carries its pattern behind the value. The lower half of the page is the security-paper sheet: a blue-white paper ground with hairline rules. Across both, one coral signal marks only what the machine read or what is currently active: boxed fields on the source document, the highlighted phrase in the headline, the lit ledger value, the line being read in the logo.
 
 Density is that of a financial document, not a marketing page. Content sits on rules, columns and fields; figures are set in a monospace with tabular lining numerals; labels are small, tracked uppercase field names. Motion is a single read pass: a coral scan line sweeps the document once and each field box flashes a one-time stamp, then everything holds still. Hover links the same value across document, ledger and chart.
 
@@ -282,7 +282,7 @@ A two-ground palette, cheque-ink navy and blue-white paper, with a single coral 
 - **Pale Cobalt** (ink-200, ink-100): body copy and links on navy (ink-200), base text on navy and the secondary button fill (ink-100).
 
 ### Secondary
-- **Signal Coral** (signal): the read-and-active colour. Field box borders and tags, the scan line, the headline highlighter, a lit ledger value or chart bar, the stamp flash, the tallest bar of the scan mark. Text on coral is always ink-950.
+- **Signal Coral** (signal): the read-and-active colour. Field box borders and tags, the scan line, the headline highlighter, a lit ledger value or chart bar, the stamp flash, the read line inside the lens mark. Text on coral is always ink-950.
 - **Coral Text** (signal-dark): coral's legible form on paper. Used only where coral must be read as text on paper (a linked category name, the lit chart figure) and as the focus outline on paper. It exists because coral itself fails text contrast on paper.
 - **Coral Tint** (signal-tint): resting hover wash on ledger values and the text-selection background on paper.
 
@@ -302,7 +302,7 @@ The pair was checked with the dataviz validator against the paper-light plate. P
 - **Plate White** (plate-white): the scanned source document only, plus headline and figure text on navy.
 
 ### Named Rules
-**The Read-Only Coral Rule.** Coral marks what the machine read or what is currently active, nothing else. No coral buttons, coral headings, coral decoration or coral icons beyond the mark's tallest bar.
+**The Read-Only Coral Rule.** Coral marks what the machine read or what is currently active, nothing else. No coral buttons, coral headings, coral decoration or coral icons beyond the read line in the mark.
 
 **The Navy-On-Coral Rule.** Text on a coral fill is ink-950. White on coral is not used.
 
@@ -324,7 +324,7 @@ The pair was checked with the dataviz validator against the paper-light plate. P
 - **Display** (700, 2.6rem mobile, 3.3rem sm, 3.6rem lg, line-height 1.1, -0.025em, balanced wrap): the single landing headline.
 - **Headline** (700, 1.875rem to 2.25rem, line-height 1.25, -0.02em): section headings on the paper sheet.
 - **Title** (600, 1.5rem): the closing-band statement.
-- **Wordmark** (600, 1.125rem to 1.25rem, -0.01em, sentence case): "My Finances Analyst" beside the scan mark.
+- **Wordmark** (600, 1.125rem to 1.25rem, -0.01em, sentence case): "Statement Lens" beside the lens mark.
 - **Body Lead** (400, 17px, line-height 1.625, max 34rem): the one-paragraph description under the headline.
 - **Body** (400, 1rem, line-height 1.625, max 62ch): pipeline descriptions and supporting copy.
 - **Label** (400, 11px, 0.14em, uppercase): field names above figures ("Transactions read", "Statement period").
@@ -356,9 +356,9 @@ A 12-column grid inside a 1280px container, with 20px gutters on mobile and 32px
 **The Rule-Not-Card Rule.** Grouping is done with hairline rules, columns and panels flush to each other, never with floating rounded cards.
 
 ### Operate mode (signed-in app)
-Desktop (lg and up): a sticky, full-height navy rail 256px wide on the left, holding the tiled scan mark and wordmark, two labelled groups (Analysis: Overview, Prices, Habits, Merchants; Statements: Scan) and, at the foot behind an ink-600 rule, the account name, email, sign-out and a "Source code" link. The work area is paper, its content capped at 1152px with 48px side padding, 48px top padding and a 64px foot.
+Desktop (lg and up): a sticky, full-height navy rail 256px wide on the left, holding the tiled lens mark and wordmark, two labelled groups (Analysis: Overview, Prices, Habits, Merchants; Statements: Scan) and, at the foot behind an ink-600 rule, the account name, email, sign-out and a "Source code" link. The work area is paper, its content capped at 1152px with 48px side padding, 48px top padding and a 64px foot.
 
-Below lg the rail is replaced by a 56px sticky navy top bar (scan mark, the product name "My Finances Analyst", a 44px sign-out icon button) and a fixed 64px navy bottom bar of five equal tabs (icon above an 11px label) that respects the safe-area inset. The work area pads 20px (32px from sm) and leaves 112px at the foot so content clears the tab bar. Sections are addressed by URL hash and scroll to top on change.
+Below lg the rail is replaced by a 56px sticky navy top bar (lens mark, the product name "Statement Lens", a 44px sign-out icon button) and a fixed 64px navy bottom bar of five equal tabs (icon above an 11px label) that respects the safe-area inset. The work area pads 20px (32px from sm) and leaves 112px at the foot so content clears the tab bar. Sections are addressed by URL hash and scroll to top on change.
 
 The work area opens with the App Title and description; on analysis sections the date range sits right-aligned beside them on desktop and below them on mobile. Each analysis block is a section divided from the next by a paper-rule hairline (24px above the heading, 40px below the plate). The Overview opens with the figure strip: a two-column grid on mobile and four columns from lg, with rules between cells and top and bottom. Salary against rent puts its chart beside a 15rem column of rent-burden figures from lg, stacking below it on mobile. The Scan section is a two-column grid from lg (flexible work column, an 18rem "How it works" ruled list), stacked on mobile with the camera button first. Every interactive target is at least 44px tall.
 
@@ -380,7 +380,7 @@ In the signed-in app the One Sheet Rule holds without exception: no rail, bar, p
 
 ## Shapes
 
-Square corners throughout: the document, panels, field boxes, tags, buttons, the error notice and the highlighter are all 0px. The only radius on the page is the 2px softening on focus outlines. The single rounded silhouette is the scan-mark app tile (rx 112 on a 512 grid; rx 3.5 on the 16-unit favicon grid), which follows app-icon convention and belongs to the mark, not to layout. Recurring geometry: camera-scan corner brackets, boxed fields with an attached tag, rising bars, the MICR transit glyph (one tall bar, two short blocks) between pipeline stages.
+Square corners throughout: the document, panels, field boxes, tags, buttons, the error notice and the highlighter are all 0px. The only radius on the page is the 2px softening on focus outlines. The rounded silhouettes belong to the mark, not to layout: the app tile (rx 112 on a 512 grid), which follows app-icon convention, and the lens's round glass and rim. Recurring geometry: camera-scan corner brackets (the Scan section's own glyph and the drop zone frame), boxed fields with an attached tag, rising bars, the MICR transit glyph (one tall bar, two short blocks) between pipeline stages.
 
 In the signed-in app every surface stays square: rail items, tabs, plates, tables, buttons, notices, the progress bar, chart bars, legend swatches (10px squares) and tooltip swatches (8px squares). The active marker is a 6px coral square on the rail and a 2px coral bar along the top of a tab. The line chart's hover dot (5px radius, white ring) is the one round mark, as the point on a line. The drop zone repeats the scan mark's corner brackets: four 24px L-shaped corners in 2px strokes. Icons are drawn on a 24-unit grid with 1.6 strokes, square caps and mitred joins, so they share the brackets' geometry.
 
@@ -413,17 +413,17 @@ A ruled horizontal bar list on paper, not a charting library.
 The fold line of the first viewport, read like a cheque's bottom edge: Figure MICR text in ink-200 on ink-900 at 70%, an ink-600 rule above, stages separated by the drawn MICR transit glyph in ink-400.
 
 ### Navigation / Author Links
-No navigation bar. The header carries the tiled scan mark and wordmark left, author links right (desktop) or under the sign-in (mobile). Author links are 14px text with a 16px inline SVG icon, ink-200 resting and white on hover over navy; underlines sit 0.22em below with 1px thickness.
+No navigation bar. The header carries the tiled lens mark and wordmark left, author links right (desktop) or under the sign-in (mobile). Author links are 14px text with a 16px inline SVG icon, ink-200 resting and white on hover over navy; underlines sit 0.22em below with 1px thickness.
 
 ### Error Notice
 A square notice with a coral border at 60% and coral fill at 15%, white text, `role="alert"`.
 
-### Scan Mark (brand)
-Camera-scan corner brackets framing three rising bars; the tallest bar is coral, the frame and other bars are paper on a navy tile. Three geometries, chosen by rendered size:
-- **Full** (above 32px): 30-unit strokes on a 512 grid, slender bars.
-- **Compact** (21 to 32px): heavier 48-unit strokes, longer brackets and wider bars so it survives header sizes.
-- **Pixel** (20px and under): a hand-hinted 16-unit grid with crisp edges, every stroke on whole pixels and a 1px gap between bars. This geometry is the favicon.
-On the navy field the tile is ink-700; standalone (favicon, app icons, manifest) it is ink-800. The mark is decorative (empty title) when the wordmark sits beside it.
+### Lens Mark (brand)
+A magnifier's glass passing over a statement page (chosen 2026-11-24, with the rename to Statement Lens). A paper rim, collar and round-capped handle hold a navy glass; through the glass runs a paper page with a folded top-right corner (fold in ink-200), its left and bottom edges running under the rim, and lines of text in ink-300 with the line being read in coral. The glass is one step darker than the tile (ink-800 glass on an ink-700 tile, ink-700 glass on an ink-800 tile) so it reads as glass on either navy. Three geometries on a 512 grid, chosen by rendered size (`frontend/src/components/brand/LensMark.js`):
+- **Full** (above 32px): 34-unit rim, four lines (the second coral) and a faint glint on the glass.
+- **Compact** (21 to 32px): 46-unit rim, a heavier handle and three thicker lines so it survives header sizes.
+- **Small** (20px and under): 62-unit rim and only the coral line. Rendered smoothly rather than pixel-hinted, because a round glyph reads better antialiased than snapped to a grid. This geometry is the favicon.
+On the navy field the tile is ink-700; standalone (favicon, app icons, manifest) it is ink-800, full-bleed for the apple-touch and maskable icons (the maskable glyph scaled to 78% to stay inside the safe circle). The mark is decorative (empty title) when the wordmark sits beside it.
 
 ### Engraving (texture)
 Guilloché paths generated in code: a large faint rosette bleeding off the top right (ink-300 strokes at 16% opacity) and a woven wave band along the fold (ink-400 at 28%). It is background texture behind the navy field only, pointer-inert and hidden from assistive tech.
@@ -466,7 +466,7 @@ Ruled data tables on paper-light inside a paper-rule border, horizontally scroll
 - **Inline error (scan):** square, 1px coral border at 60%, coral-tint fill at 40%, alert icon in signal-dark, 14px ink-900 text, role="alert". The same box lists files that could not be read.
 
 ### Scan Drop Zone (signature)
-The place where a statement is laid down to be read: a plate-white field (48px vertical padding, 64px from sm) framed by four scan-mark corner brackets (24px, 2px strokes) in ink-400, ink-600 on hover. A 32px file icon in ink-600 sits above a 15px prompt ("Drop statements here, or browse files", the link underlined in ink-300) and a 12px ink-500 format line. During a drag the brackets turn coral, the icon signal-dark and the fill coral tint at 50%. On a phone a full-width primary "Photograph a statement" button opens the rear camera above it, separated by a ruled "or choose files" divider.
+The place where a statement is laid down to be read: a plate-white field (48px vertical padding, 64px from sm) framed by four camera-scan corner brackets (24px, 2px strokes) in ink-400, ink-600 on hover. A 32px file icon in ink-600 sits above a 15px prompt ("Drop statements here, or browse files", the link underlined in ink-300) and a 12px ink-500 format line. During a drag the brackets turn coral, the icon signal-dark and the fill coral tint at 50%. On a phone a full-width primary "Photograph a statement" button opens the rear camera above it, separated by a ruled "or choose files" divider.
 
 ### Progress Bar
 The read in progress: a 6px paper-rule track with a coral fill (width transition 500ms), a 14px ink-800 stage name ("Uploading", "Reading transactions") and an 11px mono estimate right-aligned above it, role="progressbar" with live values.
@@ -491,7 +491,7 @@ One authored set, inline SVG on a 24-unit grid: 1.6 stroke, square caps, mitred 
 - **Do** use signal-dark, not coral, when coral meaning has to be read as text on paper.
 - **Do** set every figure in JetBrains Mono with tabular lining numerals.
 - **Do** group content with hairline rules (ink-600 on navy, paper-rule on paper) and square panels.
-- **Do** pick the scan-mark geometry by size: pixel grid at 20px and under, compact at 21 to 32px, full above.
+- **Do** pick the lens-mark geometry by size: small at 20px and under, compact at 21 to 32px, full above.
 - **Do** keep motion to the one-time scan and stamp, and remove all animation and transitions under reduced motion.
 - **Do** in the app, keep navigation on the navy rail and bars and all work on paper; mark the active section with coral (a 6px square on the rail, a 2px top bar on a tab) and nothing else.
 - **Do** draw charts in chart-pale (2020, decreases) and chart-deep (2021, single series, increases) on paper-light plates with paper-rule borders, and print signed values on polarity bars.
@@ -502,7 +502,7 @@ One authored set, inline SVG on a 24-unit grid: 1.6 stroke, square caps, mitred 
 
 ### Don't:
 - **Don't** use green grounds, red-ink accents or Archivo anywhere; the world must stay distinct from bank-expense-tracker-ai.
-- **Don't** use the guilloché rosette as a logo or icon; the scan mark is the only mark, and engraving is texture.
+- **Don't** use the guilloché rosette as a logo or icon; the lens mark is the only mark, and engraving is texture.
 - **Don't** put content in rounded or shadowed cards; the only shadow is the scanned document plate.
 - **Don't** use coral for buttons, headings, links or decoration.
 - **Don't** place uppercase tracked labels as eyebrows above headings; they label the field they sit on.

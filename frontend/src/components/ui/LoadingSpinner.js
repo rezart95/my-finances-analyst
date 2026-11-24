@@ -1,8 +1,8 @@
 import React from 'react';
-import ScanMark from '../brand/ScanMark';
+import LensMark from '../brand/LensMark';
 
 /**
- * Loading state in the brand's own terms: the scan mark with one coral read
+ * Loading state in the brand's own terms: the lens mark with one coral read
  * line passing over it. Static under reduced motion.
  */
 export default function LoadingSpinner({ message = 'Loading', fullScreen = false }) {
@@ -15,7 +15,7 @@ export default function LoadingSpinner({ message = 'Loading', fullScreen = false
       aria-live="polite"
     >
       <div className="relative overflow-hidden">
-        <ScanMark size={56} tile tileColor="#162A5E" title="" />
+        <LensMark size={56} tile tileColor="#162A5E" title="" />
         <span aria-hidden className="absolute inset-x-1 top-0 h-0.5 animate-[loadscan_1.4s_ease-in-out_infinite] bg-signal" />
       </div>
       <p className={`text-sm ${fullScreen ? 'text-ink-200' : 'text-ink-600'}`}>{message}</p>

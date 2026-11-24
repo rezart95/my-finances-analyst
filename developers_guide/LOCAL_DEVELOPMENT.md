@@ -1,0 +1,65 @@
+# Local development
+
+You need Python 3.12, Node.js 18 or later, a reachable MySQL database and an Azure AI Document Intelligence resource.
+
+## Environment
+
+The backend reads a `.env` file at the **repo root** (`backend/app/config.py` loads `../.env` relative to `backend/`). It is gitignored; never commit it.
+
+| Variable | Needed for | Notes |
+|---|---|---|
+| `DATABASE_URI` | everything | `mysql+mysqlconnector://user:password@host:3306/dbname` |
+| `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY` | reading statements | The Azure resource that extracts transactions. |
+| `GOOGLE_CLIENT_ID` | sign-in | Must match the frontend's `REACT_APP_GOOGLE_CLIENT_ID`. |
+| `GOOGLE_CLIENT_SECRET` | nothing today | Set in production but unused by the ID-token flow. |
+| `SECRET_KEY` | sign-in | Signs the backend's JWTs. Defaults to an insecure placeholder: always set it. |
+| `OPENAI_API_KEY` | optional | Categorisation help for hard cases; without it categorisation is rule-based only. |
+| `EXTRA_CORS_ORIGINS` | optional | Comma-separated origins added to the CORS defaults (`localhost:3000` and `127.0.0.1:3000` are already allowed). |
+| `MAX_FILES_PER_UPLOAD`, `MAX_FILE_SIZE_MB`, `DEBUG`, `LOG_LEVEL`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | optional | Limits and tuning, with defaults in `config.py`. |
+| `LLAMA_CLOUD_API_KEY` | nothing | Legacy; not read by the code. |
+
+The production values live in Coolify and in `DEPLOYMENT_BLUEPRINT.md` (local only).
+
+The frontend reads `REACT_APP_API_URL` and `REACT_APP_GOOGLE_CLIENT_ID` at build time. Locally, `REACT_APP_API_URL` can stay unset: on `localhost` the app falls back to `http://localhost:8001` (`frontend/src/utils/constants.js`). Put `REACT_APP_GOOGLE_CLIENT_ID` in `frontend/.env.local`.
+
+## Run
+
+```sh
+# Backend, from the repo root
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+
+# Frontend, in a second terminal
+cd frontend
+npm install
+npm start          # http://localhost:3000
+```
+
+On `python:3.12-slim`-like systems `mysqlclient` compiles from source and needs `build-essential`, `default-libmysqlclient-dev` and `pkg-config` (the backend Dockerfile installs them).
+
+## Create the tables
+
+On an empty database, create the transaction tables from the models:
+
+```sh
+cd backend && python -c "from app.models.database import Base, get_engine; from app.models.transaction_raw import MillenniumTransactionRaw; Base.metadata.create_all(bind=get_engine())"
+cd backend && python -c "from app.models.database import Base, get_engine; from app.models.transaction_curated import MillenniumTransactionCurated; Base.metadata.create_all(bind=get_engine())"
+```
+
+Maintenance scripts, run from `backend/` against whatever `DATABASE_URI` points at:
+
+- `scripts/check_schema.py` lists the actual columns of the curated table.
+- `scripts/fast_recategorize.py` re-categorises the existing curated transactions in place, without reprocessing statements.
+- `scripts/update_descriptions.py` re-applies the description cleaning to existing curated rows.
+- `app/scripts/reprocess_all_transactions.py` and `app/scripts/fix_duplicate_curated_transactions.py` **clear the curated table** and rebuild it from the raw rows (the second makes sure every raw row is curated exactly once).
+
+Each writes to the database it is pointed at, so check `DATABASE_URI` before running one.
+
+## The Google sign-in origin trap
+
+Google Identity Services only works on origins listed under **Authorised JavaScript origins** for the OAuth client in Google Cloud Console. `http://localhost:3000` must be listed for local sign-in, and every production origin (today `https://my.fiscalmanager.uk`) must be too. A missing origin shows up as a sign-in button that fails with an origin error in the browser console, not as a backend error. Origins cannot be checked from this repo; check the console when sign-in breaks after a domain change.
+
+## Tests
+
+There is no automated test suite. `backend/app/scripts/test_categorizer.py` is a manual script, and `npm test` is CRA's unused default. Before a release, build the frontend (`npm run build`) to catch compile errors, and check the affected screens by hand.

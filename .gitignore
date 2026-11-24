@@ -181,7 +181,12 @@ cython_debug/
 
 node_modules/
 .mcp.json
-/developers_guide
+
+# developers_guide/ is the tracked documentation (see developers_guide/README.md),
+# except DEPLOYMENT_BLUEPRINT.md, which holds production secrets and stays on the
+# owner's machine. docs/ is for local drafts and session plans, never shared.
+developers_guide/DEPLOYMENT_BLUEPRINT.md
+/docs/
 
 **/.impeccable/config.local.json
 **/.impeccable/hook.cache.json

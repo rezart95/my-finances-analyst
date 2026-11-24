@@ -1,6 +1,6 @@
 /**
  * @fileoverview Custom hook for document upload logic
- * @author My Finances Analyst Team
+ * @author Statement Lens
  * @version 1.0.0
  */
 

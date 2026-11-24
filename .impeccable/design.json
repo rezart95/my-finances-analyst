@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-06T12:00:00Z",
-  "title": "Design System: My Finances Analyst",
+  "title": "Design System: Statement Lens",
   "extensions": {
     "colorMeta": {
       "ink-950": {
@@ -527,11 +527,11 @@
       "css": ".ds-field { background: #0F1E4A; padding: 32px; } .ds-display { margin: 0; max-width: 12ch; font: 700 3.6rem/1.1 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; color: #FFFFFF; text-wrap: balance; } .ds-mark { background: linear-gradient(transparent 14%, #FF6B57 14%, #FF6B57 94%, transparent 94%); color: #08112B; padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }"
     },
     {
-      "name": "Scan Mark",
+      "name": "Lens Mark",
       "kind": "custom",
       "refersTo": "ink-700",
-      "description": "Brand mark: scan corners framing three rising bars, tallest coral. Full geometry shown (above 32px).",
-      "html": "<div class=\"ds-field\"><svg class=\"ds-scanmark\" viewBox=\"0 0 512 512\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"My Finances Analyst\"><rect width=\"512\" height=\"512\" rx=\"112\" fill=\"#162A5E\"/><g fill=\"none\" stroke=\"#EEF2FB\" stroke-width=\"30\" stroke-linecap=\"square\"><path d=\"M112 186V112H186\"/><path d=\"M326 112H400V186\"/><path d=\"M400 326V400H326\"/><path d=\"M186 400H112V326\"/></g><rect x=\"172\" y=\"276\" width=\"44\" height=\"76\" fill=\"#EEF2FB\"/><rect x=\"234\" y=\"226\" width=\"44\" height=\"126\" fill=\"#EEF2FB\"/><rect x=\"296\" y=\"160\" width=\"44\" height=\"192\" fill=\"#FF6B57\"/></svg><span class=\"ds-wordmark\">My Finances Analyst</span></div>",
+      "description": "Brand mark: a magnifier's glass over a statement page, the read line coral. Full geometry shown (above 32px).",
+      "html": "<div class=\"ds-field\"><svg class=\"ds-scanmark\" viewBox=\"0 0 512 512\" width=\"56\" height=\"56\" role=\"img\" aria-label=\"Statement Lens\"><rect width=\"512\" height=\"512\" rx=\"112\" fill=\"#162A5E\"/><g transform=\"translate(256 256) scale(1.0188) translate(-253.68 -253.68)\"><line x1=\"349.7\" y1=\"349.7\" x2=\"414.8\" y2=\"414.8\" stroke=\"#EEF2FB\" stroke-width=\"44\" stroke-linecap=\"round\"/><line x1=\"328.5\" y1=\"328.5\" x2=\"349.7\" y2=\"349.7\" stroke=\"#EEF2FB\" stroke-width=\"60\"/><circle cx=\"226\" cy=\"226\" r=\"115.0\" fill=\"#0F1E4A\"/><clipPath id=\"m\"><circle cx=\"226\" cy=\"226\" r=\"115.0\"/></clipPath><g clip-path=\"url(#m)\"><path d=\"M90 154H240L290 204V414H90Z\" fill=\"#EEF2FB\"/><path d=\"M240 154V204H290Z\" fill=\"#C6D1EC\"/><rect x=\"120\" y=\"206\" width=\"96\" height=\"16\" fill=\"#9FB0D8\"/><rect x=\"120\" y=\"242\" width=\"134\" height=\"20\" fill=\"#FF6B57\"/><rect x=\"120\" y=\"282\" width=\"128\" height=\"16\" fill=\"#9FB0D8\"/><rect x=\"120\" y=\"318\" width=\"80\" height=\"16\" fill=\"#9FB0D8\"/></g><path d=\"M136.3 191.5A103.0 103.0 0 0 1 191.5 136.3\" fill=\"none\" stroke=\"#EEF2FB\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"226\" cy=\"226\" r=\"132\" fill=\"none\" stroke=\"#EEF2FB\" stroke-width=\"34\"/></g></svg><span class=\"ds-wordmark\">Statement Lens</span></div>",
       "css": ".ds-field { display: flex; align-items: center; gap: 12px; background: #0F1E4A; padding: 32px; } .ds-scanmark { display: block; } .ds-wordmark { font: 600 1.25rem/1.4 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; color: #FFFFFF; }"
     },
     {

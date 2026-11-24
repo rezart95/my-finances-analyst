@@ -1,26 +1,26 @@
 {
-  "short_name": "Finances Analyst",
-  "name": "My Finances Analyst",
+  "short_name": "Statement Lens",
+  "name": "Statement Lens",
   "icons": [
     {
-      "src": "favicon.ico?v=2",
+      "src": "favicon.ico?v=3",
       "sizes": "16x16 32x32 48x48",
       "type": "image/x-icon"
     },
     {
-      "src": "logo192.png?v=2",
+      "src": "logo192.png?v=3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "logo512.png?v=2",
+      "src": "logo512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-maskable-512.png?v=2",
+      "src": "icon-maskable-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

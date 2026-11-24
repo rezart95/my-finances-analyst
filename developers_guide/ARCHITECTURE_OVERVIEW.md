@@ -1,0 +1,63 @@
+# Architecture overview
+
+Statement Lens reads Bank Millennium statements, extracts every transaction, categorises it and charts the spending. Two independently deployed apps share this repo, backed by one MySQL database, all on a self-hosted Coolify server behind a Cloudflare tunnel.
+
+```
+ Browser ──▶ my.fiscalmanager.uk ──▶ frontend (nginx, React build)
+    │
+    └─────▶ my-api.fiscalmanager.uk ──▶ backend (FastAPI) ──▶ MySQL (my-finances-db)
+                                            │
+                                            ├─▶ Azure AI Document Intelligence (reads the statement)
+                                            └─▶ OpenAI (optional, categorisation help)
+```
+
+## Components
+
+| Component | Where | What it is |
+|---|---|---|
+| Frontend | `frontend/` | Create React App (`react-scripts` 5), React 18, Tailwind 3, Recharts, `react-router-dom`, `axios`. Built into static files served by `nginx:alpine` with a plain SPA fallback (no proxy, no `/api` rewrite). |
+| Backend | `backend/` | FastAPI (`app.main:app`), Python 3.12, SQLAlchemy 2 over MySQL (`mysql-connector-python`, `mysqlclient`). Runs under `uvicorn` on port 8000. |
+| Database | Coolify `my-finances-db` | MySQL 8, private (no public port), reachable only on the `coolify` Docker network. |
+| Exports | `saved_files/` | Generated CSV exports. A Coolify persistent volume in production; ephemeral locally. |
+
+## How a statement becomes charts
+
+1. **Upload.** The Scan section sends PDFs or phone photos to the backend (`routers/documents.py`); progress is reported through `routers/progress.py` and `services/progress_tracker.py`.
+2. **Read.** `services/document_processor.py` runs the whole read: temporary files, progress, and collecting the results. Photos first go through `services/image_processor.py` (orientation fix, OCR preprocessing, conversion to PDF); `services/azure_document_service.py` sends each statement to Azure AI Document Intelligence and returns structured transaction rows.
+3. **Store raw.** `services/raw_transaction_service.py` writes the rows as read into the raw tables.
+4. **Curate and categorise.** `services/transaction_curator.py` cleans the rows; `services/transaction_categorizer.py` assigns a category with rules, and asks OpenAI (`gpt-3.5-turbo`) for the harder cases when `OPENAI_API_KEY` is set. Without the key it stays rule-based.
+5. **Serve.** `routers/transactions.py` serves the curated transactions; the frontend computes every analysis client-side (`frontend/src/utils/dataProcessing.js`) and draws the Overview, Prices, Habits and Merchants sections.
+
+The headline yearly totals count spending only; salary income is excluded (owner decision, 2026-11-06).
+
+## Data model
+
+| Table | Holds | Rows (2026-08-14) |
+|---|---|---|
+| `millennium_transactions_raw` | Transactions exactly as read from statements (`models/transaction_raw.py`). | 1,328 |
+| `millennium_transactions_curated` | The cleaned, categorised transactions the dashboard reads (`models/transaction_curated.py`). | 1,328 |
+| `millennium_combined_statements_raw` | Rows from the combined-statement format, as read. | 2,888 |
+| `millennium_combined_statements_curated` | The same, curated. | 2,888 |
+| `ExtractedData`, `Users` | Small legacy tables. | 5 each |
+
+The live data covers 17 October 2019 to 31 January 2022.
+
+## Sign-in
+
+Google is the only working sign-in. The browser gets a Google ID token with Google Identity Services (no redirect flow) and posts it to `POST /api/google` (`routers/auth_google.py`). The backend checks the token against Google's tokeninfo endpoint, confirms the audience is `GOOGLE_CLIENT_ID`, and returns its own JWT (HS256, signed with `SECRET_KEY`, 60 minutes), which the frontend sends as a Bearer token (`services/api.js`). Any Google account can sign in; there is no allowlist (owner decision).
+
+The username and password routers (`auth.py`, `auth_db.py`, `auth_regular.py`) keep users in memory only and reset on every restart: effectively unused.
+
+## How frontend and backend talk
+
+Cross-origin REST calls. `frontend/src/services/api.js` uses `${REACT_APP_API_URL}/api` as its base URL, so in production every call goes from `my.fiscalmanager.uk` to `my-api.fiscalmanager.uk` and depends on the backend's CORS list: the defaults hardcoded in `backend/app/config.py` plus the comma-separated `EXTRA_CORS_ORIGINS` variable.
+
+`REACT_APP_API_URL` and `REACT_APP_GOOGLE_CLIENT_ID` are build-time values baked into the JavaScript bundle (a CRA convention): changing either needs a frontend rebuild, not a restart.
+
+## API routes
+
+All routes are mounted under `/api`: `google` (sign-in), `auth/*` (unused password sign-in), `documents` (statement reading), `transactions`, `files` (download a CSV export, view it as a table, save an edited table), `progress`, `health` (`GET /api/health/`, used by Coolify's health check).
+
+## Environments
+
+One environment, `production`. Every push to `main` deploys both apps (see `RELEASE_PROCESS.md`). Coolify can build pull-request previews, but none run and the preview database setting is stale (see `OPERATIONS_RUNBOOK.md`).

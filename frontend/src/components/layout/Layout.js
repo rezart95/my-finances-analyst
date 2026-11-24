@@ -1,5 +1,5 @@
 import React from 'react';
-import ScanMark from '../brand/ScanMark';
+import LensMark from '../brand/LensMark';
 import Icon from '../ui/Icon';
 import { SECTIONS, sectionById } from './sections';
 
@@ -30,8 +30,8 @@ function Sidebar({ current, onSelect, user, onSignOut }) {
   return (
     <aside className="sticky top-0 hidden h-screen w-64 flex-none flex-col bg-ink-800 text-ink-100 lg:flex">
       <div className="flex items-center gap-3 px-5 pb-6 pt-6">
-        <ScanMark size={34} tile tileColor="#162A5E" title="" />
-        <span className="text-[17px] font-semibold tracking-[-0.01em] text-white">My Finances Analyst</span>
+        <LensMark size={34} tile tileColor="#162A5E" title="" />
+        <span className="text-[17px] font-semibold tracking-[-0.01em] text-white">Statement Lens</span>
       </div>
 
       <nav aria-label="Sections" className="flex-1 overflow-y-auto px-3">
@@ -83,8 +83,8 @@ function Sidebar({ current, onSelect, user, onSignOut }) {
 function MobileTopBar({ onSignOut }) {
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 bg-ink-800 px-4 text-white lg:hidden">
-      <ScanMark size={28} tile tileColor="#162A5E" title="" />
-      <span className="flex-1 truncate text-base font-semibold tracking-[-0.01em]">My Finances Analyst</span>
+      <LensMark size={28} tile tileColor="#162A5E" title="" />
+      <span className="flex-1 truncate text-base font-semibold tracking-[-0.01em]">Statement Lens</span>
       <button
         type="button"
         onClick={onSignOut}

@@ -1,0 +1,70 @@
+# Operations runbook
+
+Statement Lens runs on the owner's self-hosted Coolify instance: a repurposed laptop running Linux on the home LAN (`192.168.0.105`), public through the Cloudflare tunnel described in `CLOUDFLARED_TUNNELS_GUIDE.md`. Coolify labels the server `localhost` (uuid `qi2n73mtqwnkvujdkiyu6wxu`) regardless of where it physically runs. Credentials and every environment variable value are in `DEPLOYMENT_BLUEPRINT.md` (local only).
+
+## Coolify resources
+
+| Resource | UUID | Notes |
+|---|---|---|
+| Project `my-finances-analyst` | `rm8dv22rakgob7dxzgze4n8z` | Environment `production` = `q3je7iyae2m68p6i37dfhpeq`. |
+| App `backend` | `ffz8vsli2ll19ws2g0v21fa9` | Dockerfile build, base directory `/backend`, port 8000, health check `GET /api/health/`. Domain `https://my-api.fiscalmanager.uk`. Persistent volume at `/app/saved_files`. |
+| App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile build, base directory `/frontend`, nginx on port 80, health check `GET /`. Domain `https://my.fiscalmanager.uk`. |
+| Database `my-finances-db` | `wwefje4vepe743nsi7pxxeai` | `standalone-mysql` (mysql:8), private: reachable only on the `coolify` Docker network, by the uuid as hostname. |
+| GitHub App | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | Installed on `rezart95/my-finances-analyst`; push to `main` deploys both apps. |
+
+Each app also keeps a Coolify `sslip.io` address (`http://<app-uuid>.217.8.175.225.sslip.io`), HTTP only.
+
+## Verify the apps
+
+From any network:
+
+```bash
+curl -s https://my-api.fiscalmanager.uk/api/health/     # {"status":"healthy","service":"bank-statement-processor",...}
+curl -s https://my.fiscalmanager.uk/ | grep -o '<title>[^<]*'   # <title>Statement Lens
+```
+
+From inside a container, which works whatever the network: Coolify's scheduled task `run_once` (MCP `scheduled_tasks`, `resource=application`, `action=run_once`, `container=<app-uuid>`). The `command` column is `varchar(255)`: longer commands fail with a 500.
+
+## Reach the database
+
+The database has no public port. Run a short Python command in the **backend** container through `run_once`; it already has the driver and network access. Use `PYTHONPATH=/app` so imports resolve against the app, for example:
+
+```bash
+PYTHONPATH=/app python -c "from app.models.database import get_engine; from sqlalchemy import text; print(get_engine().connect().execute(text('select count(*) from millennium_transactions_curated')).scalar())"
+```
+
+For anything longer than 255 characters, write the script into `/tmp` in base64 chunks with several `run_once` calls, then run it.
+
+## Known issues
+
+- **No database backups.** `my-finances-db` has no backup schedule in Coolify. Set one before any risky change (schema change, bulk delete, re-curation script).
+- **Root password in git history.** Until 2026-11-24 three migration scripts in `backend/scripts/` carried the database root password and the old Aiven password. The scripts are gone from the code but remain in history; rotate the root password in Coolify to close it (the Aiven database belongs to the old setup).
+- **Stale CORS origins.** `backend/app/config.py` still allows the two old Render URLs, and `EXTRA_CORS_ORIGINS` still lists `http://192.168.0.106:3002` (the server's old LAN address). Harmless, but worth removing.
+- **Stale static build in the backend.** `backend/static/` is a 2025 CRA build from the Render days; `main.py` mounts it at `/` when present, so `https://my-api.fiscalmanager.uk/` returns an old HTML page instead of JSON. The API under `/api` is unaffected. Safe to delete.
+- **Preview deploys would fail.** The preview-scope `DATABASE_URI` on the backend points at a database host that no longer exists. Fix it before using pull-request previews.
+- **Google sign-in origins** are managed in Google Cloud Console and cannot be checked from here. After any domain change, confirm the new origin is authorised (see `LOCAL_DEVELOPMENT.md`).
+
+## Infrastructure traps
+
+- **Health checks need `curl` in the image.** Neither `python:3.12-slim` nor `nginx:alpine` has `curl` or `wget`; both Dockerfiles install `curl`. Without it Coolify marks the container unhealthy and rolls the deploy back although the app runs.
+- **`mysqlclient` compiles from source** on `python:3.12-slim`; the backend Dockerfile installs `build-essential`, `default-libmysqlclient-dev` and `pkg-config` first.
+- **Coolify's MySQL provisioning can skip the app user.** Once, only `root` was created: the app database and user named at creation silently did not exist. If a fresh database rejects the app user ("Host not allowed", "Access denied", "Unknown database"), connect as root from a container on the same network and run:
+
+  ```sql
+  CREATE DATABASE IF NOT EXISTS `myfinances`;
+  CREATE USER IF NOT EXISTS 'myfinances'@'%' IDENTIFIED BY '<app password>';
+  GRANT ALL PRIVILEGES ON `myfinances`.* TO 'myfinances'@'%';
+  FLUSH PRIVILEGES;
+  ```
+
+- **`sslip.io` addresses do not work from the home LAN.** Consumer routers cannot loop a request back through their own public IP (NAT hairpin). Test them from an outside network, or use the tunnel domains.
+- **Frontend values are build-time.** Changing `REACT_APP_API_URL` or `REACT_APP_GOOGLE_CLIENT_ID` in Coolify needs a frontend redeploy, not a restart.
+
+## Migration history
+
+- **Until 2026-07:** frontend and backend on Render.com, data in an Aiven MySQL database.
+- **2026-07-25:** moved to Coolify: both Dockerfiles written, data copied from Aiven to `my-finances-db`, the MySQL grants fixed by hand (above). The step-by-step plan was executed and has been removed; this section and the traps above keep what it taught.
+- **2026-08:** Cloudflare tunnel and the custom domain `financial-insights.uk` (`my.` and `my-api.`).
+- **2026-11-24:** domain moved to `fiscalmanager.uk`; product renamed Statement Lens with a new logo; versioning starts at v1.0.0.
+
+The old Render services and Aiven database are the owner's accounts, with no API access from here: whether they are shut down has to be checked in their own dashboards.

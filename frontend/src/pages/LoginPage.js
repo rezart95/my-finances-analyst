@@ -2,7 +2,7 @@ import React, { useState, useContext, useMemo } from 'react';
 import axios from 'axios';
 import { AuthContext } from '../contexts/AuthContext';
 import GoogleLoginButton from '../components/auth/GoogleLoginButton';
-import ScanMark from '../components/brand/ScanMark';
+import LensMark from '../components/brand/LensMark';
 import { rosetteBand, waveBand } from '../components/brand/guilloche';
 import { getApiBaseUrl } from '../utils/constants';
 
@@ -309,9 +309,9 @@ export default function LoginPage() {
 
         <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 pt-6 sm:px-8 lg:pt-8">
           <div className="flex items-center gap-3">
-            <ScanMark size={40} tile tileColor="#162A5E" />
+            <LensMark size={40} tile tileColor="#162A5E" />
             <span className="font-display text-lg font-semibold tracking-[-0.01em] text-white sm:text-xl">
-              My Finances Analyst
+              Statement Lens
             </span>
           </div>
           <div className="hidden sm:block">
@@ -349,7 +349,7 @@ export default function LoginPage() {
               )}
               {loading && (
                 <p className="mt-4 inline-flex items-center gap-2 text-sm text-ink-200" aria-live="polite">
-                  <ScanMark size={18} className="animate-pulse" title="" />
+                  <LensMark size={18} className="animate-pulse" title="" />
                   Signing you in…
                 </p>
               )}
@@ -419,7 +419,7 @@ export default function LoginPage() {
       <footer className="relative overflow-hidden bg-ink-800">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-5">
-            <ScanMark size={56} tile tileColor="#162A5E" />
+            <LensMark size={56} tile tileColor="#162A5E" />
             <p className="font-display text-2xl font-semibold leading-tight text-white">
               Explore all 1,328 real transactions.
             </p>

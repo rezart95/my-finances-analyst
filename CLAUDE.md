@@ -1,132 +1,62 @@
-# my-finances-analyst
+# Statement Lens (repo `my-finances-analyst`)
 
-A financial analysis platform that extracts bank statement transactions (via
-Azure Document Intelligence), categorizes them, and visualizes spending in a
-React dashboard. Originally deployed on Render.io with data in an Aiven MySQL
-database; migrated in 2026-07 to the user's own Coolify instance.
+Statement Lens reads Bank Millennium statements (PDFs or phone photos) with Azure AI Document Intelligence, categorises every transaction and charts the spending in a React dashboard. Live at https://my.fiscalmanager.uk (API https://my-api.fiscalmanager.uk).
+
+The product was called My Finances Analyst until 2026-11-24. The rename covers the product name only: the repo, the Coolify project and apps, and the local folder keep the slug `my-finances-analyst`. History: Render.io plus an Aiven MySQL database until 2026-07, then the owner's own Coolify instance; domain `financial-insights.uk` from 2026-08, `fiscalmanager.uk` from 2026-11-24.
+
+## Documentation
+
+All documentation lives in `developers_guide/` (index and naming convention in `developers_guide/README.md`): `UPPERCASE_SNAKE_CASE.md`, topic names, no dates, executed plans not kept. It is tracked in git except `developers_guide/DEPLOYMENT_BLUEPRINT.md`, which holds production secrets and must never be staged. `docs/` is gitignored, for local drafts and session plans.
+
+At the root stay `README.md`, this file, `DESIGN.md` and `PRODUCT.md` (the design tooling reads them there), `CHANGELOG.md`, `VERSION` and `commands.txt` (the owner's command notes).
+
+## Versioning and releases
+
+Semantic Versioning from **v1.0.0 (2026-11-24)**. The version is the `VERSION` file plus the git tag `vX.Y.Z` and a GitHub Release; the `version` fields in `frontend/package.json` and `backend/app/main.py` are not used.
+
+The repo has only `main`, and **every push to `main` deploys both apps to production** (Coolify GitHub App webhook). So every push that changes the running apps is a release: add the change under `## [Unreleased]` in `CHANGELOG.md`, bump `VERSION` and date the section in the same push, check production, then tag and publish. Full steps: `developers_guide/RELEASE_PROCESS.md`.
 
 ## Architecture
 
-- **backend/** — FastAPI app (`app.main:app`), SQLAlchemy ORM, MySQL via
-  `mysql-connector-python`. Routers: auth (JWT + Google OAuth via ID-token
-  verification, not redirect-based), documents (Azure Document Intelligence
-  extraction), transactions, files, progress, health.
-  - `app/config.py` — all env-var-driven settings.
-  - `app/models/database.py` — lazy-loaded SQLAlchemy engine (`DATABASE_URI`
-    env var), `get_engine()` / `get_db()`.
-  - Regular username/password auth (`auth_regular.py`/`auth_db.py`) is an
-    **in-memory-only** store, not persisted — effectively unused; Google
-    OAuth is the real auth path.
-- **frontend/** — Create React App (CRA), plain `react-scripts`, Tailwind,
-  Recharts, `react-router-dom`. Reads `REACT_APP_API_URL` and
-  `REACT_APP_GOOGLE_CLIENT_ID` from `process.env` — both are **build-time**
-  values baked into the JS bundle (CRA convention), not runtime-configurable.
-- **saved_files/** — generated CSV exports, gitignored, ephemeral unless a
-  volume is mounted (see Deployment).
+- **backend/**: FastAPI (`app.main:app`), SQLAlchemy over MySQL (`mysql-connector-python`). Routers under `/api`: Google sign-in (ID-token verification, not redirect-based), documents (Azure Document Intelligence extraction), transactions, files (CSV export and table editing), progress, health (`GET /api/health/`).
+  - `app/config.py`: every env-var-driven setting; loads the repo-root `.env`.
+  - `app/models/database.py`: lazy SQLAlchemy engine (`DATABASE_URI`), `get_engine()` / `get_db()`.
+  - Username/password auth (`auth_regular.py`, `auth_db.py`) is in-memory only and effectively unused; Google is the real sign-in. No sign-in allowlist (owner decision).
+- **frontend/**: Create React App, Tailwind, Recharts, `react-router-dom`. `REACT_APP_API_URL` and `REACT_APP_GOOGLE_CLIENT_ID` are **build-time** values baked into the bundle. Analyses are computed client-side in `src/utils/dataProcessing.js`; headline yearly totals are spending only (salary excluded).
+- **Brand**: the lens mark (`src/components/brand/LensMark.js`, three size geometries) and the Cobalt Scan design system in `DESIGN.md`. Static icons in `frontend/public/` carry a `?v=N` cache key in `index.html` and `manifest.json`; bump it when the icons change.
+- **saved_files/**: CSV exports, gitignored; a persistent volume in production.
+
+More: `developers_guide/ARCHITECTURE_OVERVIEW.md`.
 
 ## Local development
 
 ```sh
-# backend (from repo root)
 cd backend && uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
-
-# frontend
 cd frontend && npm install && npm start
 ```
 
-Root `.env` (gitignored) holds `DATABASE_URI`, Azure/Llama/Google credentials
-for local runs — see `README.md` for the full list of expected keys.
-
-No automated test suite exists yet (`backend/app/scripts/test_categorizer.py`
-is a manual script, not pytest; `npm test` is CRA's default Jest scaffold,
-unused).
+Environment variables and the Google sign-in origin trap: `developers_guide/LOCAL_DEVELOPMENT.md`. There is no automated test suite; run `npm run build` before pushing frontend changes.
 
 ## Deployment (Coolify)
 
-Hosted on the user's own Coolify instance — a repurposed Windows laptop now
-running Linux, reachable at `http://192.168.0.106` on the home LAN. Coolify
-itself always labels this as server `localhost` (uuid
-`qi2n73mtqwnkvujdkiyu6wxu`) regardless of where it physically runs.
-
-Mirrors the topology already used for the `footbolski` and `fashion-analytics`
-projects on the same instance: one Coolify project containing a `backend`
-app, a `frontend` app, and a standalone database.
+The owner's Coolify instance on a repurposed laptop running Linux on the home LAN (`192.168.0.105`); Coolify labels the server `localhost` (uuid `qi2n73mtqwnkvujdkiyu6wxu`). Public through the Cloudflare tunnel `financial-insights` (see `developers_guide/CLOUDFLARED_TUNNELS_GUIDE.md`).
 
 | Resource | UUID | Notes |
 |---|---|---|
 | Project `my-finances-analyst` | `rm8dv22rakgob7dxzgze4n8z` | environment `production` = `q3je7iyae2m68p6i37dfhpeq` |
 | Database `my-finances-db` | `wwefje4vepe743nsi7pxxeai` | `standalone-mysql` (mysql:8), private (no public port) |
-| App `backend` | `ffz8vsli2ll19ws2g0v21fa9` | Dockerfile build, `base_directory /backend`, port 8000 |
-| App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile build, `base_directory /frontend`, nginx on port 80 |
-| GitHub App connection | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | already installed on `rezart95/my-finances-analyst` |
+| App `backend` | `ffz8vsli2ll19ws2g0v21fa9` | Dockerfile, base directory `/backend`, port 8000, `https://my-api.fiscalmanager.uk` |
+| App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile, base directory `/frontend`, nginx on 80, `https://my.fiscalmanager.uk` |
+| GitHub App connection | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | installed on `rezart95/my-finances-analyst` |
 
-Backend and frontend both connect to GitHub via the same GitHub App, building
-from `backend/Dockerfile` and `frontend/Dockerfile` respectively — neither
-existed before the migration (Render used its own buildpack mechanism, not
-these files).
+Env vars are set in Coolify (values only there, in the local `.env` and in the local blueprint): `DATABASE_URI`, `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OPENAI_API_KEY` (optional), `SECRET_KEY`, `EXTRA_CORS_ORIGINS`, `LLAMA_CLOUD_API_KEY` (unused). Frontend build-time: `REACT_APP_API_URL`, `REACT_APP_GOOGLE_CLIENT_ID`.
 
-**Env vars** (set via Coolify, values live only there + local `.env`, never
-committed): `DATABASE_URI`, `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`,
-`AZURE_DOCUMENT_INTELLIGENCE_KEY`, `LLAMA_CLOUD_API_KEY` (unused in code —
-legacy), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OPENAI_API_KEY`
-(optional — `transaction_categorizer.py` falls back to rule-based
-categorization if absent), `SECRET_KEY`, `EXTRA_CORS_ORIGINS` (comma-separated
-extra allowed CORS origins, appended to the hardcoded defaults in
-`config.py`). Frontend build-time only: `REACT_APP_API_URL`,
-`REACT_APP_GOOGLE_CLIENT_ID`.
+Before any infrastructure work read `developers_guide/OPERATIONS_RUNBOOK.md` (verifying the apps, reaching the database through Coolify `run_once`, the infrastructure traps: `curl` needed in images for health checks, `mysqlclient` build tools, Coolify MySQL provisioning sometimes skipping the app user, `sslip.io` unreachable from the home LAN) and, for exact values, `developers_guide/DEPLOYMENT_BLUEPRINT.md`.
 
-A persistent volume is mounted on the backend app at `/app/saved_files` so
-CSV exports survive redeploys.
+## Open items
 
-### Known infra gotchas (discovered during migration)
-
-- **Coolify container healthchecks require `curl` or `wget` inside the
-  image.** Neither `python:3.12-slim` nor `nginx:alpine` include one by
-  default — both Dockerfiles explicitly install `curl`. Omitting this causes
-  Coolify to report the container unhealthy and roll back the deploy even
-  though the app itself is running fine.
-- **`mysqlclient` (in `requirements.txt`) needs build tools to compile from
-  source** on `python:3.12-slim` — the backend Dockerfile installs
-  `build-essential`, `default-libmysqlclient-dev`, `pkg-config` before `pip
-  install`.
-- **Coolify's mysql:8 database provisioning has, at least once, only
-  initialized the `root` account** — the app database and app user specified
-  at creation time (`mysql_database`/`mysql_user`/`mysql_password`) silently
-  did not get created. If a freshly created database rejects the app user
-  with "Host not allowed" or "Access denied" or "Unknown database" errors,
-  connect as `root` (password is whatever was set at creation) and run
-  `CREATE DATABASE`/`CREATE USER`/`GRANT` manually — see
-  `backend/scripts/fix_mysql_grants.py` for the exact statements used last
-  time. Root access from other containers on the same Docker network worked
-  fine even when the app user didn't exist.
-- **The Coolify-assigned `sslip.io` URLs are not reachable from a browser or
-  `curl` on the same home LAN as the server** — this is a NAT hairpin/loopback
-  limitation of most consumer routers: a LAN device can't loop a request back
-  in through the router's own public IP/port-forwarding rule. Confirmed by
-  testing the pre-existing `fashion-analytics` backend's raw sslip.io URL,
-  which times out identically; `api.footbolski.org` (fronted by Cloudflare,
-  not raw port-forwarding) works fine from the same LAN. Test the raw
-  sslip.io URLs from a genuinely external network (e.g. phone on cellular
-  data) rather than assuming they're broken. `curl`/health checks run
-  **inside** a container via Coolify's `scheduled_tasks` `run_once` action
-  are the reliable way to verify an app from this environment.
-- One-off diagnostic/fix scripts used during migration live in
-  `backend/scripts/`: `migrate_to_local_mysql.py` (Aiven → Coolify data
-  copy, supports `--dry-run`), `diagnose_db_network.py`, `fix_mysql_grants.py`.
-  These hardcode credentials for that one-time operation — not meant to be
-  run again except for reference/re-diagnosis.
-
-### Not yet done (explicitly deferred)
-
-Cloudflare tunnel, a real custom domain, and a PWA icon/installability were
-all deferred to a follow-up pass — the apps currently only have Coolify's
-auto-generated `sslip.io` URLs. Also outstanding: adding the new frontend
-origin to the Google Cloud Console OAuth client's authorized JavaScript
-origins (needed for Google Sign-In to work on the new URL), and decommissioning
-the old Render.io services + Aiven database once the migration is confirmed
-good (both are the user's own accounts on those services — no API access
-available to do this from here).
-
-See `docs/superpowers/specs/2026-07-25-coolify-migration-design.md` and
-`docs/superpowers/plans/2026-07-25-coolify-migration.md` for the full design
-and step-by-step migration record.
+- `my-finances-db` has **no backup schedule**.
+- The database root password was in git history (migration scripts removed 2026-11-24): rotate it.
+- Confirm `https://my.fiscalmanager.uk` is an authorised JavaScript origin of the Google OAuth client (not checkable from here).
+- Stale leftovers: Render origins in `config.py`, `http://192.168.0.106:3002` in `EXTRA_CORS_ORIGINS`, the old CRA build in `backend/static/`, the orphaned preview `DATABASE_URI`.
+- Shutting down the old Render services and Aiven database happens in the owner's own dashboards.

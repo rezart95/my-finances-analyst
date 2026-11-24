@@ -1,12 +1,14 @@
-# My Finances Analyst
+<img src="frontend/public/logo192.png" width="72" alt="Statement Lens logo: a magnifier passing over a statement page">
+
+# Statement Lens
 
 **Bank statements, read by machine.** Photograph or upload a Bank Millennium statement and get every transaction read, categorised and charted: a clear picture of where your money goes.
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/mobile-overview.png" alt="Overview screen: headline figures and monthly spending from lockdown to recovery" width="260"></td>
-    <td align="center" width="33%"><img src="docs/screenshots/mobile-prices.png" alt="Prices screen: average cost per purchase by category, 2020 against 2021" width="260"></td>
-    <td align="center" width="33%"><img src="docs/screenshots/mobile-scan.png" alt="Scan screen: photograph a statement or drop PDF files" width="260"></td>
+    <td align="center" width="33%"><img src="developers_guide/screenshots/mobile-overview.png" alt="Overview screen: headline figures and monthly spending from lockdown to recovery" width="260"></td>
+    <td align="center" width="33%"><img src="developers_guide/screenshots/mobile-prices.png" alt="Prices screen: average cost per purchase by category, 2020 against 2021" width="260"></td>
+    <td align="center" width="33%"><img src="developers_guide/screenshots/mobile-scan.png" alt="Scan screen: photograph a statement or drop PDF files" width="260"></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Overview</b>: the big picture</sub></td>
@@ -16,18 +18,20 @@
 </table>
 
 <p align="center">
-  <a href="https://my.financial-insights.uk"><b>Open the live app</b></a>
+  <a href="https://my.fiscalmanager.uk"><b>Open the live app</b></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/user-attachments/assets/44c77343-6916-4af2-86d1-dd8a294d306b">Watch the demo</a>
   &nbsp;·&nbsp;
   <a href="https://pl.linkedin.com/in/rezart-abazi">Connect on LinkedIn</a>
 </p>
 
+<p align="center"><sub>Version 1.0.0 · <a href="CHANGELOG.md">Changelog</a></sub></p>
+
 ---
 
 ## What it does
 
-Bank statements are full of useful information, locked in PDFs nobody reads. My Finances Analyst turns them into answers:
+Bank statements are full of useful information, locked in PDFs nobody reads. Statement Lens turns them into answers:
 
 - **Scan in seconds.** Photograph a statement page with your phone or drop in a batch of PDFs, up to 200 at a time.
 - **Every transaction, read for you.** Date, type, amount and description are pulled off the page, then each transaction is sorted into a category such as Groceries, Transport or Rent.
@@ -97,9 +101,9 @@ Credentials are read from a local `.env` file, which is never committed. The set
 ## Project structure
 
 ```
-backend/     FastAPI service: sign-in, document reading, categorisation, transactions API
-frontend/    React app: landing page, dashboard and statement scanner
-docs/        Screenshots and design notes
+backend/            FastAPI service: sign-in, document reading, categorisation, transactions API
+frontend/           React app: landing page, dashboard and statement scanner
+developers_guide/   Architecture, local development, releases and operations
 ```
 
 ---
