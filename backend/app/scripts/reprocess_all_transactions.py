@@ -12,7 +12,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.models.database import SessionLocal
 from backend.app.models.transaction_curated import MillenniumTransactionCurated
-from backend.app.services.transaction_curator import curate_transactions
+from backend.app.services.transaction_curator import curate_all_users
 
 def reprocess_all_transactions():
     """
@@ -43,7 +43,7 @@ def reprocess_all_transactions():
         
         # Step 3: Reprocess all transactions with new cleaning logic
         print("🚀 Processing all transactions with enhanced cleaning...")
-        curate_transactions(db)
+        curate_all_users(db)
         
         # Step 4: Show results
         new_count = db.query(MillenniumTransactionCurated).count()

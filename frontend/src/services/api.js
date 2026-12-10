@@ -7,11 +7,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../utils/constants';
 
-// Log the API configuration on module load
-console.log('API Service initialized');
-console.log('REACT_APP_API_URL:', process.env.REACT_APP_API_URL);
-console.log('API_BASE_URL:', API_BASE_URL);
-
 /**
  * Creates an axios instance with default configuration
  */
@@ -35,7 +30,6 @@ const api = axios.create({
  */
 api.interceptors.request.use(
   (config) => {
-    console.log('API Request:', config.method?.toUpperCase(), config.url);
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -53,7 +47,6 @@ api.interceptors.request.use(
  */
 api.interceptors.response.use(
   (response) => {
-    console.log('API Response:', response.config.method?.toUpperCase(), response.config.url, response.status);
     return response;
   },
   (error) => {

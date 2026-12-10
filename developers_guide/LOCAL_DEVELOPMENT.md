@@ -12,7 +12,9 @@ The backend reads a `.env` file at the **repo root** (`backend/app/config.py` lo
 | `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY` | reading statements | The Azure resource that extracts transactions. |
 | `GOOGLE_CLIENT_ID` | sign-in | Must match the frontend's `REACT_APP_GOOGLE_CLIENT_ID`. |
 | `GOOGLE_CLIENT_SECRET` | nothing today | Set in production but unused by the ID-token flow. |
-| `SECRET_KEY` | sign-in | Signs the backend's JWTs. Defaults to an insecure placeholder: always set it. |
+| `SECRET_KEY` | everything | Signs the backend's JWTs. Required, at least 32 characters: the backend refuses to start without it. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`. |
+| `LEGACY_DATA_OWNER_EMAIL` | data from before v1.1.0 | Google account email that owns transaction rows saved before rows carried an owner. On startup such rows are assigned to it; without it they stay hidden from everyone. |
+| `OWN_ACCOUNT_BENEFICIARIES` | optional | Comma-separated beneficiary strings of your own accounts; an `INTERNAL TRANSFER IN` from one of them is categorised as Incoming Payment. Kept out of the code because they contain an address. |
 | `OPENAI_API_KEY` | optional | Categorisation help for hard cases; without it categorisation is rule-based only. |
 | `EXTRA_CORS_ORIGINS` | optional | Comma-separated origins added to the CORS defaults (`localhost:3000` and `127.0.0.1:3000` are already allowed). |
 | `MAX_FILES_PER_UPLOAD`, `MAX_FILE_SIZE_MB`, `DEBUG`, `LOG_LEVEL`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | optional | Limits and tuning, with defaults in `config.py`. |
@@ -35,8 +37,6 @@ cd frontend
 npm install
 npm start          # http://localhost:3000
 ```
-
-On `python:3.12-slim`-like systems `mysqlclient` compiles from source and needs `build-essential`, `default-libmysqlclient-dev` and `pkg-config` (the backend Dockerfile installs them).
 
 ## Create the tables
 

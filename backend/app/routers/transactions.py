@@ -13,8 +13,6 @@ from sqlalchemy.orm import Session
 from ..models.database import SessionLocal
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_categorizer import TransactionCategorizer
-from ..services.transaction_curator import curate_transactions
-from ..services.raw_transaction_service import save_raw_transactions
 from ..routers.auth_dependencies import get_current_active_user
 from ..routers.auth_models import User
 
@@ -52,7 +50,12 @@ async def get_curated_transactions(
     """
     try:
         logger.info(f"Fetching curated transactions for user: {current_user.username}")
-        rows = db.query(MillenniumTransactionCurated).limit(10000).all()  # Limit to 10k transactions
+        rows = (
+            db.query(MillenniumTransactionCurated)
+            .filter(MillenniumTransactionCurated.user_email == current_user.username)
+            .limit(10000)
+            .all()
+        )
         logger.info(f"Query completed, found {len(rows)} transactions")
         
         result = []
@@ -82,7 +85,7 @@ async def get_curated_transactions(
         
     except Exception as e:
         logger.error(f"Error retrieving curated transactions: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to retrieve transactions: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to retrieve transactions")
 
 @router.post("/categorize", summary="Trigger transaction categorization")
 async def trigger_categorization(
@@ -105,15 +108,15 @@ async def trigger_categorization(
         # Add category column if it doesn't exist
         categorizer.add_category_column_to_database(db)
 
-        # Re-categorize all transactions with updated logic
-        categorizer.recategorize_transactions(db, use_full_logic=True)
+        # Re-categorize this user's transactions with updated logic
+        categorizer.recategorize_transactions(db, use_full_logic=True, user_email=current_user.username)
 
         logger.info(f"Transaction categorization triggered by user {current_user.username}")
         return {"status": "success", "message": "Transactions categorized successfully"}
         
     except Exception as e:
         logger.error(f"Categorization failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Categorization failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Categorization failed")
 
 @router.post("/recategorize", summary="Re-categorize all transactions")
 async def trigger_recategorization(
@@ -133,15 +136,15 @@ async def trigger_recategorization(
     try:
         categorizer = TransactionCategorizer()
         
-        # Re-categorize all transactions with updated logic
-        categorizer.recategorize_transactions(db, use_full_logic=True)
+        # Re-categorize this user's transactions with updated logic
+        categorizer.recategorize_transactions(db, use_full_logic=True, user_email=current_user.username)
 
         logger.info(f"Transaction re-categorization triggered by user {current_user.username}")
         return {"status": "success", "message": "Transactions re-categorized successfully"}
         
     except Exception as e:
         logger.error(f"Re-categorization failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Re-categorization failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Re-categorization failed")
 
 @router.get("/categories", summary="Get all available categories")
 async def get_categories(

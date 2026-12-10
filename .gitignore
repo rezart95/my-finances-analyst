@@ -205,3 +205,8 @@ developers_guide/DEPLOYMENT_BLUEPRINT.md
 **/.impeccable/live/pending-manual-edits.json
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
+# Editor and agent settings: local only. .vscode/settings.json once held a
+# database password, and .claude/settings.local.json can hold tokens.
+.vscode/
+.claude/
+.gstack/

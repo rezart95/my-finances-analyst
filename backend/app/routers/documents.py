@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from ..models.database import SessionLocal
 from ..models.api_models import ProcessingStatus, ProcessingResponse
 from ..services.document_processor import DocumentProcessor
+from ..services.user_files import user_files_dir
 from ..services.transaction_curator import curate_transactions
 from ..routers.auth_dependencies import get_current_active_user
 from ..routers.auth_models import User
@@ -85,7 +86,7 @@ async def upload_documents(
             )
 
     try:
-        processor = DocumentProcessor()
+        processor = DocumentProcessor(output_dir=user_files_dir(current_user.username))
         processed_files = []
         all_transactions = []  # Collect all transactions from all files
 

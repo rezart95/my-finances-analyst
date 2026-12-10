@@ -21,7 +21,14 @@ AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: Optional[str] = os.getenv("AZURE_DOCUMENT_
 AZURE_DOCUMENT_INTELLIGENCE_KEY: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY")
 
 # Authentication Configuration
-SECRET_KEY: str = os.getenv("SECRET_KEY", "supersecretkey")  # TODO: Use secure env var in production
+# SECRET_KEY signs the app's own JWTs. There is deliberately no default: a known
+# fallback would let anyone forge a token for any email address.
+SECRET_KEY: str = os.getenv("SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY must be set to a random string of at least 32 characters "
+        "(generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\")."
+    )
 ALGORITHM: str = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
@@ -47,12 +54,24 @@ SAVED_FILES_DIR: Path = PROJECT_ROOT / "saved_files"
 MAX_FILES_PER_UPLOAD: int = int(os.getenv("MAX_FILES_PER_UPLOAD", "2"))
 MAX_FILE_SIZE_MB: int = int(os.getenv("MAX_FILE_SIZE_MB", "10"))
 
+# Data ownership
+# Rows created before transactions carried an owner have user_email NULL and are
+# visible to nobody. On startup they are assigned to this Google account email.
+LEGACY_DATA_OWNER_EMAIL: str = os.getenv("LEGACY_DATA_OWNER_EMAIL", "").strip().lower()
+
+# Beneficiary strings of the owner's own accounts (comma-separated): an
+# "INTERNAL TRANSFER IN" from one of them is categorised as "Incoming Payment".
+# Kept out of the code because these strings contain a home address.
+OWN_ACCOUNT_BENEFICIARIES: list[str] = [
+    value.strip()
+    for value in os.getenv("OWN_ACCOUNT_BENEFICIARIES", "").split(",")
+    if value.strip()
+]
+
 # CORS Settings
 _default_cors_origins = [
     "http://localhost:3000",  # React dev server
     "http://127.0.0.1:3000",
-    "https://my-finances-analyst.onrender.com",  # Render.com deployment
-    "https://finances-analyst-frontend.onrender.com",  # Render.com frontend
 ]
 _extra_cors_origins = [
     origin.strip()
@@ -71,9 +90,6 @@ DB_MAX_OVERFLOW: int = int(os.getenv("DB_MAX_OVERFLOW", "10"))
 # Logging Configuration
 LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
 LOG_FORMAT: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-
-# In-memory user store (replace with database in production)
-FAKE_USERS_DB = {}
 
 def validate_configuration() -> None:
     """
@@ -95,9 +111,6 @@ def validate_configuration() -> None:
             f"Missing required environment variables: {', '.join(missing_vars)}. "
             "Please set them in your .env file or environment."
         )
-
-    if not SECRET_KEY or SECRET_KEY == "supersecretkey":
-        print("⚠️  WARNING: Using default SECRET_KEY. Set a secure SECRET_KEY environment variable in production.")
 
     if GOOGLE_CLIENT_ID:
         masked_id = GOOGLE_CLIENT_ID[:5] + "..." + GOOGLE_CLIENT_ID[-5:]

@@ -14,7 +14,7 @@ sys.path.append(backend_dir)
 from app.models.database import SessionLocal, get_engine
 from app.models.transaction_curated import MillenniumTransactionCurated
 from app.models.transaction_raw import MillenniumTransactionRaw
-from app.services.transaction_curator import curate_transactions
+from app.services.transaction_curator import curate_all_users
 
 def fix_duplicate_curated_transactions():
     """
@@ -59,7 +59,7 @@ def fix_duplicate_curated_transactions():
         
         # Reprocess all raw transactions
         print('🔄 Processing all raw transactions...')
-        curate_transactions(db)
+        curate_all_users(db)
         
         # Check final counts
         final_raw_count = db.query(MillenniumTransactionRaw).count()

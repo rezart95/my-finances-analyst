@@ -1,38 +1,16 @@
 """
-Authentication models for user management and JWT token handling.
+Authentication models.
 
-This module contains Pydantic models for authentication requests and responses.
+Google is the only sign-in method: the app exchanges a Google ID token for its
+own JWT, whose subject is the user's verified email address.
 """
 from pydantic import BaseModel
-from typing import Optional
-
-
-class Token(BaseModel):
-    """Token response model."""
-    access_token: str
-    token_type: str
-
-
-class TokenData(BaseModel):
-    """Token data model."""
-    username: Optional[str] = None
 
 
 class User(BaseModel):
-    """User model."""
+    """The signed-in user. username is the Google account email, lowercased."""
     username: str
-    disabled: Optional[bool] = None
-
-
-class UserInDB(User):
-    """User in database model."""
-    hashed_password: str
-
-
-class LoginRequest(BaseModel):
-    """Login request model."""
-    username: str
-    password: str
+    disabled: bool = False
 
 
 class GoogleLoginRequest(BaseModel):

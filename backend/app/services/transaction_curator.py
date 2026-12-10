@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from ..models.transaction_raw import MillenniumTransactionRaw
 from ..models.transaction_curated import MillenniumTransactionCurated
 from .transaction_categorizer import TransactionCategorizer
+from ..config import OWN_ACCOUNT_BENEFICIARIES
 
 def clean_description(desc: str) -> str:
     if not desc:
@@ -217,16 +218,22 @@ def clean_description(desc: str) -> str:
 
     return desc
 
-def curate_transactions(db: Session):
+def curate_transactions(db: Session, user_email: str):
     """
-    Process transactions from MillenniumTransactionRaw and create/update MillenniumTransactionCurated records.
-    This function processes ALL raw transactions and creates corresponding curated entries.
+    Create MillenniumTransactionCurated records for one user's new raw transactions.
+
+    Raw and curated rows are matched by position within the user's own rows (ordered
+    by id), so each user's raw table is curated independently of everyone else's.
     No duplicate detection is performed since legitimate duplicate transactions can occur.
     """
     try:
-        # Get the count of existing curated and raw transactions
-        curated_count = db.query(MillenniumTransactionCurated).count()
-        raw_count = db.query(MillenniumTransactionRaw).count()
+        # Get the count of this user's existing curated and raw transactions
+        curated_count = db.query(MillenniumTransactionCurated).filter(
+            MillenniumTransactionCurated.user_email == user_email
+        ).count()
+        raw_count = db.query(MillenniumTransactionRaw).filter(
+            MillenniumTransactionRaw.user_email == user_email
+        ).count()
         
         # If we have more or equal curated transactions, only process newer raw transactions
         if curated_count >= raw_count:
@@ -235,7 +242,13 @@ def curate_transactions(db: Session):
         
         # Get raw transactions that haven't been processed yet
         # We assume that curated transactions are processed in the same order as raw transactions
-        raw_transactions = db.query(MillenniumTransactionRaw).offset(curated_count).all()
+        raw_transactions = (
+            db.query(MillenniumTransactionRaw)
+            .filter(MillenniumTransactionRaw.user_email == user_email)
+            .order_by(MillenniumTransactionRaw.id)
+            .offset(curated_count)
+            .all()
+        )
 
         # Initialize categorizer
         categorizer = TransactionCategorizer()
@@ -284,7 +297,7 @@ def curate_transactions(db: Session):
                     category = "Cash Withdrawal"
 
                 # Internal transfer rules
-                if t.transaction_type == "INTERNAL TRANSFER IN" and t.beneficiary in ["ABAZI REZART <address removed>", "ABAZI REZART <address removed>"]:
+                if t.transaction_type == "INTERNAL TRANSFER IN" and t.beneficiary in OWN_ACCOUNT_BENEFICIARIES:
                     category = "Incoming Payment"
 
                 # New conditions for DOMESTIC TRANSFER
@@ -298,6 +311,7 @@ def curate_transactions(db: Session):
                 category = "Cash Deposit"
                 
             curated = MillenniumTransactionCurated(
+                user_email=user_email,
                 transaction_date=t.transaction_date,
                 transaction_type=t.transaction_type,
                 beneficiary=t.beneficiary,
@@ -328,3 +342,16 @@ def curate_transactions(db: Session):
         print(f"Error in curate_transactions: {str(e)}")
         db.rollback()
         raise
+
+
+def curate_all_users(db: Session):
+    """Run curate_transactions for every user who has raw transactions (maintenance scripts)."""
+    owners = [
+        row[0]
+        for row in db.query(MillenniumTransactionRaw.user_email)
+        .filter(MillenniumTransactionRaw.user_email.isnot(None))
+        .distinct()
+        .all()
+    ]
+    for owner in owners:
+        curate_transactions(db, owner)

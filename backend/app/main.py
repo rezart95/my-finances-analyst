@@ -27,9 +27,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from .routers import auth, documents, health, transactions, files, progress
+from .routers import documents, health, transactions, files, progress
 from .routers.auth_google import router as google_router
 from .models.database import get_engine
+from .models.migrations import ensure_user_email_columns
 from .config import ALLOWED_ORIGINS
 
 @asynccontextmanager
@@ -49,6 +50,11 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.error(f"❌ Database connection failed: {e}")
             logger.warning("⚠️ App will continue but database features may not work")
+        else:
+            try:
+                ensure_user_email_columns(engine)
+            except Exception as e:
+                logger.error(f"❌ Schema migration failed: {e}")
 
         # Check Azure Document Intelligence configuration
         azure_endpoint = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT")
@@ -89,7 +95,6 @@ app.add_middleware(
 
 # Include routers
 app.include_router(google_router, prefix="/api")
-app.include_router(auth.router, prefix="/api/auth")
 app.include_router(documents.router, prefix="/api") 
 app.include_router(health.router, prefix="/api")
 app.include_router(transactions.router, prefix="/api")

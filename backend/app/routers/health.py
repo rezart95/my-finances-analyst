@@ -72,22 +72,22 @@ async def detailed_health_check(db: Session = Depends(get_db)) -> Dict[str, Any]
         logger.error(f"Database health check failed: {e}")
         health_status["components"]["database"] = {
             "status": "unhealthy",
-            "message": f"Database connection failed: {str(e)}"
+            "message": "Database connection failed"
         }
         health_status["status"] = "unhealthy"
 
     try:
-        # Check if we can query the main table
-        count = db.query(MillenniumTransactionCurated).count()
+        # Check that the main table can be queried (no row count: this endpoint is public)
+        db.query(MillenniumTransactionCurated.id).limit(1).all()
         health_status["components"]["transactions_table"] = {
             "status": "healthy",
-            "message": f"Transactions table accessible, {count} records"
+            "message": "Transactions table accessible"
         }
     except Exception as e:
         logger.error(f"Transactions table check failed: {e}")
         health_status["components"]["transactions_table"] = {
             "status": "unhealthy",
-            "message": f"Transactions table check failed: {str(e)}"
+            "message": "Transactions table check failed"
         }
         health_status["status"] = "unhealthy"
 

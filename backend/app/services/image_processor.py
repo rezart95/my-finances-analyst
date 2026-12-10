@@ -8,6 +8,11 @@ import logging
 from pathlib import Path
 from io import BytesIO
 from PIL import Image, ImageOps
+# Image.open(formats=...) only preloads a handful of plugins; register the rest we allow.
+from PIL import BmpImagePlugin, JpegImagePlugin, PngImagePlugin, TiffImagePlugin  # noqa: F401
+
+# "JPEG" also covers multi-picture phone photos: the JPEG opener returns them as MPO.
+ALLOWED_IMAGE_FORMATS = ["JPEG", "PNG", "BMP", "TIFF"]
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +110,10 @@ class ImageProcessor:
             logger.info(f"Converting image {filename} to PDF with EXIF correction")
             
             # Load image from bytes
-            image = Image.open(BytesIO(image_bytes))
+            # Only decode the formats a phone photo or scan can be. Without this list
+            # Pillow picks a decoder from the file's contents, so a crafted PSD or
+            # FITS file renamed to .jpg would reach a decoder we never meant to expose.
+            image = Image.open(BytesIO(image_bytes), formats=ALLOWED_IMAGE_FORMATS)
             logger.info(f"Original image: {image.size[0]}x{image.size[1]}, mode={image.mode}, format={image.format}")
             
             # Apply EXIF orientation correction (critical for mobile photos)

@@ -11,10 +11,11 @@ import logging
 import pandas as pd
 from datetime import datetime
 from pathlib import Path
+
+from .user_files import safe_stem
 from sqlalchemy.orm import Session
 
 from .azure_document_service import AzureDocumentService
-from .raw_transaction_service import save_raw_transactions
 from .image_processor import ImageProcessor
 
 logger = logging.getLogger(__name__)
@@ -28,10 +29,15 @@ class DocumentProcessor:
     Tracks progress for multi-file uploads.
     """
 
-    def __init__(self):
-        """Initialize the document processor with Azure service."""
+    def __init__(self, output_dir: Path):
+        """
+        Initialize the document processor with Azure service.
+
+        Args:
+            output_dir: The signed-in user's export folder (see services/user_files.py).
+        """
         self.azure_service = AzureDocumentService()
-        self.output_dir = Path(__file__).parent.parent.parent / "saved_files"
+        self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.image_processor = ImageProcessor()
 
@@ -92,41 +98,6 @@ class DocumentProcessor:
         
         return self._process_and_save_dataframe(transactions, original_filename, start_time)
 
-    def process_document_sync(self, file_path: str, original_filename: str, db: Session = None) -> dict:
-        """
-        Process a document synchronously.
-
-        Args:
-            file_path: Path to the PDF file.
-            original_filename: Original file name.
-            db: Database session for saving raw transactions.
-
-        Returns:
-            Dict with processing results (transaction count, output file, processing time).
-        """
-        start_time = time.time()
-        
-        # Read file bytes if file_path provided
-        file_bytes = None
-        if file_path:
-            with open(file_path, "rb") as f:
-                file_bytes = f.read()
-        
-        original_filename, file_bytes = self._prepare_document_bytes(original_filename, file_bytes)
-        
-        # Synchronous processing
-        transactions = self.azure_service._extract_transactions_sync(None, file_bytes, original_filename)
-        
-        # Save raw transactions to database if db session provided
-        if db and transactions:
-            try:
-                saved_count = save_raw_transactions(db, transactions)
-                print(f"✅ Saved {saved_count} raw transactions to database")
-            except Exception as e:
-                print(f"⚠️ Warning: Failed to save raw transactions to database: {e}")
-        
-        return self._process_and_save_dataframe(transactions, original_filename, start_time)
-
     def _process_and_save_dataframe(self, transactions: list, original_filename: str, start_time: float) -> dict:
         """
         Process transactions into DataFrame and save to CSV.
@@ -178,7 +149,7 @@ class DocumentProcessor:
         
         # Generate output file
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        base_name = Path(original_filename).stem.replace(' ', '_')
+        base_name = safe_stem(original_filename)
         output_filename = f"{base_name}_transactions_{timestamp}.csv"
         output_path = self.output_dir / output_filename
         df.to_csv(output_path, index=False, encoding='utf-8-sig')

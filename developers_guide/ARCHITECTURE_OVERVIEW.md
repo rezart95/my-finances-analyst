@@ -16,7 +16,7 @@ Statement Lens reads Bank Millennium statements, extracts every transaction, cat
 | Component | Where | What it is |
 |---|---|---|
 | Frontend | `frontend/` | Create React App (`react-scripts` 5), React 18, Tailwind 3, Recharts, `react-router-dom`, `axios`. Built into static files served by `nginx:alpine` with a plain SPA fallback (no proxy, no `/api` rewrite). |
-| Backend | `backend/` | FastAPI (`app.main:app`), Python 3.12, SQLAlchemy 2 over MySQL (`mysql-connector-python`, `mysqlclient`). Runs under `uvicorn` on port 8000. |
+| Backend | `backend/` | FastAPI (`app.main:app`), Python 3.12, SQLAlchemy 2 over MySQL (`mysql-connector-python`). Runs under `uvicorn` on port 8000 as a non-root user. |
 | Database | Coolify `my-finances-db` | MySQL 8, private (no public port), reachable only on the `coolify` Docker network. |
 | Exports | `saved_files/` | Generated CSV exports. A Coolify persistent volume in production; ephemeral locally. |
 
@@ -44,9 +44,11 @@ The live data covers 17 October 2019 to 31 January 2022.
 
 ## Sign-in
 
-Google is the only working sign-in. The browser gets a Google ID token with Google Identity Services (no redirect flow) and posts it to `POST /api/google` (`routers/auth_google.py`). The backend checks the token against Google's tokeninfo endpoint, confirms the audience is `GOOGLE_CLIENT_ID`, and returns its own JWT (HS256, signed with `SECRET_KEY`, 60 minutes), which the frontend sends as a Bearer token (`services/api.js`). Any Google account can sign in; there is no allowlist (owner decision).
+Google is the only working sign-in. The browser gets a Google ID token with Google Identity Services (no redirect flow) and posts it to `POST /api/google` (`routers/auth_google.py`). The backend checks the token against Google's tokeninfo endpoint, requires the audience to be `GOOGLE_CLIENT_ID` and the email to be verified, and returns its own JWT (HS256, signed with `SECRET_KEY`, 60 minutes, subject = the lowercased email), which the frontend sends as a Bearer token (`services/api.js`). Any Google account can sign in; there is no allowlist (owner decision).
 
-The username and password routers (`auth.py`, `auth_db.py`, `auth_regular.py`) keep users in memory only and reset on every restart: effectively unused.
+## Per-user data
+
+Every transaction row carries `user_email`, and every read and write filters on the signed-in user's email: a user sees and changes only what they saved. The table-save endpoint sets the owner from the token and ignores any `user_email` column a client sends. The curator matches raw to curated rows by position within one user's rows. CSV exports go to `saved_files/<sha256 of the email>/`, and the download and table endpoints only open plain `*.csv` names inside the caller's folder (`services/user_files.py`). Rows saved before v1.1.0 are assigned at startup to `LEGACY_DATA_OWNER_EMAIL`; rows with no owner are visible to nobody.
 
 ## How frontend and backend talk
 
@@ -56,7 +58,7 @@ Cross-origin REST calls. `frontend/src/services/api.js` uses `${REACT_APP_API_UR
 
 ## API routes
 
-All routes are mounted under `/api`: `google` (sign-in), `auth/*` (unused password sign-in), `documents` (statement reading), `transactions`, `files` (download a CSV export, view it as a table, save an edited table), `progress`, `health` (`GET /api/health/`, used by Coolify's health check).
+All routes are mounted under `/api`: `google` (sign-in), `documents` (statement reading), `transactions`, `files` (download a CSV export, view it as a table, save an edited table), `progress`, `health` (`GET /api/health/`, used by Coolify's health check).
 
 ## Environments
 

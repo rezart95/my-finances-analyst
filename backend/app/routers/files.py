@@ -18,6 +18,7 @@ from ..models.database import SessionLocal
 from ..models.transaction_raw import MillenniumTransactionRaw
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_curator import curate_transactions
+from ..services.user_files import resolve_user_file
 from ..routers.auth_dependencies import get_current_active_user
 from ..routers.auth_models import User
 
@@ -44,7 +45,7 @@ async def download_file(
     current_user: User = Depends(get_current_active_user)
 ):
     """
-    Download a processed CSV file.
+    Download one of the signed-in user's processed CSV files.
 
     Args:
         filename: Name of the file to download
@@ -53,21 +54,8 @@ async def download_file(
     Returns:
         FileResponse with the CSV file
     """
-    try:
-        file_path = Path(__file__).parent.parent.parent / "saved_files" / filename
-        if not file_path.exists():
-            logger.warning(f"File not found: {filename} for user {current_user.username}")
-            raise HTTPException(status_code=404, detail="File not found")
-        
-        logger.info(f"File download requested: {filename} by user {current_user.username}")
-        return FileResponse(
-            path=file_path,
-            filename=filename,
-            media_type='text/csv'
-        )
-    except Exception as e:
-        logger.error(f"Error downloading file {filename}: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to download file: {str(e)}")
+    file_path = resolve_user_file(current_user.username, filename)
+    return FileResponse(path=file_path, filename=filename, media_type='text/csv')
 
 @router.get("/table/{filename}", summary="Get CSV file as JSON table")
 async def get_table(
@@ -75,7 +63,7 @@ async def get_table(
     current_user: User = Depends(get_current_active_user)
 ) -> Dict[str, Any]:
     """
-    Get CSV file content as JSON table format.
+    Get one of the signed-in user's CSV files as a JSON table.
 
     Args:
         filename: Name of the CSV file
@@ -84,24 +72,16 @@ async def get_table(
     Returns:
         JSON with columns and rows
     """
+    file_path = resolve_user_file(current_user.username, filename)
     try:
-        file_path = Path(__file__).parent.parent.parent / "saved_files" / filename
-        if not file_path.exists():
-            logger.warning(f"Table file not found: {filename} for user {current_user.username}")
-            raise HTTPException(status_code=404, detail="File not found")
-        
         df = pd.read_csv(file_path)
-        result = {
-            "columns": list(df.columns),
-            "rows": df.fillna("").values.tolist()
-        }
-        
-        logger.info(f"Table data retrieved for file: {filename} by user {current_user.username}")
-        return result
-        
     except Exception as e:
         logger.error(f"Error reading table {filename}: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to read table: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to read table")
+    return {
+        "columns": list(df.columns),
+        "rows": df.fillna("").values.tolist()
+    }
 
 @router.post("/save-table", summary="Save edited table to database")
 async def save_table(
@@ -122,7 +102,6 @@ async def save_table(
     """
     try:
         logger.info(f"Table save requested by user {current_user.username}")
-        logger.debug(f"Received payload: {payload}")
 
         # Handle different payload formats
         if "table_data" in payload:
@@ -155,8 +134,10 @@ async def save_table(
             return col.lower().replace(" ", "_")
         model_fields = [normalize(col) for col in columns]
 
-        # Get valid fields from MillenniumTransactionRaw model
-        valid_fields = set(MillenniumTransactionRaw.__table__.columns.keys())
+        # Fields a client may set. id and user_email are server-controlled: the
+        # owner always comes from the token, never from the submitted table.
+        valid_fields = set(MillenniumTransactionRaw.__table__.columns.keys()) - {"id", "user_email"}
+        user_email = current_user.username
         float_fields = {"amount_posted", "transaction_amount", "amount"}
         date_fields = {"transaction_date", "effective_date"}
 
@@ -174,7 +155,9 @@ async def save_table(
                 return None
 
         # Check for existing transactions to avoid duplicates
-        existing_transactions = db.query(MillenniumTransactionRaw).all()
+        existing_transactions = db.query(MillenniumTransactionRaw).filter(
+            MillenniumTransactionRaw.user_email == user_email
+        ).all()
         existing_signatures = set()
 
         for existing in existing_transactions:
@@ -213,8 +196,9 @@ async def save_table(
 
             # Fill missing fields with None
             for field in valid_fields:
-                if field not in data and field != "id":
+                if field not in data:
                     data[field] = None
+            data["user_email"] = user_email
 
             # Create signature for current row
             amt = data.get('amount_posted') or data.get('amount')
@@ -249,13 +233,17 @@ async def save_table(
             logger.info("No potential duplicate transactions found")
 
         # Get curated table count before ETL
-        curated_before = db.query(MillenniumTransactionCurated).count()
+        curated_before = db.query(MillenniumTransactionCurated).filter(
+            MillenniumTransactionCurated.user_email == user_email
+        ).count()
 
         # Run ETL to populate curated table (only processes new transactions now)
-        curate_transactions(db)
+        curate_transactions(db, user_email)
 
         # Get curated table count after ETL
-        curated_after = db.query(MillenniumTransactionCurated).count()
+        curated_after = db.query(MillenniumTransactionCurated).filter(
+            MillenniumTransactionCurated.user_email == user_email
+        ).count()
         curated_added = curated_after - curated_before
 
         logger.info(f"ETL Processing: Added {curated_added} transactions to curated table")
@@ -266,7 +254,9 @@ async def save_table(
             "message": f"Processed {new_rows_count} transactions, {len(potential_duplicates)} potential duplicates found (all saved), {curated_added} added to curated table"
         }
         
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Failed to save table: {e}")
         db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to save table: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save table")

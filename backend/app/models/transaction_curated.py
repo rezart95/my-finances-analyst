@@ -36,6 +36,8 @@ class MillenniumTransactionCurated(Base):
     __tablename__ = "millennium_transactions_curated"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    # Google account email of the user who saved the row; every query filters on it.
+    user_email = Column(String(255), nullable=True, index=True)
     transaction_date = Column(Date, nullable=True)
     daily_transaction_number = Column(String(64), nullable=True)
     transaction_type = Column(String(128), nullable=True)

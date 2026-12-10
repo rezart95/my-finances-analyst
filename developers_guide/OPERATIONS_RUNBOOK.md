@@ -39,7 +39,7 @@ For anything longer than 255 characters, write the script into `/tmp` in base64 
 
 - **No database backups.** `my-finances-db` has no backup schedule in Coolify. Set one before any risky change (schema change, bulk delete, re-curation script).
 - **Root password in git history.** Until 2026-11-24 three migration scripts in `backend/scripts/` carried the database root password and the old Aiven password. The scripts are gone from the code but remain in history; rotate the root password in Coolify to close it (the Aiven database belongs to the old setup).
-- **Stale CORS origins.** `backend/app/config.py` still allows the two old Render URLs, and `EXTRA_CORS_ORIGINS` still lists `http://192.168.0.106:3002` (the server's old LAN address). Harmless, but worth removing.
+- **Stale CORS origin.** `EXTRA_CORS_ORIGINS` still lists `http://192.168.0.106:3002` (the server's old LAN address). Harmless, but worth removing.
 - **Stale static build in the backend.** `backend/static/` is a 2025 CRA build from the Render days; `main.py` mounts it at `/` when present, so `https://my-api.fiscalmanager.uk/` returns an old HTML page instead of JSON. The API under `/api` is unaffected. Safe to delete.
 - **Preview deploys would fail.** The preview-scope `DATABASE_URI` on the backend points at a database host that no longer exists. Fix it before using pull-request previews.
 - **Google sign-in origins** are managed in Google Cloud Console and cannot be checked from here. After any domain change, confirm the new origin is authorised (see `LOCAL_DEVELOPMENT.md`).
@@ -47,7 +47,8 @@ For anything longer than 255 characters, write the script into `/tmp` in base64 
 ## Infrastructure traps
 
 - **Health checks need `curl` in the image.** Neither `python:3.12-slim` nor `nginx:alpine` has `curl` or `wget`; both Dockerfiles install `curl`. Without it Coolify marks the container unhealthy and rolls the deploy back although the app runs.
-- **`mysqlclient` compiles from source** on `python:3.12-slim`; the backend Dockerfile installs `build-essential`, `default-libmysqlclient-dev` and `pkg-config` first.
+- **The backend runs as a non-root user.** `backend/docker-entrypoint.py` starts as root only to `chown` the `/app/saved_files` volume to the `app` user (uid 10001), then drops privileges and starts uvicorn. A volume created by an older root image is fixed on the first boot.
+- **Schema changes run at startup.** `backend/app/models/migrations.py` adds missing columns and indexes idempotently on every boot (there is no migration framework). Take a database backup before deploying a release that adds one.
 - **Coolify's MySQL provisioning can skip the app user.** Once, only `root` was created: the app database and user named at creation silently did not exist. If a fresh database rejects the app user ("Host not allowed", "Access denied", "Unknown database"), connect as root from a container on the same network and run:
 
   ```sql

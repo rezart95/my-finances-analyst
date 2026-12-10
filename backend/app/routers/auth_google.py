@@ -22,31 +22,42 @@ router = APIRouter()
 
 def verify_google_token(id_token: str) -> Optional[Dict[str, Any]]:
     """
-    Verify Google ID token with Google's tokeninfo endpoint.
-    
+    Verify a Google ID token with Google's tokeninfo endpoint.
+
+    Google checks the signature and expiry; this function also requires the token
+    to be issued for this app's client ID and to carry a verified email, because
+    the email is the key that scopes every user's data.
+
     Args:
         id_token: Google ID token to verify
-        
+
     Returns:
-        User info dict if valid, None if invalid
+        Token claims if valid, None if invalid
     """
     try:
-        logger.info(f"Verifying Google token for client ID: {GOOGLE_CLIENT_ID}")
-        response = requests.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}")
-        logger.info(f"Google response status: {response.status_code}")
-        
+        response = requests.get(
+            "https://oauth2.googleapis.com/tokeninfo",
+            params={"id_token": id_token},
+            timeout=10,
+        )
         if response.status_code != 200:
-            logger.error(f"Google API returned error status: {response.status_code}")
+            logger.warning(f"Google tokeninfo rejected the token: HTTP {response.status_code}")
             return None
 
         data = response.json()
-        logger.info(f"Google token data received for user: {data.get('email', 'Unknown')}")
 
-        if data.get("aud") != GOOGLE_CLIENT_ID:
-            logger.error(f"Audience mismatch! Expected: {GOOGLE_CLIENT_ID}, Got: {data.get('aud')}")
+        if not GOOGLE_CLIENT_ID or data.get("aud") != GOOGLE_CLIENT_ID:
+            logger.warning("Google token audience does not match this app's client ID")
             return None
 
-        logger.info("Google token verification successful")
+        if data.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+            logger.warning("Google token has an unexpected issuer")
+            return None
+
+        if str(data.get("email_verified")).lower() != "true" or not data.get("email"):
+            logger.warning("Google token has no verified email")
+            return None
+
         return data
     except Exception as e:
         logger.error(f"Error verifying Google token: {e}")
@@ -64,9 +75,6 @@ async def google_login(request: GoogleLoginRequest):
     Returns:
         JWT access token with user info
     """
-    logger.info("=== Google Login Request ===")
-    logger.info(f"Received id_token of length: {len(request.id_token) if request.id_token else 0}")
-    
     userinfo = verify_google_token(request.id_token)
     if not userinfo:
         logger.warning("Google token verification failed")
@@ -76,7 +84,7 @@ async def google_login(request: GoogleLoginRequest):
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user_email = userinfo.get("email")
+    user_email = userinfo["email"].strip().lower()
     user_name = userinfo.get("name", user_email)
     user_picture = userinfo.get("picture", "")
     

@@ -4,6 +4,7 @@ import openai
 from sqlalchemy.orm import Session
 from ..models.database import SessionLocal
 from ..models.transaction_curated import MillenniumTransactionCurated
+from ..config import OWN_ACCOUNT_BENEFICIARIES
 
 class TransactionCategorizer:
     """
@@ -235,20 +236,25 @@ class TransactionCategorizer:
             print(f"AI categorization failed: {e}")
             return "Other"
 
-    def recategorize_transactions(self, db: Session = None, use_full_logic: bool = False):
+    def recategorize_transactions(self, db: Session = None, use_full_logic: bool = False, user_email: str = None):
         """
-        Re-categorize all DB transactions with optional full logic.
+        Re-categorize DB transactions with optional full logic.
         
         Args:
             db: Database session.
             use_full_logic: If True, apply special rules (BLIK, cash withdrawals, etc.).
+            user_email: Only re-categorize this user's rows. None means every row,
+                for the owner's maintenance scripts; API routes always pass it.
         """
         if db is None:
             db = SessionLocal()
 
         try:
             # Get all transactions
-            transactions = db.query(MillenniumTransactionCurated).all()
+            query = db.query(MillenniumTransactionCurated)
+            if user_email is not None:
+                query = query.filter(MillenniumTransactionCurated.user_email == user_email)
+            transactions = query.all()
 
             if not transactions:
                 print("No transactions found.")
@@ -288,7 +294,7 @@ class TransactionCategorizer:
 
                         # Internal transfer rules
                         if (transaction.transaction_type == "INTERNAL TRANSFER IN" and
-                            transaction.beneficiary in ["ABAZI REZART <address removed>", "ABAZI REZART <address removed>"]):
+                            transaction.beneficiary in OWN_ACCOUNT_BENEFICIARIES):
                             new_category = "Incoming Payment"
 
                         # New conditions for DOMESTIC TRANSFER

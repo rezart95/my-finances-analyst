@@ -6,8 +6,24 @@ Releases before 1.0.0 were not versioned.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
+### Security
+- Each user now sees only their own transactions. Before, any signed-in Google account could read, add to and re-categorise every transaction in the database. Rows saved before this release are assigned to the owner set in `LEGACY_DATA_OWNER_EMAIL`.
+- CSV exports are stored per user and can only be downloaded or opened by the user who created them.
+- Removed the unused username and password sign-in, including an endpoint that let anyone create an account without signing in.
+- Sign-in now also requires Google to report the email as verified.
+- The backend refuses to start without a `SECRET_KEY` of at least 32 characters, instead of falling back to a public default.
+- Uploaded photos are decoded only as JPEG, PNG, BMP or TIFF, whatever their contents claim to be, and Pillow is upgraded to 13.0.0, which fixes memory-corruption bugs in its image decoders.
+- The backend container runs as an unprivileged user and no longer ships a C compiler.
+- Backend dependencies upgraded (FastAPI, Starlette, python-multipart, mysql-connector-python, python-dotenv) and unused ones removed (LangChain, the old Form Recognizer SDK, mysqlclient, python-jose); `pip-audit` reports no known vulnerabilities.
+- The public detailed health check no longer reveals how many transactions are stored, and error responses no longer include internal error text.
+- The frontend no longer prints the sign-in token to the browser console; axios and React Router upgraded.
+- Editor settings (`.vscode/`), which held an old database password, are no longer tracked.
+
 ### Changed
 - Release process corrected: pushing to `main` does not deploy; deploys are started by hand in Coolify, backend first, then frontend.
+- The rule that recognises transfers from your own accounts reads them from `OWN_ACCOUNT_BENEFICIARIES` instead of the code.
 
 ## [1.0.0] - 2026-11-24
 
