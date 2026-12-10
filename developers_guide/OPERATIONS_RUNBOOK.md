@@ -40,7 +40,6 @@ For anything longer than 255 characters, write the script into `/tmp` in base64 
 - **No database backups.** `my-finances-db` has no backup schedule in Coolify. Set one before any risky change (schema change, bulk delete, re-curation script).
 - **Root password in git history.** Until 2026-11-24 three migration scripts in `backend/scripts/` carried the database root password and the old Aiven password. The scripts are gone from the code but remain in history; rotate the root password in Coolify to close it (the Aiven database belongs to the old setup).
 - **Stale CORS origin.** `EXTRA_CORS_ORIGINS` still lists `http://192.168.0.106:3002` (the server's old LAN address). Harmless, but worth removing.
-- **Stale static build in the backend.** `backend/static/` is a 2025 CRA build from the Render days; `main.py` mounts it at `/` when present, so `https://my-api.fiscalmanager.uk/` returns an old HTML page instead of JSON. The API under `/api` is unaffected. Safe to delete.
 - **Preview deploys would fail.** The preview-scope `DATABASE_URI` on the backend points at a database host that no longer exists. Fix it before using pull-request previews.
 - **Google sign-in origins** are managed in Google Cloud Console and cannot be checked from here. After any domain change, confirm the new origin is authorised (see `LOCAL_DEVELOPMENT.md`).
 

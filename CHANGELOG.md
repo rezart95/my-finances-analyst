@@ -6,6 +6,12 @@ Releases before 1.0.0 were not versioned.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-10
+
+### Security
+- The sample transaction on the landing page no longer shows a real account number or card digits.
+- Removed `backend/static/`, a 2025 frontend build the API still served at its root, with source maps and an unredacted copy of that sample.
+
 ## [1.1.0] - 2026-12-10
 
 ### Security

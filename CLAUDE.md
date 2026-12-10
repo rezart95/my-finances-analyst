@@ -58,5 +58,5 @@ Before any infrastructure work read `developers_guide/OPERATIONS_RUNBOOK.md` (ve
 - `my-finances-db` has **no backup schedule**.
 - The database root password was in git history (migration scripts removed 2026-11-24): rotate it.
 - Confirm `https://my.fiscalmanager.uk` is an authorised JavaScript origin of the Google OAuth client (not checkable from here).
-- Stale leftovers: `http://192.168.0.106:3002` in `EXTRA_CORS_ORIGINS`, the old CRA build in `backend/static/`, the orphaned preview `DATABASE_URI`.
+- Stale leftovers: `http://192.168.0.106:3002` in `EXTRA_CORS_ORIGINS`, the orphaned preview `DATABASE_URI`.
 - Shutting down the old Render services and Aiven database happens in the owner's own dashboards.
