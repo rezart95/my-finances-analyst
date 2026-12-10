@@ -59,6 +59,16 @@ MAX_FILE_SIZE_MB: int = int(os.getenv("MAX_FILE_SIZE_MB", "10"))
 # visible to nobody. On startup they are assigned to this Google account email.
 LEGACY_DATA_OWNER_EMAIL: str = os.getenv("LEGACY_DATA_OWNER_EMAIL", "").strip().lower()
 
+# Who may write to the database (save transactions, re-categorise). Anyone can
+# sign in and try reading a statement, but only these accounts can store data,
+# so visitors never end up in the owner's analysis. Comma-separated; defaults to
+# LEGACY_DATA_OWNER_EMAIL. Empty means nobody can write.
+WRITE_ALLOWED_EMAILS: set[str] = {
+    value.strip().lower()
+    for value in os.getenv("WRITE_ALLOWED_EMAILS", LEGACY_DATA_OWNER_EMAIL).split(",")
+    if value.strip()
+}
+
 # Beneficiary strings of the owner's own accounts (comma-separated): an
 # "INTERNAL TRANSFER IN" from one of them is categorised as "Incoming Payment".
 # Kept out of the code because these strings contain a home address.

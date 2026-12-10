@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from ..models.database import SessionLocal
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_categorizer import TransactionCategorizer
-from ..routers.auth_dependencies import get_current_active_user
+from ..routers.auth_dependencies import get_current_active_user, require_writer
 from ..routers.auth_models import User
 
 # Configure logging
@@ -89,7 +89,7 @@ async def get_curated_transactions(
 
 @router.post("/categorize", summary="Trigger transaction categorization")
 async def trigger_categorization(
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_writer),
     db: Session = Depends(get_db)
 ) -> Dict[str, str]:
     """
@@ -120,7 +120,7 @@ async def trigger_categorization(
 
 @router.post("/recategorize", summary="Re-categorize all transactions")
 async def trigger_recategorization(
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_writer),
     db: Session = Depends(get_db)
 ) -> Dict[str, str]:
     """

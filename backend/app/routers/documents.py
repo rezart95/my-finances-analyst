@@ -19,7 +19,7 @@ from ..models.api_models import ProcessingStatus, ProcessingResponse
 from ..services.document_processor import DocumentProcessor
 from ..services.user_files import user_files_dir
 from ..services.transaction_curator import curate_transactions
-from ..routers.auth_dependencies import get_current_active_user
+from ..routers.auth_dependencies import get_current_active_user, require_writer
 from ..routers.auth_models import User
 
 # Configure logging
@@ -233,7 +233,7 @@ async def get_all_processing_statuses(
 async def delete_processing_status(
     processing_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(require_writer)
 ) -> Dict[str, str]:
     """
     Delete a processing status record.

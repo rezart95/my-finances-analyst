@@ -19,7 +19,7 @@ from ..models.transaction_raw import MillenniumTransactionRaw
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_curator import curate_transactions
 from ..services.user_files import resolve_user_file
-from ..routers.auth_dependencies import get_current_active_user
+from ..routers.auth_dependencies import get_current_active_user, require_writer
 from ..routers.auth_models import User
 
 # Configure logging
@@ -86,7 +86,7 @@ async def get_table(
 @router.post("/save-table", summary="Save edited table to database")
 async def save_table(
     payload: dict = Body(...),
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_writer),
     db: Session = Depends(get_db)
 ) -> Dict[str, str]:
     """

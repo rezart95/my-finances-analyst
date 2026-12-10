@@ -12,6 +12,8 @@ from datetime import timedelta
 
 from .auth_models import GoogleLoginRequest
 from .auth_utils import create_access_token
+from .auth_dependencies import can_write
+from .auth_models import User
 from ..config import GOOGLE_CLIENT_ID, ACCESS_TOKEN_EXPIRE_MINUTES
 
 # Configure logging
@@ -105,7 +107,8 @@ async def google_login(request: GoogleLoginRequest):
         "user": {
             "name": user_name,
             "email": user_email,
-            "picture": user_picture
+            "picture": user_picture,
+            "can_save": can_write(User(username=user_email)),
         }
     }
 

@@ -10,6 +10,7 @@ Releases before 1.0.0 were not versioned.
 
 ### Security
 - Each user now sees only their own transactions. Before, any signed-in Google account could read, add to and re-categorise every transaction in the database. Rows saved before this release are assigned to the owner set in `LEGACY_DATA_OWNER_EMAIL`.
+- Visitors can sign in and read a statement, but only accounts in `WRITE_ALLOWED_EMAILS` (by default the owner) can save transactions or re-categorise them; the API refuses everyone else, so no visitor data reaches the database.
 - CSV exports are stored per user and can only be downloaded or opened by the user who created them.
 - Removed the unused username and password sign-in, including an endpoint that let anyone create an account without signing in.
 - Sign-in now also requires Google to report the email as verified.

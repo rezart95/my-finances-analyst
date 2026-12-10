@@ -50,6 +50,8 @@ Google is the only working sign-in. The browser gets a Google ID token with Goog
 
 Every transaction row carries `user_email`, and every read and write filters on the signed-in user's email: a user sees and changes only what they saved. The table-save endpoint sets the owner from the token and ignores any `user_email` column a client sends. The curator matches raw to curated rows by position within one user's rows. CSV exports go to `saved_files/<sha256 of the email>/`, and the download and table endpoints only open plain `*.csv` names inside the caller's folder (`services/user_files.py`). Rows saved before v1.1.0 are assigned at startup to `LEGACY_DATA_OWNER_EMAIL`; rows with no owner are visible to nobody.
 
+Writing is narrower than signing in: only emails in `WRITE_ALLOWED_EMAILS` (default: `LEGACY_DATA_OWNER_EMAIL`) can save or re-categorise (`require_writer` in `routers/auth_dependencies.py`). Visitors can upload and read a statement, which never touches the database, but cannot store anything. The sign-in response carries `user.can_save`.
+
 ## How frontend and backend talk
 
 Cross-origin REST calls. `frontend/src/services/api.js` uses `${REACT_APP_API_URL}/api` as its base URL, so in production every call goes from `my.fiscalmanager.uk` to `my-api.fiscalmanager.uk` and depends on the backend's CORS list: the defaults hardcoded in `backend/app/config.py` plus the comma-separated `EXTRA_CORS_ORIGINS` variable.
