@@ -56,7 +56,7 @@ Before any infrastructure work read `developers_guide/OPERATIONS_RUNBOOK.md` (ve
 ## Open items
 
 - `my-finances-db` has **no backup schedule**.
-- The database root password was in git history (migration scripts removed 2026-11-24): rotate it.
+- Secrets leaked in the old git history (Azure key, Google client secret, LlamaCloud key, Aiven and MySQL passwords): rotate them. On 2026-12-10 the repo was recreated with cleaned history (gitleaks: 0 findings); the original lives on as the private `rezart95/my-finances-analyst-archive` and must never be made public.
 - Confirm `https://my.fiscalmanager.uk` is an authorised JavaScript origin of the Google OAuth client (not checkable from here).
 - Stale leftovers: `http://192.168.0.106:3002` in `EXTRA_CORS_ORIGINS`, the orphaned preview `DATABASE_URI`.
 - Shutting down the old Render services and Aiven database happens in the owner's own dashboards.
