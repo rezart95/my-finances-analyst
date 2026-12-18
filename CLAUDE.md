@@ -18,7 +18,7 @@ The repo has only `main`. **Pushing does not deploy**: deploys are started by ha
 
 ## Architecture
 
-- **backend/**: FastAPI (`app.main:app`), SQLAlchemy over MySQL (`mysql-connector-python`). Routers under `/api`: Google sign-in (ID-token verification, not redirect-based), documents (Azure Document Intelligence extraction), transactions, files (CSV export and table editing), progress, health (`GET /api/health/`).
+- **backend/**: FastAPI (`app.main:app`), SQLAlchemy over MySQL (`mysql-connector-python`). Routers under `/api`: Google sign-in (ID-token verification, not redirect-based), documents (Azure Document Intelligence extraction), transactions, files (CSV export, table editing, owner-only save), health (`GET /api/health/`). Uploads take 2 files at a time (limits in `routers/documents.py`, mirrored in the frontend upload hook); visitors may read 10 files a day.
   - `app/config.py`: every env-var-driven setting; loads the repo-root `.env`.
   - `app/models/database.py`: lazy SQLAlchemy engine (`DATABASE_URI`), `get_engine()` / `get_db()`.
   - Google is the only sign-in (the password routers were removed in v1.1.0). No sign-in allowlist (owner decision), so data is per user: every transaction row has `user_email` and every query filters on it, and only `WRITE_ALLOWED_EMAILS` (default: the owner) can save or re-categorise, so visitors can try reading a statement but never store data; exports live in per-user folders (`services/user_files.py`). Schema changes run idempotently at startup (`app/models/migrations.py`).
@@ -35,7 +35,7 @@ cd backend && uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 cd frontend && npm install && npm start
 ```
 
-Environment variables and the Google sign-in origin trap: `developers_guide/LOCAL_DEVELOPMENT.md`. There is no automated test suite; run `npm run build` before pushing frontend changes.
+Environment variables and the Google sign-in origin trap: `developers_guide/LOCAL_DEVELOPMENT.md`. Backend tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest tests` (in-memory SQLite). The frontend has none; run `npm run build` before pushing frontend changes.
 
 ## Deployment (Coolify)
 
@@ -49,7 +49,7 @@ The owner's Coolify instance on a repurposed laptop running Linux on the home LA
 | App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile, base directory `/frontend`, nginx on 80, `https://my.fiscalmanager.uk` |
 | GitHub App connection | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | installed on `rezart95/my-finances-analyst`; source for both apps, but pushes do not trigger deploys |
 
-Env vars are set in Coolify (values only there, in the local `.env` and in the local blueprint): `DATABASE_URI`, `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `OPENAI_API_KEY` (optional), `SECRET_KEY` (required, 32+ chars), `LEGACY_DATA_OWNER_EMAIL`, `WRITE_ALLOWED_EMAILS` (optional), `OWN_ACCOUNT_BENEFICIARIES`, `EXTRA_CORS_ORIGINS`, `LLAMA_CLOUD_API_KEY` (unused). Frontend build-time: `REACT_APP_API_URL`, `REACT_APP_GOOGLE_CLIENT_ID`.
+Env vars are set in Coolify (values only there, in the local `.env` and in the local blueprint): `DATABASE_URI`, `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (unused), `OPENAI_API_KEY` (optional), `SECRET_KEY` (required, 32+ chars), `LEGACY_DATA_OWNER_EMAIL`, `WRITE_ALLOWED_EMAILS` (optional), `OWN_ACCOUNT_BENEFICIARIES`, `EXTRA_CORS_ORIGINS`, `LLAMA_CLOUD_API_KEY` (unused). Frontend build-time: `REACT_APP_API_URL`, `REACT_APP_GOOGLE_CLIENT_ID`.
 
 Before any infrastructure work read `developers_guide/OPERATIONS_RUNBOOK.md` (verifying the apps, reaching the database through Coolify `run_once`, the infrastructure traps: `curl` needed in images for health checks, `mysqlclient` build tools, Coolify MySQL provisioning sometimes skipping the app user, `sslip.io` unreachable from the home LAN) and, for exact values, `developers_guide/DEPLOYMENT_BLUEPRINT.md`.
 

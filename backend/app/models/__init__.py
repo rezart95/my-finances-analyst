@@ -8,7 +8,7 @@ for API validation.
 from .database import Base, SessionLocal, get_db, get_engine
 from .transaction_raw import MillenniumTransactionRaw
 from .transaction_curated import MillenniumTransactionCurated
-from .api_models import ProcessingStatus, ProcessingResponse, ProgressResponse
+from .api_models import ProcessingStatus, ProcessingResponse
 
 __all__ = [
     "Base",
@@ -19,5 +19,4 @@ __all__ = [
     "MillenniumTransactionCurated",
     "ProcessingStatus",
     "ProcessingResponse",
-    "ProgressResponse",
 ]

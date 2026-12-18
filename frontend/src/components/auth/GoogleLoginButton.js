@@ -112,8 +112,9 @@ const GoogleLoginButton = () => {
       if (data?.access_token) {
         console.log('GoogleLoginButton: Login successful');
         login(data.access_token, { 
-          email: data.email, 
-          name: data.user?.name || data.email 
+          email: data.email,
+          name: data.user?.name || data.email,
+          canSave: Boolean(data.user?.can_save), // the backend enforces this; the flag only enables the Save button
         });
       } else {
         console.warn('GoogleLoginButton: Auth failed - no access_token in response');

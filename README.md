@@ -31,7 +31,7 @@
 
 Bank statements are full of useful information, locked in PDFs nobody reads. Statement Lens turns them into answers:
 
-- **Scan in seconds.** Photograph a statement page with your phone or drop in a batch of PDFs, up to 200 at a time.
+- **Scan in seconds.** Photograph a statement page with your phone or drop in PDFs, two at a time.
 - **Every transaction, read for you.** Date, type, amount and description are pulled off the page, then each transaction is sorted into a category such as Groceries, Transport or Rent.
 - **See your spending.** Clear charts show how your habits, prices and biggest merchants changed over time.
 - **Keep your data.** Review the extracted transactions in a table and download them as a CSV.

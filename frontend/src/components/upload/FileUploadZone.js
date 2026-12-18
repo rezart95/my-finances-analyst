@@ -43,7 +43,7 @@ export default function FileUploadZone({ getRootProps, getInputProps, isDragActi
           </>
         )}
       </p>
-      <p className="text-xs text-ink-500">PDF, JPG, PNG, HEIC or WebP · up to 200 files</p>
+      <p className="text-xs text-ink-500">PDF, JPG, PNG or HEIC · up to 2 files at a time</p>
     </div>
   );
 }

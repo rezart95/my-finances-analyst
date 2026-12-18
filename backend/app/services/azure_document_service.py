@@ -80,25 +80,17 @@ class AzureDocumentService:
         self.last_call_time = 0
 
     
-    async def extract_transactions_async(self, file_path: str = None, file_bytes: bytes = None, sync: bool = False, filename: str = None) -> list:
+    async def extract_transactions_async(self, file_bytes: bytes, filename: str = None) -> list:
         """
-        Extract transactions from a document.
+        Extract transactions from a document, rate-limited across all requests.
 
         Args:
-            file_path: Path to the PDF file to analyze (optional if file_bytes provided).
-            file_bytes: Raw bytes of the PDF file (optional if file_path provided).
-            sync: If True, run synchronously.
+            file_bytes: Raw bytes of the PDF file.
             filename: Original filename for better logging.
 
         Returns:
             List of dictionaries representing extracted transactions.
         """
-        if not file_path and not file_bytes:
-            raise ValueError("Either file_path or file_bytes must be provided")
-            
-        if sync:
-            return self._extract_transactions_sync(file_path, file_bytes, filename)
-        
         async with self.semaphore:
             # Enforce rate limit
             elapsed = time.time() - self.last_call_time
@@ -107,17 +99,16 @@ class AzureDocumentService:
             self.last_call_time = time.time()
             
             loop = asyncio.get_event_loop()
-            return await loop.run_in_executor(self.executor, self._extract_transactions_sync, file_path, file_bytes, filename)
+            return await loop.run_in_executor(self.executor, self._extract_transactions_sync, file_bytes, filename)
 
     
 
-    def _extract_transactions_sync(self, file_path: str = None, file_bytes: bytes = None, filename: str = None) -> list:
+    def _extract_transactions_sync(self, file_bytes: bytes, filename: str = None) -> list:
         """
         Core synchronous extraction logic.
 
         Args:
-            file_path: Path to the PDF file (optional if file_bytes provided).
-            file_bytes: Raw bytes of the PDF file (optional if file_path provided).
+            file_bytes: Raw bytes of the PDF file.
 
         Returns:
             List of transaction dictionaries.
@@ -126,14 +117,8 @@ class AzureDocumentService:
         start_time = time.time()
 
         try:
-            if file_bytes:
-                # Use bytes directly
-                poller = self.client.begin_analyze_document("prebuilt-layout", file_bytes)
-            else:
-                # Use file path
-                with open(file_path, "rb") as document_file:
-                    poller = self.client.begin_analyze_document("prebuilt-layout", document_file)
-                    
+            poller = self.client.begin_analyze_document("prebuilt-layout", file_bytes)
+
             # Display filename if available, otherwise show generic message
             file_display = f" for {filename}" if filename else ""
             print(f"⏳ [API Call #{api_call_counter + 1}] Waiting for Azure analysis{file_display}...")

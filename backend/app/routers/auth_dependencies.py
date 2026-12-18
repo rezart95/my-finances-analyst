@@ -36,19 +36,12 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     return User(username=email.strip().lower())
 
 
-async def get_current_active_user(current_user: User = Depends(get_current_user)) -> User:
-    """Get current active user."""
-    if current_user.disabled:
-        raise HTTPException(status_code=400, detail="Inactive user")
-    return current_user
-
-
 def can_write(user: User) -> bool:
     """Whether this user may store data (see WRITE_ALLOWED_EMAILS)."""
     return user.username in WRITE_ALLOWED_EMAILS
 
 
-async def require_writer(current_user: User = Depends(get_current_active_user)) -> User:
+async def require_writer(current_user: User = Depends(get_current_user)) -> User:
     """Allow the request only for accounts on the write allowlist."""
     if not can_write(current_user):
         raise HTTPException(

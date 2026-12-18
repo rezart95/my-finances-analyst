@@ -7,19 +7,19 @@ and saving edited table data to the database.
 import logging
 import re
 from pathlib import Path
-from typing import Dict, Any, List, Generator
+from typing import Dict, Any
 
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Depends, Body
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
-from ..models.database import SessionLocal
+from ..models.database import get_db
 from ..models.transaction_raw import MillenniumTransactionRaw
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_curator import curate_transactions
 from ..services.user_files import resolve_user_file
-from ..routers.auth_dependencies import get_current_active_user, require_writer
+from ..routers.auth_dependencies import get_current_user, require_writer
 from ..routers.auth_models import User
 
 # Configure logging
@@ -31,18 +31,10 @@ router = APIRouter(
     responses={404: {"description": "Not found"}},
 )
 
-def get_db() -> Generator[Session, None, None]:
-    """Dependency to get database session."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
 @router.get("/download/{filename}", summary="Download processed CSV file")
-async def download_file(
+def download_file(
     filename: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_user)
 ):
     """
     Download one of the signed-in user's processed CSV files.
@@ -58,9 +50,9 @@ async def download_file(
     return FileResponse(path=file_path, filename=filename, media_type='text/csv')
 
 @router.get("/table/{filename}", summary="Get CSV file as JSON table")
-async def get_table(
+def get_table(
     filename: str,
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_user)
 ) -> Dict[str, Any]:
     """
     Get one of the signed-in user's CSV files as a JSON table.
@@ -84,7 +76,7 @@ async def get_table(
     }
 
 @router.post("/save-table", summary="Save edited table to database")
-async def save_table(
+def save_table(
     payload: dict = Body(...),
     current_user: User = Depends(require_writer),
     db: Session = Depends(get_db)

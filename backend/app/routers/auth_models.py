@@ -10,7 +10,6 @@ from pydantic import BaseModel
 class User(BaseModel):
     """The signed-in user. username is the Google account email, lowercased."""
     username: str
-    disabled: bool = False
 
 
 class GoogleLoginRequest(BaseModel):

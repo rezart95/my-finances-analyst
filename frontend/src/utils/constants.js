@@ -51,7 +51,6 @@ export const getApiBaseUrl = () => {
   return '/api';
 };
 
-export const API_BASE_URL = getApiBaseUrl();
 
 // Analysis configuration
 export const ANALYSIS_CONFIG = {

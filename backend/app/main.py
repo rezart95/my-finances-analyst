@@ -7,10 +7,7 @@ includes routers for various API endpoints.
 """
 
 import os
-import sys
 import logging
-from pathlib import Path
-from datetime import datetime
 from contextlib import asynccontextmanager
 
 # Configure logging before any other imports
@@ -24,10 +21,9 @@ logger = logging.getLogger(__name__)
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from .routers import documents, health, transactions, files, progress
+from .routers import documents, health, transactions, files
 from .routers.auth_google import router as google_router
 from .models.database import get_engine
 from .models.migrations import ensure_user_email_columns
@@ -64,9 +60,6 @@ async def lifespan(app: FastAPI):
         else:
             logger.warning("⚠️ Azure Document Intelligence not configured")
 
-        # Mount static files
-        mount_static_files()
-
         logger.info("✅ Startup complete!")
         
         yield
@@ -99,45 +92,11 @@ app.include_router(documents.router, prefix="/api")
 app.include_router(health.router, prefix="/api")
 app.include_router(transactions.router, prefix="/api")
 app.include_router(files.router, prefix="/api")
-app.include_router(progress.router, prefix="/api")
 
-# Mount static files for React frontend
-def mount_static_files():
-    """Mount static files for the React frontend."""
-    try:
-        static_dir = Path(__file__).parent.parent / "static"
-        
-        if static_dir.exists() and static_dir.is_dir():
-            app.mount("/", StaticFiles(directory=str(static_dir), html=True), name="static")
-            logger.info("✅ Static files mounted")
-            return True
-        else:
-            logger.warning("⚠️ Static directory not found")
-            
-            # Create a simple fallback route for root
-            @app.get("/")
-            async def read_root():
-                return {
-                    "message": "Bank Statement Processor API",
-                    "docs": "/docs",
-                    "health": "/api/health",
-                    "static_files_mounted": False
-                }
-            return False
-            
-    except Exception as e:
-        logger.error(f"❌ Error mounting static files: {e}")
-        
-        # Create a fallback route with error info
-        @app.get("/")
-        async def read_root():
-            return {
-                "message": "Bank Statement Processor API",
-                "docs": "/docs", 
-                "health": "/api/health",
-                "static_mounting_error": str(e)
-            }
-        return False
+@app.get("/")
+def read_root():
+    """The frontend is served separately; the API root just points at the docs."""
+    return {"message": "Statement Lens API", "docs": "/docs", "health": "/api/health"}
 
 
 # For development and debugging

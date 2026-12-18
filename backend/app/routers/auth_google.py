@@ -67,7 +67,7 @@ def verify_google_token(id_token: str) -> Optional[Dict[str, Any]]:
 
 
 @router.post("/google", summary="Google OAuth login")
-async def google_login(request: GoogleLoginRequest):
+def google_login(request: GoogleLoginRequest):
     """
     Authenticate user with Google OAuth and return JWT token.
 
@@ -114,7 +114,7 @@ async def google_login(request: GoogleLoginRequest):
 
 
 @router.get("/google-client-config", summary="Get Google OAuth configuration")
-async def get_google_client_config() -> Dict[str, str]:
+def get_google_client_config() -> Dict[str, str]:
     """
     Get Google OAuth client configuration for frontend.
 

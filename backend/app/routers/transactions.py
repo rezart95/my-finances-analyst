@@ -5,15 +5,15 @@ This module provides endpoints for managing, categorizing, and retrieving
 transaction data from the curated database.
 """
 import logging
-from typing import List, Dict, Any, Generator
+from typing import List, Dict, Any
 
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 
-from ..models.database import SessionLocal
+from ..models.database import get_db
 from ..models.transaction_curated import MillenniumTransactionCurated
 from ..services.transaction_categorizer import TransactionCategorizer
-from ..routers.auth_dependencies import get_current_active_user, require_writer
+from ..routers.auth_dependencies import get_current_user, require_writer
 from ..routers.auth_models import User
 
 # Configure logging
@@ -25,17 +25,9 @@ router = APIRouter(
     responses={404: {"description": "Not found"}},
 )
 
-def get_db() -> Generator[Session, None, None]:
-    """Dependency to get database session."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
 @router.get("/curated", summary="Get all curated transactions")
-async def get_curated_transactions(
-    current_user: User = Depends(get_current_active_user),
+def get_curated_transactions(
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ) -> List[Dict[str, Any]]:
     """
@@ -88,7 +80,7 @@ async def get_curated_transactions(
         raise HTTPException(status_code=500, detail="Failed to retrieve transactions")
 
 @router.post("/categorize", summary="Trigger transaction categorization")
-async def trigger_categorization(
+def trigger_categorization(
     current_user: User = Depends(require_writer),
     db: Session = Depends(get_db)
 ) -> Dict[str, str]:
@@ -118,37 +110,9 @@ async def trigger_categorization(
         logger.error(f"Categorization failed: {e}")
         raise HTTPException(status_code=500, detail="Categorization failed")
 
-@router.post("/recategorize", summary="Re-categorize all transactions")
-async def trigger_recategorization(
-    current_user: User = Depends(require_writer),
-    db: Session = Depends(get_db)
-) -> Dict[str, str]:
-    """
-    Re-categorize all transactions with updated logic.
-
-    Args:
-        current_user: Current authenticated user
-        db: Database session
-
-    Returns:
-        Success message
-    """
-    try:
-        categorizer = TransactionCategorizer()
-        
-        # Re-categorize this user's transactions with updated logic
-        categorizer.recategorize_transactions(db, use_full_logic=True, user_email=current_user.username)
-
-        logger.info(f"Transaction re-categorization triggered by user {current_user.username}")
-        return {"status": "success", "message": "Transactions re-categorized successfully"}
-        
-    except Exception as e:
-        logger.error(f"Re-categorization failed: {e}")
-        raise HTTPException(status_code=500, detail="Re-categorization failed")
-
 @router.get("/categories", summary="Get all available categories")
-async def get_categories(
-    current_user: User = Depends(get_current_active_user)
+def get_categories(
+    current_user: User = Depends(get_current_user)
 ) -> Dict[str, List[str]]:
     """
     Get all available transaction categories.

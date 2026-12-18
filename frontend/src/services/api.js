@@ -5,17 +5,11 @@
  */
 
 import axios from 'axios';
-import { API_BASE_URL } from '../utils/constants';
+import { getApiBaseUrl } from '../utils/constants';
 
-/**
- * Creates an axios instance with default configuration
- */
-// Build base URL: prefer REACT_APP_API_URL (the backend root) and append /api,
-// otherwise fall back to the in-repo API_BASE_URL which already resolves to '/api' for production.
-const rawApiRoot = process.env.REACT_APP_API_URL || '';
-const resolvedBaseURL = rawApiRoot
-  ? `${rawApiRoot.replace(/\/$/, '')}/api`
-  : API_BASE_URL;
+// getApiBaseUrl() is the backend root (REACT_APP_API_URL, or localhost:8001 in development, or '/api');
+// strip any trailing /api so the API prefix is added exactly once.
+const resolvedBaseURL = `${getApiBaseUrl().replace(/\/(api)?\/?$/, '')}/api`;
 
 const api = axios.create({
   baseURL: resolvedBaseURL,
@@ -61,139 +55,5 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
-/**
- * Transaction API endpoints
- */
-export const transactionAPI = {
-  /**
-   * Fetches all curated transactions
-   * @param {string} token - Authentication token
-   * @returns {Promise<Array>} Array of transaction objects
-   */
-  async getCuratedTransactions(token) {
-    try {
-      const response = await api.get('/transactions/curated', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      return response.data;
-    } catch (error) {
-      throw new Error(
-        error.response?.data?.detail || 'Failed to fetch transaction data'
-      );
-    }
-  },
-
-  /**
-   * Triggers transaction categorization
-   * @param {string} token - Authentication token
-   * @returns {Promise<Object>} Success response
-   */
-  async triggerCategorization(token) {
-    try {
-      const response = await api.post('/transactions/categorize', {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      return response.data;
-    } catch (error) {
-      throw new Error(
-        error.response?.data?.detail || 'Failed to trigger categorization'
-      );
-    }
-  }
-};
-
-/**
- * Document processing API endpoints
- */
-export const documentAPI = {
-  /**
-   * Uploads and processes documents
-   * @param {FileList} files - Files to upload
-   * @param {string} token - Authentication token
-   * @param {Function} onUploadProgress - Progress callback
-   * @returns {Promise<Object>} Processing result
-   */
-  async uploadDocuments(files, token, onUploadProgress) {
-    const formData = new FormData();
-    Array.from(files).forEach(file => formData.append('files', file));
-
-    try {
-      const response = await api.post('/documents/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${token}`
-        },
-        onUploadProgress
-      });
-      return response.data;
-    } catch (error) {
-      throw new Error(
-        error.response?.data?.detail || 'Document processing failed'
-      );
-    }
-  }
-};
-
-/**
- * File management API endpoints
- */
-export const fileAPI = {
-  /**
-   * Downloads a processed CSV file
-   * @param {string} filename - Name of the file to download
-   * @param {string} token - Authentication token
-   * @returns {Promise<Blob>} File blob
-   */
-  async downloadFile(filename, token) {
-    try {
-      const response = await api.get(`/files/download/${filename}`, {
-        responseType: 'blob',
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      return response.data;
-    } catch (error) {
-      throw new Error('Download failed');
-    }
-  },
-
-  /**
-   * Gets CSV file content as table data
-   * @param {string} filename - Name of the CSV file
-   * @param {string} token - Authentication token
-   * @returns {Promise<Object>} Table data with columns and rows
-   */
-  async getTableData(filename, token) {
-    try {
-      const response = await api.get(`/files/table/${filename}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      return response.data;
-    } catch (error) {
-      throw new Error('Failed to load table data');
-    }
-  },
-
-  /**
-   * Saves table data to database
-   * @param {Array} tableData - Array of row objects
-   * @param {string} token - Authentication token
-   * @returns {Promise<Object>} Save result
-   */
-  async saveTableData(tableData, token) {
-    try {
-      const response = await api.post('/files/save-table', {
-        table_data: tableData
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      return response.data;
-    } catch (error) {
-      throw new Error(
-        error.response?.data?.detail || 'Failed to save table data'
-      );
-    }
-  }
-};
 
 export default api;

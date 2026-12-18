@@ -224,6 +224,8 @@ def curate_transactions(db: Session, user_email: str):
 
     Raw and curated rows are matched by position within the user's own rows (ordered
     by id), so each user's raw table is curated independently of everyone else's.
+    shortcut: pairing by position breaks if a raw row is deleted or two saves run at once; store the raw id on
+    each curated row (a schema migration, so take a database backup first) once more than one account saves.
     No duplicate detection is performed since legitimate duplicate transactions can occur.
     """
     try:

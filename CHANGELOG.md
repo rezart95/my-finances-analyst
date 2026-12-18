@@ -6,6 +6,25 @@ Releases before 1.0.0 were not versioned.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
+### Fixed
+- Uploading three or more files, or a WebP image, no longer fails: the Scan screen now offers what the server reads (two files at a time; PDF, JPG, PNG, BMP, TIFF, HEIC).
+- The first request after a quiet night no longer fails: idle database connections are checked before reuse.
+- AI categorisation is now told which categories exist, so it can pick one instead of falling back to Other.
+- An expired sign-in during a scan now returns to the sign-in page instead of showing an error.
+
+### Added
+- The owner can save extracted transactions from the Scan screen; the dashboard reloads with them. Everyone else still sees saving turned off.
+- Visitors can read 10 files a day, so one account cannot use up the monthly Azure quota.
+- Backend tests for per-user data, file access, saving, curation and the visitor allowance.
+
+### Changed
+- Requests that wait on Google or the database no longer hold up other requests.
+
+### Removed
+- The unused progress, processing-status and re-categorise endpoints, unused settings and frontend helpers.
+
 ## [1.1.1] - 2026-12-10
 
 ### Security

@@ -11,14 +11,13 @@ The backend reads a `.env` file at the **repo root** (`backend/app/config.py` lo
 | `DATABASE_URI` | everything | `mysql+mysqlconnector://user:password@host:3306/dbname` |
 | `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY` | reading statements | The Azure resource that extracts transactions. |
 | `GOOGLE_CLIENT_ID` | sign-in | Must match the frontend's `REACT_APP_GOOGLE_CLIENT_ID`. |
-| `GOOGLE_CLIENT_SECRET` | nothing today | Set in production but unused by the ID-token flow. |
+| `GOOGLE_CLIENT_SECRET` | nothing | Set in production but read by no code; safe to remove. |
 | `SECRET_KEY` | everything | Signs the backend's JWTs. Required, at least 32 characters: the backend refuses to start without it. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`. |
 | `LEGACY_DATA_OWNER_EMAIL` | data from before v1.1.0 | Google account email that owns transaction rows saved before rows carried an owner. On startup such rows are assigned to it; without it they stay hidden from everyone. |
 | `WRITE_ALLOWED_EMAILS` | saving | Comma-separated Google emails allowed to save or re-categorise transactions. Defaults to `LEGACY_DATA_OWNER_EMAIL`; everyone else gets 403. |
 | `OWN_ACCOUNT_BENEFICIARIES` | optional | Comma-separated beneficiary strings of your own accounts; an `INTERNAL TRANSFER IN` from one of them is categorised as Incoming Payment. Kept out of the code because they contain an address. |
 | `OPENAI_API_KEY` | optional | Categorisation help for hard cases; without it categorisation is rule-based only. |
 | `EXTRA_CORS_ORIGINS` | optional | Comma-separated origins added to the CORS defaults (`localhost:3000` and `127.0.0.1:3000` are already allowed). |
-| `MAX_FILES_PER_UPLOAD`, `MAX_FILE_SIZE_MB`, `DEBUG`, `LOG_LEVEL`, `DB_POOL_SIZE`, `DB_MAX_OVERFLOW` | optional | Limits and tuning, with defaults in `config.py`. |
 | `LLAMA_CLOUD_API_KEY` | nothing | Legacy; not read by the code. |
 
 The production values live in Coolify and in `DEPLOYMENT_BLUEPRINT.md` (local only).
@@ -63,4 +62,10 @@ Google Identity Services only works on origins listed under **Authorised JavaScr
 
 ## Tests
 
-There is no automated test suite. `backend/app/scripts/test_categorizer.py` is a manual script, and `npm test` is CRA's unused default. Before a release, build the frontend (`npm run build`) to catch compile errors, and check the affected screens by hand.
+`backend/tests/` holds the tests for the code that keeps data private and correct: file-path checks, per-user filtering, saving, curation, the visitor reading allowance and the AI prompt. They run on in-memory SQLite, with no MySQL, Azure or OpenAI:
+
+```sh
+cd backend && pip install -r requirements-dev.txt && python -m pytest tests
+```
+
+The frontend has no tests (`npm test` is CRA's unused default; `backend/app/scripts/test_categorizer.py` is a manual script). Before a release, build the frontend (`npm run build`) to catch compile errors, and check the affected screens by hand. The upload limits (2 files, the allowed formats) live in `backend/app/routers/documents.py` and are mirrored in `frontend/src/components/upload/useDocumentUpload.js`: change both together.

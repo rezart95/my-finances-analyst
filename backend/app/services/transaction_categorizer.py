@@ -204,7 +204,8 @@ class TransactionCategorizer:
             categories = list(self.category_mappings.keys())
 
             prompt = f"""
-            Categorize this bank transaction description into one of these categories based on your actual transaction
+            Categorize this bank transaction description into exactly one of these categories:
+            {", ".join(categories)}
 
             Transaction Description: "{description}"
             Transaction Type: "{transaction_type or 'Unknown'}"

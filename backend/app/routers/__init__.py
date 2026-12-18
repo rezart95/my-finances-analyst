@@ -7,12 +7,10 @@ from .documents import router as documents_router
 from .health import router as health_router
 from .transactions import router as transactions_router
 from .files import router as files_router
-from .progress import router as progress_router
 
 __all__ = [
     "documents_router", 
     "health_router",
     "transactions_router",
-    "files_router", 
-    "progress_router"
+    "files_router",
 ]

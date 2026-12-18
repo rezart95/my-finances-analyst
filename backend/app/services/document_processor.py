@@ -9,6 +9,7 @@ import os
 import time
 import logging
 import pandas as pd
+from functools import lru_cache
 from datetime import datetime
 from pathlib import Path
 
@@ -19,6 +20,12 @@ from .azure_document_service import AzureDocumentService
 from .image_processor import ImageProcessor
 
 logger = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=1)
+def shared_azure_service() -> AzureDocumentService:
+    """One Azure client per process, so its rate limit and thread pool cover every request."""
+    return AzureDocumentService()
 
 class DocumentProcessor:
     """
@@ -36,7 +43,7 @@ class DocumentProcessor:
         Args:
             output_dir: The signed-in user's export folder (see services/user_files.py).
         """
-        self.azure_service = AzureDocumentService()
+        self.azure_service = shared_azure_service()
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.image_processor = ImageProcessor()
@@ -63,35 +70,24 @@ class DocumentProcessor:
                 raise
         return original_filename, file_bytes
 
-    async def process_document(self, file_path: str = None, original_filename: str = None, file_bytes: bytes = None, sync: bool = False) -> dict:
+    async def process_document(self, file_bytes: bytes, original_filename: str = None) -> dict:
         """
         Process a document and extract transactions.
 
         Args:
-            file_path: Path to the PDF file (optional if file_bytes provided).
+            file_bytes: Raw bytes of the PDF or image.
             original_filename: Original file name.
-            file_bytes: Raw bytes of the PDF file (optional if file_path provided).
-            sync: If True, run synchronously; otherwise, asynchronously.
 
         Returns:
             Dict with processing results (transaction count, output file, processing time).
         """
-        if not file_path and not file_bytes:
-            raise ValueError("Either file_path or file_bytes must be provided")
-            
         start_time = time.time()
         
         print(f"Processing document: {original_filename}, size: {len(file_bytes) if file_bytes else 'N/A'} bytes")
         
         original_filename, file_bytes = self._prepare_document_bytes(original_filename, file_bytes)
         
-        if sync:
-            # Synchronous processing
-            transactions = self.azure_service._extract_transactions_sync(file_path, file_bytes, original_filename)
-        else:
-            # Asynchronous processing (default)
-            # For multi-file, call extract_transactions_async concurrently
-            transactions = await self.azure_service.extract_transactions_async(file_path, file_bytes, filename=original_filename)
+        transactions = await self.azure_service.extract_transactions_async(file_bytes, filename=original_filename)
         
         # NOTE: Transactions are NOT automatically saved to database
         # Users must use the Save button in frontend to save to database

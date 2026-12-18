@@ -16,17 +16,15 @@ const STEPS = [
   ['Check', 'Review the extracted table, then download the transactions as a CSV.'],
 ];
 
-export default function DocumentUpload() {
+export default function DocumentUpload({ canSave = false, onSaved }) {
   const {
     files,
     processing,
     result,
     error,
     progress,
-    detailedProgress,
     tableData,
     lastFile,
-    token,
     getRootProps,
     getInputProps,
     isDragActive,
@@ -52,7 +50,7 @@ export default function DocumentUpload() {
           <CameraCapture onCapture={onDrop} />
           <FileUploadZone getRootProps={getRootProps} getInputProps={getInputProps} isDragActive={isDragActive} filesCount={n} />
           <SelectedFilesList files={files} />
-          {processing && <ProcessingProgress progress={progress} detailedProgress={detailedProgress} filesCount={n} />}
+          {processing && <ProcessingProgress progress={progress} filesCount={n} />}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <button type="button" onClick={processDocument} disabled={!n || processing} className={`${btnPrimary} sm:min-w-[12rem]`}>
@@ -89,7 +87,7 @@ export default function DocumentUpload() {
         </aside>
       </div>
 
-      {tableData && <ResultTable columns={tableData.columns} rows={tableData.rows} filename={lastFile} token={token} />}
+      {tableData && <ResultTable columns={tableData.columns} rows={tableData.rows} filename={lastFile} canSave={canSave} onSaved={onSaved} />}
     </div>
   );
 }

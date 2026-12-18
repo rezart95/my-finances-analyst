@@ -12,7 +12,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
-from ..models.database import SessionLocal
+from ..models.database import get_db
 from ..models.transaction_curated import MillenniumTransactionCurated
 
 # Configure logging
@@ -23,14 +23,6 @@ router = APIRouter(
     tags=["health"],
     responses={404: {"description": "Not found"}},
 )
-
-def get_db() -> Session:
-    """Dependency to get database session."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 @router.get("/", summary="Basic health check")
 async def health_check() -> Dict[str, Any]:
@@ -47,7 +39,7 @@ async def health_check() -> Dict[str, Any]:
     }
 
 @router.get("/detailed", summary="Detailed health check")
-async def detailed_health_check(db: Session = Depends(get_db)) -> Dict[str, Any]:
+def detailed_health_check(db: Session = Depends(get_db)) -> Dict[str, Any]:
     """
     Detailed health check including database connectivity.
 
@@ -96,7 +88,7 @@ async def detailed_health_check(db: Session = Depends(get_db)) -> Dict[str, Any]
     return health_status
 
 @router.get("/ready", summary="Readiness check")
-async def readiness_check(db: Session = Depends(get_db)) -> Dict[str, Any]:
+def readiness_check(db: Session = Depends(get_db)) -> Dict[str, Any]:
     """
     Readiness check to determine if the service is ready to accept traffic.
 

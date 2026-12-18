@@ -45,7 +45,8 @@ def get_engine():
     """
     global _engine
     if _engine is None:
-        _engine = create_engine(DATABASE_URI, echo=False)
+        # pool_pre_ping: MySQL drops connections idle past wait_timeout (8 h); test each one before reuse.
+        _engine = create_engine(DATABASE_URI, echo=False, pool_pre_ping=True)
         SessionLocal.configure(bind=_engine)
     return _engine
 
@@ -59,7 +60,8 @@ def get_db():
         
     Automatically closes the session after use
     """
-    db = SessionLocal
+    get_engine()  # binds SessionLocal on first use
+    db = SessionLocal()
     try:
         yield db
     finally:

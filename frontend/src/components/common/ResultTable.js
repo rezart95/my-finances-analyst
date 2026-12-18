@@ -1,20 +1,34 @@
 import React, { useEffect, useState } from 'react';
+import api from '../../services/api';
 import { btnPrimary } from '../ui/buttons';
 
 /**
  * The extracted transactions as an editable ledger. Any cell can be
- * corrected in place. Saving back to the database is turned off in this
- * deployment, and the control says so instead of failing silently.
+ * corrected in place. Only accounts allowed to store data (canSave, enforced
+ * again by the backend) can save; everyone else sees why the control is off.
  */
-export default function ResultTable({ columns, rows: initialRows, filename }) {
+export default function ResultTable({ columns, rows: initialRows, filename, canSave = false, onSaved }) {
   const [rows, setRows] = useState(initialRows);
   const [editing, setEditing] = useState({ row: null, col: null });
   const [edited, setEdited] = useState(0);
+  const [save, setSave] = useState({ state: 'idle', message: '' });
 
   useEffect(() => {
     setRows(initialRows);
     setEdited(0);
+    setSave({ state: 'idle', message: '' });
   }, [initialRows]);
+
+  const saveRows = async () => {
+    setSave({ state: 'saving', message: '' });
+    try {
+      await api.post('/files/save-table', { columns, rows });
+      setSave({ state: 'saved', message: `Saved ${rows.length} transactions to your analysis.` });
+      onSaved?.();
+    } catch (err) {
+      setSave({ state: 'error', message: err.response?.data?.detail || 'The transactions could not be saved. Try again.' });
+    }
+  };
 
   const change = (e, r, c) => {
     const value = e.target.value;
@@ -84,11 +98,19 @@ export default function ResultTable({ columns, rows: initialRows, filename }) {
       </div>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-        <button type="button" disabled className={btnPrimary} aria-describedby="save-note">
-          Save to my transactions
+        <button
+          type="button"
+          onClick={saveRows}
+          disabled={!canSave || save.state === 'saving' || save.state === 'saved'}
+          className={btnPrimary}
+          aria-describedby="save-note"
+        >
+          {save.state === 'saving' ? 'Saving…' : 'Save to my transactions'}
         </button>
-        <p id="save-note" className="text-xs text-ink-500">
-          Saving is turned off in this demo{edited > 0 ? '. Your edits stay on this page until you leave it.' : '.'}
+        <p id="save-note" className="text-xs text-ink-500" role={save.state === 'error' ? 'alert' : undefined} aria-live="polite">
+          {canSave
+            ? save.message || 'Saved transactions appear in every analysis.'
+            : `Saving is turned off in this demo${edited > 0 ? '. Your edits stay on this page until you leave it.' : '.'}`}
         </p>
       </div>
     </section>

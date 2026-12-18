@@ -10,7 +10,7 @@ The repo has one branch, `main` (owner decision), and one environment, `producti
 
 Still, `main` is what the next deploy ships, so push only changes that are ready for production, and make every deploy that changes the running apps a versioned release (below). Documentation-only commits need no deploy; list them under `## [Unreleased]` and they ship with the next version.
 
-Before pushing a frontend change, run `npm run build` locally; there is no automated test suite to catch a broken build (see `LOCAL_DEVELOPMENT.md`).
+Before pushing, run the backend tests (`python -m pytest tests` in `backend/`) and, for a frontend change, `npm run build`; the frontend has no tests to catch a broken build (see `LOCAL_DEVELOPMENT.md`).
 
 ## Versioning
 

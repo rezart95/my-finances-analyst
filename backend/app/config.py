@@ -1,24 +1,16 @@
 """
-Configuration settings for the application.
+Settings read from the environment (and the repo-root .env file in development).
 
-This module centralizes all configuration variables, including environment variables,
-constants, and settings used throughout the application.
+DATABASE_URI is read by models/database.py, and the Azure and OpenAI keys by the
+services that use them; this module holds the settings shared across routers.
 """
 
 import os
 from pathlib import Path
-from typing import Optional
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
 load_dotenv(Path(__file__).parent.parent.parent / ".env")
-
-# Database Configuration
-DATABASE_URI: Optional[str] = os.getenv("DATABASE_URI")
-
-# Azure Document Intelligence Configuration
-AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT")
-AZURE_DOCUMENT_INTELLIGENCE_KEY: Optional[str] = os.getenv("AZURE_DOCUMENT_INTELLIGENCE_KEY")
 
 # Authentication Configuration
 # SECRET_KEY signs the app's own JWTs. There is deliberately no default: a known
@@ -33,26 +25,7 @@ ALGORITHM: str = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
 # Google OAuth Configuration
-GOOGLE_CLIENT_ID: Optional[str] = os.getenv("GOOGLE_CLIENT_ID")
-GOOGLE_CLIENT_SECRET: Optional[str] = os.getenv("GOOGLE_CLIENT_SECRET")
-
-# OpenAI Configuration
-OPENAI_API_KEY: Optional[str] = os.getenv("OPENAI_API_KEY")
-
-# Application Settings
-APP_TITLE: str = "Bank Statement Processor"
-APP_VERSION: str = "1.0.0"
-DEBUG_MODE: bool = os.getenv("DEBUG", "false").lower() == "true"
-
-# File Paths
-PROJECT_ROOT: Path = Path(__file__).parent.parent.parent
-BACKEND_DIR: Path = PROJECT_ROOT / "backend"
-STATIC_DIR: Path = BACKEND_DIR / "static"
-SAVED_FILES_DIR: Path = PROJECT_ROOT / "saved_files"
-
-# Processing Limits
-MAX_FILES_PER_UPLOAD: int = int(os.getenv("MAX_FILES_PER_UPLOAD", "2"))
-MAX_FILE_SIZE_MB: int = int(os.getenv("MAX_FILE_SIZE_MB", "10"))
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 
 # Data ownership
 # Rows created before transactions carried an owner have user_email NULL and are
@@ -89,43 +62,3 @@ _extra_cors_origins = [
     if origin.strip()
 ]
 ALLOWED_ORIGINS: list[str] = _default_cors_origins + _extra_cors_origins
-
-# Azure Rate Limits (S0 tier)
-AZURE_RATE_LIMIT_REQUESTS_PER_MINUTE: int = 100
-
-# Database Connection Pool Settings
-DB_POOL_SIZE: int = int(os.getenv("DB_POOL_SIZE", "5"))
-DB_MAX_OVERFLOW: int = int(os.getenv("DB_MAX_OVERFLOW", "10"))
-
-# Logging Configuration
-LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
-LOG_FORMAT: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-
-def validate_configuration() -> None:
-    """
-    Validate that all required configuration is present.
-
-    Raises:
-        ValueError: If required configuration is missing.
-    """
-    required_vars = [
-        ("DATABASE_URI", DATABASE_URI),
-        ("AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT", AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT),
-        ("AZURE_DOCUMENT_INTELLIGENCE_KEY", AZURE_DOCUMENT_INTELLIGENCE_KEY),
-    ]
-
-    missing_vars = [name for name, value in required_vars if not value]
-
-    if missing_vars:
-        raise ValueError(
-            f"Missing required environment variables: {', '.join(missing_vars)}. "
-            "Please set them in your .env file or environment."
-        )
-
-    if GOOGLE_CLIENT_ID:
-        masked_id = GOOGLE_CLIENT_ID[:5] + "..." + GOOGLE_CLIENT_ID[-5:]
-        print(f"✅ Loaded Google Client ID: {masked_id}")
-    else:
-        print("⚠️  WARNING: GOOGLE_CLIENT_ID is not set")
-
-    print("✅ Configuration validation passed")
