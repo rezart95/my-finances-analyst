@@ -37,7 +37,7 @@ For anything longer than 255 characters, write the script into `/tmp` in base64 
 
 ## Known issues
 
-- **Backups are local only.** `my-finances-db` is dumped daily at 03:00 and the last 14 dumps are kept, under `/data/coolify/backups/` on the same server. A dead disk loses both; there is no off-site (S3) copy.
+- **One backup, no schedule.** The data set is closed (no new statements), so the daily backup schedule is disabled. There is one kept dump from 2026-12-20 (taken before the v1.2.1 `raw_id` migration, which re-runs on restore), under `/data/coolify/backups/` on the same server; a dead disk loses both. Re-enable the schedule in Coolify if data starts changing again.
 - **Leaked secrets, history cleaned.** The original repository's history held the Azure key, the Google client secret, the LlamaCloud key, the Aiven password and MySQL root and app passwords, plus real statement data. On 2026-12-10 `rezart95/my-finances-analyst` was recreated from a filtered history that keeps only files that still exist (gitleaks: 0 findings), and the original repository was deleted. Coolify's apps still store the old repository's numeric id (`repository_project_id`); it only matters for push webhooks, which do not deploy here. The leaked credentials still need rotating at their providers.
 - **No preview env vars.** The backend's preview-scope variables were deleted on 2026-12-20; add them before using pull-request previews.
 - **Google sign-in origins** are managed in Google Cloud Console and cannot be checked from here. After any domain change, confirm the new origin is authorised (see `LOCAL_DEVELOPMENT.md`).
