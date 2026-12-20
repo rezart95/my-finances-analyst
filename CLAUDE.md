@@ -55,7 +55,7 @@ Before any infrastructure work read `developers_guide/OPERATIONS_RUNBOOK.md` (ve
 
 ## Open items
 
-- `my-finances-db` holds a closed, finished data set (no new statements are expected), so the daily backup schedule is disabled; one kept dump from 2026-12-20 (taken before the v1.2.1 `raw_id` migration, which re-runs on restore), on the server's own disk only.
+- `my-finances-db` holds a closed, finished data set (no new statements are expected), so it has no backup schedule and no dump on the server. The one copy is a dump from 2026-12-20 (taken before the v1.2.1 `raw_id` migration, which re-runs on restore) kept off the server by the owner.
 - Secrets leaked in the old git history (Azure key, Google client secret, LlamaCloud key, Aiven and MySQL passwords): rotate them. On 2026-12-10 the repo was recreated with cleaned history (gitleaks: 0 findings); the original repository was deleted on 2026-12-10, so the old history no longer exists anywhere.
 - Confirm `https://my.fiscalmanager.uk` is an authorised JavaScript origin of the Google OAuth client (not checkable from here).
 - Shutting down the old Render services and Aiven database happens in the owner's own dashboards.
