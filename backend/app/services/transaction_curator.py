@@ -220,35 +220,22 @@ def clean_description(desc: str) -> str:
 
 def curate_transactions(db: Session, user_email: str):
     """
-    Create MillenniumTransactionCurated records for one user's new raw transactions.
-
-    Raw and curated rows are matched by position within the user's own rows (ordered
-    by id), so each user's raw table is curated independently of everyone else's.
-    shortcut: pairing by position breaks if a raw row is deleted or two saves run at once; store the raw id on
-    each curated row (a schema migration, so take a database backup first) once more than one account saves.
+    Create MillenniumTransactionCurated records for one user's raw transactions that
+    have none yet. Each curated row stores its raw row's id (raw_id, unique), so a raw
+    row is curated exactly once even if two saves run at the same time.
     No duplicate detection is performed since legitimate duplicate transactions can occur.
     """
     try:
-        # Get the count of this user's existing curated and raw transactions
-        curated_count = db.query(MillenniumTransactionCurated).filter(
-            MillenniumTransactionCurated.user_email == user_email
-        ).count()
-        raw_count = db.query(MillenniumTransactionRaw).filter(
-            MillenniumTransactionRaw.user_email == user_email
-        ).count()
-        
-        # If we have more or equal curated transactions, only process newer raw transactions
-        if curated_count >= raw_count:
-            print("All raw transactions have been processed")
-            return
-        
-        # Get raw transactions that haven't been processed yet
-        # We assume that curated transactions are processed in the same order as raw transactions
+        already_curated = db.query(MillenniumTransactionCurated.raw_id).filter(
+            MillenniumTransactionCurated.raw_id.isnot(None)
+        )
         raw_transactions = (
             db.query(MillenniumTransactionRaw)
-            .filter(MillenniumTransactionRaw.user_email == user_email)
+            .filter(
+                MillenniumTransactionRaw.user_email == user_email,
+                MillenniumTransactionRaw.id.notin_(already_curated),
+            )
             .order_by(MillenniumTransactionRaw.id)
-            .offset(curated_count)
             .all()
         )
 
@@ -314,6 +301,7 @@ def curate_transactions(db: Session, user_email: str):
                 
             curated = MillenniumTransactionCurated(
                 user_email=user_email,
+                raw_id=t.id,
                 transaction_date=t.transaction_date,
                 transaction_type=t.transaction_type,
                 beneficiary=t.beneficiary,

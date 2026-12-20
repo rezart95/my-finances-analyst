@@ -23,6 +23,7 @@ from sqlalchemy.pool import StaticPool
 from app.models.database import Base
 from app.models.transaction_raw import MillenniumTransactionRaw
 from app.models.transaction_curated import MillenniumTransactionCurated
+from app.models.visitor_allowance import VisitorFileRead
 from app.routers import documents, files, transactions
 from app.routers.auth_models import User
 from app.services import user_files
@@ -96,15 +97,50 @@ def test_saving_a_table_stores_rows_under_the_signed_in_owner_only(db):
     assert db.query(MillenniumTransactionCurated).filter_by(user_email=OWNER.username).count() == 1
 
 
-def test_visitors_have_a_daily_reading_allowance_and_writers_do_not(monkeypatch):
-    monkeypatch.setattr(documents, "_visitor_files_read", {})
-    documents.charge_visitor_allowance(VISITOR, documents.VISITOR_FILES_PER_DAY)
+def test_visitors_have_a_daily_reading_allowance_and_writers_do_not(db):
+    documents.charge_visitor_allowance(VISITOR, documents.VISITOR_FILES_PER_DAY - 1, db)
+    documents.charge_visitor_allowance(VISITOR, 1, db)
     with pytest.raises(HTTPException) as err:
-        documents.charge_visitor_allowance(VISITOR, 1)
+        documents.charge_visitor_allowance(VISITOR, 1, db)
     assert err.value.status_code == 429
 
     for _ in range(documents.VISITOR_FILES_PER_DAY + 1):
-        documents.charge_visitor_allowance(OWNER, 2)  # never refused
+        documents.charge_visitor_allowance(OWNER, 2, db)  # never refused
+    assert db.query(VisitorFileRead).filter_by(user_email=OWNER.username).count() == 0
+
+
+def test_a_raw_row_deleted_before_curation_does_not_shift_the_others(db):
+    add_raw(db, OWNER.username, "LIDL", -20.0)
+    curate_transactions(db, OWNER.username)
+    add_raw(db, OWNER.username, "ZABKA", -5.0)
+    add_raw(db, OWNER.username, "SALARY", 1000.0)
+    db.delete(db.query(MillenniumTransactionRaw).filter_by(description="LIDL").one())
+    db.commit()
+    curate_transactions(db, OWNER.username)
+
+    curated = db.query(MillenniumTransactionCurated).filter_by(user_email=OWNER.username).all()
+    assert sorted(c.description for c in curated) == ["LIDL", "SALARY", "ZABKA"]
+
+
+def test_the_backfill_links_existing_curated_rows_by_position(db):
+    from app.models.migrations import ensure_curated_raw_id
+
+    add_raw(db, OWNER.username, "LIDL", -20.0)
+    add_raw(db, OWNER.username, "ZABKA", -5.0)
+    add_raw(db, VISITOR.username, "IKEA", -50.0)
+    for email, description in [(OWNER.username, "LIDL"), (VISITOR.username, "IKEA")]:
+        db.add(MillenniumTransactionCurated(user_email=email, description=description))
+    db.commit()
+
+    engine = db.get_bind()
+    ensure_curated_raw_id(engine)
+    ensure_curated_raw_id(engine)  # a second boot changes nothing
+    db.expire_all()
+
+    for curated in db.query(MillenniumTransactionCurated).all():
+        assert db.get(MillenniumTransactionRaw, curated.raw_id).description == curated.description
+    curate_transactions(db, OWNER.username)  # only ZABKA is still uncurated
+    assert db.query(MillenniumTransactionCurated).filter_by(user_email=OWNER.username).count() == 2
 
 
 def test_the_ai_prompt_lists_every_category(monkeypatch):

@@ -26,7 +26,7 @@ from sqlalchemy import text
 from .routers import documents, health, transactions, files
 from .routers.auth_google import router as google_router
 from .models.database import get_engine
-from .models.migrations import ensure_user_email_columns
+from .models.migrations import ensure_user_email_columns, ensure_curated_raw_id, ensure_visitor_allowance_table
 from .config import ALLOWED_ORIGINS
 
 @asynccontextmanager
@@ -49,6 +49,8 @@ async def lifespan(app: FastAPI):
         else:
             try:
                 ensure_user_email_columns(engine)
+                ensure_curated_raw_id(engine)
+                ensure_visitor_allowance_table(engine)
             except Exception as e:
                 logger.error(f"❌ Schema migration failed: {e}")
 

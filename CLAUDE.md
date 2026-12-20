@@ -49,14 +49,13 @@ The owner's Coolify instance on a repurposed laptop running Linux on the home LA
 | App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile, base directory `/frontend`, nginx on 80, `https://my.fiscalmanager.uk` |
 | GitHub App connection | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | installed on `rezart95/my-finances-analyst`; source for both apps, but pushes do not trigger deploys |
 
-Env vars are set in Coolify (values only there, in the local `.env` and in the local blueprint): `DATABASE_URI`, `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (unused), `OPENAI_API_KEY` (optional), `SECRET_KEY` (required, 32+ chars), `LEGACY_DATA_OWNER_EMAIL`, `WRITE_ALLOWED_EMAILS` (optional), `OWN_ACCOUNT_BENEFICIARIES`, `EXTRA_CORS_ORIGINS`, `LLAMA_CLOUD_API_KEY` (unused). Frontend build-time: `REACT_APP_API_URL`, `REACT_APP_GOOGLE_CLIENT_ID`.
+Env vars are set in Coolify (values only there, in the local `.env` and in the local blueprint): `DATABASE_URI`, `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY`, `GOOGLE_CLIENT_ID`, `OPENAI_API_KEY` (optional), `SECRET_KEY` (required, 32+ chars), `LEGACY_DATA_OWNER_EMAIL`, `WRITE_ALLOWED_EMAILS` (optional), `OWN_ACCOUNT_BENEFICIARIES`, `EXTRA_CORS_ORIGINS`. Frontend build-time: `REACT_APP_API_URL`, `REACT_APP_GOOGLE_CLIENT_ID`.
 
 Before any infrastructure work read `developers_guide/OPERATIONS_RUNBOOK.md` (verifying the apps, reaching the database through Coolify `run_once`, the infrastructure traps: `curl` needed in images for health checks, `mysqlclient` build tools, Coolify MySQL provisioning sometimes skipping the app user, `sslip.io` unreachable from the home LAN) and, for exact values, `developers_guide/DEPLOYMENT_BLUEPRINT.md`.
 
 ## Open items
 
-- `my-finances-db` has **no backup schedule**.
+- `my-finances-db` is backed up daily at 03:00 (14 kept), but only on the server's own disk: no off-site copy.
 - Secrets leaked in the old git history (Azure key, Google client secret, LlamaCloud key, Aiven and MySQL passwords): rotate them. On 2026-12-10 the repo was recreated with cleaned history (gitleaks: 0 findings); the original repository was deleted on 2026-12-10, so the old history no longer exists anywhere.
 - Confirm `https://my.fiscalmanager.uk` is an authorised JavaScript origin of the Google OAuth client (not checkable from here).
-- Stale leftovers: `http://192.168.0.106:3002` in `EXTRA_CORS_ORIGINS`, the orphaned preview `DATABASE_URI`.
 - Shutting down the old Render services and Aiven database happens in the owner's own dashboards.

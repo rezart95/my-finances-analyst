@@ -10,8 +10,12 @@ from typing import List
 
 import pandas as pd
 from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from ..models.api_models import ProcessingStatus, ProcessingResponse
+from ..models.database import get_db
+from ..models.visitor_allowance import VisitorFileRead
 from ..services.document_processor import DocumentProcessor
 from ..services.user_files import user_files_dir
 from ..routers.auth_dependencies import get_current_user, can_write
@@ -33,30 +37,46 @@ ALLOWED_EXTENSIONS = (".pdf", ".jpg", ".jpeg", ".png", ".bmp", ".tiff", ".heif",
 # Every file read costs Azure quota, and anyone with a Google account can sign in,
 # so visitors (accounts that cannot save) get a daily allowance; writers do not.
 VISITOR_FILES_PER_DAY = 10
-# shortcut: counts live in this one process (one uvicorn worker) and reset on restart; move them to the DB if workers > 1.
-_visitor_files_read: dict[tuple[str, date], int] = {}
 
 
-def charge_visitor_allowance(user: User, file_count: int) -> None:
+def charge_visitor_allowance(user: User, file_count: int, db: Session, retry: bool = True) -> None:
     """Count files against a visitor's daily allowance, or refuse with 429 when it is used up."""
     if can_write(user):
         return
     today = date.today()
-    for key in [key for key in _visitor_files_read if key[1] != today]:
-        del _visitor_files_read[key]
-    used = _visitor_files_read.get((user.username, today), 0)
+    db.query(VisitorFileRead).filter(VisitorFileRead.day < today).delete()
+    # The row lock makes two uploads at once count in turn instead of both reading the old total.
+    row = (
+        db.query(VisitorFileRead)
+        .filter_by(user_email=user.username, day=today)
+        .with_for_update()
+        .one_or_none()
+    )
+    used = row.files if row else 0
     if used + file_count > VISITOR_FILES_PER_DAY:
+        db.commit()
         raise HTTPException(
             status_code=429,
             detail=f"This demo reads up to {VISITOR_FILES_PER_DAY} files per account per day. Try again tomorrow.",
         )
-    _visitor_files_read[(user.username, today)] = used + file_count
+    if row:
+        row.files = used + file_count
+    else:
+        db.add(VisitorFileRead(user_email=user.username, day=today, files=file_count))
+    try:
+        db.commit()
+    except IntegrityError:  # another upload created today's row first; count again on top of it
+        db.rollback()
+        if not retry:
+            raise
+        charge_visitor_allowance(user, file_count, db, retry=False)
 
 
 @router.post("/upload", summary="Upload and process bank statement documents")
 async def upload_documents(
     files: List[UploadFile] = File(...),
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ) -> ProcessingResponse:
     """Read up to MAX_FILES_PER_UPLOAD statements and return their transactions as a CSV."""
     if not files:
@@ -80,7 +100,7 @@ async def upload_documents(
             )
         uploads.append((name, content))
 
-    charge_visitor_allowance(current_user, len(uploads))
+    charge_visitor_allowance(current_user, len(uploads), db)
 
     try:
         processor = DocumentProcessor(output_dir=user_files_dir(current_user.username))

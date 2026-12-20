@@ -38,6 +38,8 @@ class MillenniumTransactionCurated(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     # Google account email of the user who saved the row; every query filters on it.
     user_email = Column(String(255), nullable=True, index=True)
+    # The raw row this was curated from; unique, so a raw row is never curated twice.
+    raw_id = Column(Integer, nullable=True, unique=True)
     transaction_date = Column(Date, nullable=True)
     daily_transaction_number = Column(String(64), nullable=True)
     transaction_type = Column(String(128), nullable=True)

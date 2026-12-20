@@ -11,14 +11,12 @@ The backend reads a `.env` file at the **repo root** (`backend/app/config.py` lo
 | `DATABASE_URI` | everything | `mysql+mysqlconnector://user:password@host:3306/dbname` |
 | `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT`, `AZURE_DOCUMENT_INTELLIGENCE_KEY` | reading statements | The Azure resource that extracts transactions. |
 | `GOOGLE_CLIENT_ID` | sign-in | Must match the frontend's `REACT_APP_GOOGLE_CLIENT_ID`. |
-| `GOOGLE_CLIENT_SECRET` | nothing | Set in production but read by no code; safe to remove. |
 | `SECRET_KEY` | everything | Signs the backend's JWTs. Required, at least 32 characters: the backend refuses to start without it. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"`. |
 | `LEGACY_DATA_OWNER_EMAIL` | data from before v1.1.0 | Google account email that owns transaction rows saved before rows carried an owner. On startup such rows are assigned to it; without it they stay hidden from everyone. |
 | `WRITE_ALLOWED_EMAILS` | saving | Comma-separated Google emails allowed to save or re-categorise transactions. Defaults to `LEGACY_DATA_OWNER_EMAIL`; everyone else gets 403. |
 | `OWN_ACCOUNT_BENEFICIARIES` | optional | Comma-separated beneficiary strings of your own accounts; an `INTERNAL TRANSFER IN` from one of them is categorised as Incoming Payment. Kept out of the code because they contain an address. |
 | `OPENAI_API_KEY` | optional | Categorisation help for hard cases; without it categorisation is rule-based only. |
 | `EXTRA_CORS_ORIGINS` | optional | Comma-separated origins added to the CORS defaults (`localhost:3000` and `127.0.0.1:3000` are already allowed). |
-| `LLAMA_CLOUD_API_KEY` | nothing | Legacy; not read by the code. |
 
 The production values live in Coolify and in `DEPLOYMENT_BLUEPRINT.md` (local only).
 

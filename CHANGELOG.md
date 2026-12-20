@@ -6,6 +6,15 @@ Releases before 1.0.0 were not versioned.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-20
+
+### Fixed
+- Each categorised transaction now records which saved row it came from, so deleting a row or two saves at once can no longer pair transactions with the wrong data or categorise a row twice. Existing rows are linked once at startup.
+- The visitors' daily allowance of 10 files is kept in the database, so a restart or deploy no longer resets it.
+
+### Removed
+- Unused production settings: `GOOGLE_CLIENT_SECRET`, `LLAMA_CLOUD_API_KEY`, the stale CORS origins and the backend's preview-scope variables.
+
 ## [1.2.0] - 2026-12-18
 
 ### Fixed
