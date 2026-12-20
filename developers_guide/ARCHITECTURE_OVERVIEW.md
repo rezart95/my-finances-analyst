@@ -5,7 +5,7 @@ Statement Lens reads Bank Millennium statements, extracts every transaction, cat
 ```
  Browser ──▶ my.fiscalmanager.uk ──▶ frontend (nginx, React build)
     │
-    └─────▶ my-api.fiscalmanager.uk ──▶ backend (FastAPI) ──▶ MySQL (my-finances-db)
+    └─────▶ my-api.fiscalmanager.uk ──▶ backend (FastAPI) ──▶ MySQL (my-fiscalmanager-db)
                                             │
                                             ├─▶ Azure AI Document Intelligence (reads the statement)
                                             └─▶ OpenAI (optional, categorisation help)
@@ -17,7 +17,7 @@ Statement Lens reads Bank Millennium statements, extracts every transaction, cat
 |---|---|---|
 | Frontend | `frontend/` | Create React App (`react-scripts` 5), React 18, Tailwind 3, Recharts, `react-router-dom`, `axios`. Built into static files served by `nginx:alpine` with a plain SPA fallback (no proxy, no `/api` rewrite). |
 | Backend | `backend/` | FastAPI (`app.main:app`), Python 3.12, SQLAlchemy 2 over MySQL (`mysql-connector-python`). Runs under `uvicorn` on port 8000 as a non-root user. |
-| Database | Coolify `my-finances-db` | MySQL 8, private (no public port), reachable only on the `coolify` Docker network. |
+| Database | Coolify `my-fiscalmanager-db` | MySQL 8, private (no public port), reachable only on the `coolify` Docker network. |
 | Exports | `saved_files/` | Generated CSV exports. A Coolify persistent volume in production; ephemeral locally. |
 
 ## How a statement becomes charts

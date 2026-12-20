@@ -2,7 +2,7 @@
 
 Statement Lens reads Bank Millennium statements (PDFs or phone photos) with Azure AI Document Intelligence, categorises every transaction and charts the spending in a React dashboard. Live at https://my.fiscalmanager.uk (API https://my-api.fiscalmanager.uk).
 
-The product was called My Finances Analyst until 2026-11-24. The rename covers the product name only: the repo, the Coolify project and apps, and the local folder keep the slug `my-finances-analyst`. History: Render.io plus an Aiven MySQL database until 2026-07, then the owner's own Coolify instance; domain `financial-insights.uk` from 2026-08, `fiscalmanager.uk` from 2026-11-24.
+The product was called My Finances Analyst until 2026-11-24. The rename covers the product name only: the repo and the local folder keep the slug `my-finances-analyst`. In Coolify the project is `my-fiscalmanager` and the database `my-fiscalmanager-db` since 2026-12-20 (before: `my-finances-analyst` and `my-fiscalmanager-db`). History: Render.io plus an Aiven MySQL database until 2026-07, then the owner's own Coolify instance; domain `financial-insights.uk` from 2026-08, `fiscalmanager.uk` from 2026-11-24.
 
 ## Documentation
 
@@ -43,8 +43,8 @@ The owner's Coolify instance on a repurposed laptop running Linux on the home LA
 
 | Resource | UUID | Notes |
 |---|---|---|
-| Project `my-finances-analyst` | `rm8dv22rakgob7dxzgze4n8z` | environment `production` = `q3je7iyae2m68p6i37dfhpeq` |
-| Database `my-finances-db` | `wwefje4vepe743nsi7pxxeai` | `standalone-mysql` (mysql:8), private (no public port) |
+| Project `my-fiscalmanager` | `rm8dv22rakgob7dxzgze4n8z` | environment `production` = `q3je7iyae2m68p6i37dfhpeq` |
+| Database `my-fiscalmanager-db` | `wwefje4vepe743nsi7pxxeai` | `standalone-mysql` (mysql:8), private (no public port) |
 | App `backend` | `ffz8vsli2ll19ws2g0v21fa9` | Dockerfile, base directory `/backend`, port 8000, `https://my-api.fiscalmanager.uk` |
 | App `frontend` | `ddbm78g07pj06eqnbm83hk9e` | Dockerfile, base directory `/frontend`, nginx on 80, `https://my.fiscalmanager.uk` |
 | GitHub App connection | `uhag95cj2a16qshc0yf1rjpy` (`friendly-fox-...`) | installed on `rezart95/my-finances-analyst`; source for both apps, but pushes do not trigger deploys |
@@ -55,7 +55,7 @@ Before any infrastructure work read `developers_guide/OPERATIONS_RUNBOOK.md` (ve
 
 ## Open items
 
-- `my-finances-db` holds a closed, finished data set (no new statements are expected), so it has no backup schedule and no dump on the server. The one copy is a dump from 2026-12-20 (taken before the v1.2.1 `raw_id` migration, which re-runs on restore) kept off the server by the owner.
+- `my-fiscalmanager-db` holds a closed, finished data set (no new statements are expected), so it has no backup schedule and no dump on the server. The one copy is a dump from 2026-12-20 (taken before the v1.2.1 `raw_id` migration, which re-runs on restore) kept off the server by the owner.
 - Secrets leaked in the old git history (Azure key, Google client secret, LlamaCloud key, Aiven and MySQL passwords): rotate them. On 2026-12-10 the repo was recreated with cleaned history (gitleaks: 0 findings); the original repository was deleted on 2026-12-10, so the old history no longer exists anywhere.
 - Confirm `https://my.fiscalmanager.uk` is an authorised JavaScript origin of the Google OAuth client (not checkable from here).
 - Shutting down the old Render services and Aiven database happens in the owner's own dashboards.

@@ -2,7 +2,7 @@
 
 `developers_guide/` is the one central place for Statement Lens's documentation. It is tracked in git except `DEPLOYMENT_BLUEPRINT.md`, which holds production secrets and stays on the owner's machine (gitignored, never staged).
 
-The product was called My Finances Analyst until 2026-11-24. The rename covers the product name only: the repo, the Coolify project and apps, and the local folder keep the slug `my-finances-analyst`.
+The product was called My Finances Analyst until 2026-11-24. The rename covers the product name only: the repo and the local folder keep the slug `my-finances-analyst`. In Coolify the project is `my-fiscalmanager` and the database `my-fiscalmanager-db` since 2026-12-20 (before: `my-finances-analyst` and `my-fiscalmanager-db`).
 
 ## Naming convention
 
