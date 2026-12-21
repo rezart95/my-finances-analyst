@@ -6,6 +6,24 @@ Releases before 1.0.0 were not versioned.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-21
+
+### Changed
+- The Scan page now has three states. After a read, the review takes the whole page: the file and date range, the statement's totals (money in, money out, net) and the transactions, with the upload area and the help column gone. "Scan another" goes back, and asks first when there are corrections.
+- The transactions show date, description, type and one signed amount, with nothing cut off; every other field is behind "Details". On a phone each transaction is a card.
+- While a statement is read, the page shows the real upload percent, then the coral read line over a page and the seconds actually elapsed, instead of a bar that stopped at 95% with an invented estimate.
+
+### Fixed
+- Download CSV now exports the corrected rows; it used to download the file as first read, dropping every correction.
+- Esc while correcting a value puts back the value from before instead of keeping the change. Corrected values are marked and can be undone one at a time.
+- "Read statement" could be pressed again after a read, spending reading quota on the same file.
+
+### Added
+- "Try a sample statement": a made-up March 2021 statement to try the checking step without a Bank Millennium statement. Nothing is sent.
+- Visitors are told up front that the demo reads 10 files a day and stores nothing.
+- After saving, "Open the analysis" goes to the Overview.
+- The frontend's first tests, for the statement helpers (amounts, totals, CSV).
+
 ## [1.2.1] - 2026-12-20
 
 ### Fixed

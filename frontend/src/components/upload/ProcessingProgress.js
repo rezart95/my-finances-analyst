@@ -1,39 +1,41 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
-const estimate = (n) => {
-  const perFile = n <= 10 ? 5.5 : 4.5;
-  const sec = Math.max(10, Math.min(Math.round(n * perFile + n * 0.5), 120));
-  if (sec < 60) return `${sec}s`;
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return s > 0 ? `${m}m ${s}s` : `${m}m`;
-};
-
-/** Upload then read progress, with a coral read bar on a paper track. */
-export default function ProcessingProgress({ progress, filesCount }) {
-  const uploading = progress.uploadProgress < 100;
-  let pct = 5;
-  if (progress.uploadProgress > 0) pct = Math.min(progress.uploadProgress + (100 - progress.uploadProgress) * 0.3, 95);
+/**
+ * The read in progress, told honestly: real upload percent while sending, then
+ * a coral read line sweeping a page and the seconds actually elapsed (the
+ * Azure read reports no progress of its own). Static under reduced motion.
+ */
+export default function ProcessingProgress({ uploadProgress, files }) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  // Tiny files may report no upload progress at all; only show sending while it is measurable.
+  const sending = uploadProgress > 0 && uploadProgress < 100;
+  const names = files.map((f) => f.name).join(', ');
 
   return (
-    <div className="mt-6" role="status" aria-live="polite">
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="font-medium text-ink-800">{uploading ? 'Uploading' : 'Reading transactions'}</span>
-        <span className="font-figure text-[11px] text-ink-600">
-          {uploading ? `${progress.uploadProgress}%` : `about ${estimate(filesCount)}`}
-        </span>
+    <div className="flex items-center gap-6 border border-paper-rule bg-white px-6 py-8 sm:px-8" role="status" aria-live="polite">
+      <div aria-hidden className="relative h-24 w-[4.5rem] flex-none overflow-hidden border border-paper-rule bg-paper-light px-2.5 py-3">
+        {[90, 70, 82, 60, 76, 52, 68].map((w, i) => (
+          <span key={i} className="mb-2 block h-[3px] bg-ink-200" style={{ width: `${w}%` }} />
+        ))}
+        {!sending && <span className="absolute inset-x-0 top-0 h-0.5 animate-[pageread_1.8s_ease-in-out_infinite] bg-signal" />}
       </div>
-      <div
-        className="mt-2 h-1.5 bg-paper-rule"
-        role="progressbar"
-        aria-valuenow={Math.round(pct)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label="Processing progress"
-      >
-        <div className="h-full bg-signal transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold text-ink-900">{sending ? 'Sending' : 'Reading transactions'}</p>
+        <p className="mt-0.5 truncate text-sm text-ink-600" title={names}>{names}</p>
+        {sending ? (
+          <div className="mt-3 h-1.5 bg-paper-rule" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgress} aria-label="Sending">
+            <div className="h-full bg-signal transition-[width] duration-300 ease-out" style={{ width: `${uploadProgress}%` }} />
+          </div>
+        ) : (
+          <p className="mt-3 text-sm text-ink-600">
+            <span className="font-figure text-ink-900">{seconds}s</span> so far · a page usually takes 10 to 30 seconds
+          </p>
+        )}
       </div>
-      <p className="mt-2 text-xs text-ink-500">Files are read one at a time so nothing is lost.</p>
     </div>
   );
 }

@@ -35,7 +35,7 @@ cd backend && uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 cd frontend && npm install && npm start
 ```
 
-Environment variables and the Google sign-in origin trap: `developers_guide/LOCAL_DEVELOPMENT.md`. Backend tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest tests` (in-memory SQLite). The frontend has none; run `npm run build` before pushing frontend changes.
+Environment variables and the Google sign-in origin trap: `developers_guide/LOCAL_DEVELOPMENT.md`. Backend tests: `cd backend && pip install -r requirements-dev.txt && python -m pytest tests` (in-memory SQLite). Frontend tests: `cd frontend && CI=true npm test -- --watchAll=false` (few so far); run `npm run build` before pushing frontend changes.
 
 ## Deployment (Coolify)
 

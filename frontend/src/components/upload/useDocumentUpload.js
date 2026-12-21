@@ -1,49 +1,46 @@
-/**
- * @fileoverview Custom hook for document upload logic
- * @author Statement Lens
- * @version 1.0.0
- */
-
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
 import api from '../../services/api';
+import { SAMPLE_STATEMENT } from './sampleStatement';
 
 // Must match MAX_FILES_PER_UPLOAD and ALLOWED_EXTENSIONS in backend/app/routers/documents.py.
 const MAX_FILES = 2;
 const ALLOWED_FILE = /\.(pdf|jpe?g|png|bmp|tiff|heic|heif)$/i;
 
 /**
- * Custom hook for document upload functionality.
+ * The Scan page's state: files to add, the read in progress, and the review of
+ * what was read. The review keeps the rows as read (original) next to the rows
+ * as corrected, so edits can be counted, undone one cell at a time and exported.
  * Uses the shared api client, so an expired session sends the user back to sign-in.
- * @returns {Object} Document upload state and functions
  */
 export default function useDocumentUpload() {
   const [files, setFiles] = useState([]);
   const [processing, setProcessing] = useState(false);
-  const [result, setResult] = useState(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [error, setError] = useState(null);
-  const [progress, setProgress] = useState({ current: 0, total: 0, uploadProgress: 0 });
-  const [tableData, setTableData] = useState(null);
-  const [lastFile, setLastFile] = useState(null);
+  const [review, setReview] = useState(null); // { name, seconds, sample, columns, original, rows }
+
+  const edits = useMemo(() => {
+    if (!review) return 0;
+    let n = 0;
+    review.rows.forEach((row, r) => row.forEach((cell, c) => { if ((cell ?? '') !== (review.original[r][c] ?? '')) n += 1; }));
+    return n;
+  }, [review]);
 
   const onDrop = useCallback((acceptedFiles) => {
     // Same formats the backend accepts; the camera path bypasses the dropzone filter.
-    const validFiles = acceptedFiles.filter(f => ALLOWED_FILE.test(f.name));
-
+    const validFiles = acceptedFiles.filter((f) => ALLOWED_FILE.test(f.name));
     if (validFiles.length === 0) {
-      setError('Please select a PDF or an image (JPG, PNG, BMP, TIFF, HEIC).');
+      setError('Please choose a PDF or an image (JPG, PNG, BMP, TIFF, HEIC).');
       return;
     }
-
     if (validFiles.length > MAX_FILES) {
-      setError(`Choose up to ${MAX_FILES} files at a time. You selected ${validFiles.length}.`);
+      setError(`Choose up to ${MAX_FILES} files at a time. You chose ${validFiles.length}.`);
       setFiles([]);
       return;
     }
     setFiles(validFiles);
     setError(null);
-    setResult(null);
-    setTableData(null);
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -54,100 +51,90 @@ export default function useDocumentUpload() {
       'image/png': ['.png'],
       'image/bmp': ['.bmp'],
       'image/tiff': ['.tiff'],
-      'image/heic': ['.heic', '.heif']
+      'image/heic': ['.heic', '.heif'],
     },
-    multiple: true
+    multiple: true,
   });
 
-  const handleShowTable = async (filename) => {
-    try {
-      const response = await api.get(`/files/table/${filename}`);
-      setTableData(response.data);
-      setLastFile(filename);
-    } catch (error) {
-      console.error('Error loading table data:', error);
-      setError('The statement was read, but the table could not be loaded. Download the CSV instead.');
-    }
-  };
+  const startReview = (name, seconds, table, sample = false) =>
+    setReview({ name, seconds, sample, columns: table.columns, original: table.rows, rows: table.rows.map((r) => [...r]) });
 
   const processDocument = async () => {
     if (!files.length) return;
-
     setProcessing(true);
     setError(null);
-    setProgress({ current: 0, total: files.length, uploadProgress: 0 });
+    setUploadProgress(0);
 
     const formData = new FormData();
-    files.forEach(file => formData.append('files', file));
+    files.forEach((file) => formData.append('files', file));
 
     try {
-      const response = await api.post('/documents/upload', formData, {
+      const { data } = await api.post('/documents/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         timeout: 300000, // reading two statements can take longer than the client's default
-        onUploadProgress: (progressEvent) => {
-          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          setProgress(prev => ({ ...prev, uploadProgress: percentCompleted }));
-        }
+        onUploadProgress: (e) => setUploadProgress(Math.round((e.loaded * 100) / (e.total || e.loaded || 1))),
       });
-
-      setResult(response.data);
-      if (response.data.output_file) {
-        setTimeout(() => handleShowTable(response.data.output_file), 0);
+      if (data.status !== 'success') setError(data.message);
+      if (!data.output_file) {
+        if (data.status === 'success') setError('No transactions were found. Check the file is a Bank Millennium statement.');
+        return;
+      }
+      try {
+        const table = await api.get(`/files/table/${data.output_file}`);
+        startReview(files.map((f) => f.name).join(', '), data.processing_time, table.data);
+        setFiles([]);
+      } catch {
+        setError('The statement was read, but its transactions could not be loaded. Try reading it again.');
       }
     } catch (err) {
-      let errorMessage = err.response?.data?.detail || 'The statement could not be read. Check the file is a Bank Millennium statement and try again.';
-
-      if (errorMessage.toLowerCase().includes('quota exceeded')) {
-        errorMessage = 'The monthly reading limit has been reached, so no more pages can be processed this month. Try again next month.';
-      } else if (errorMessage.toLowerCase().includes('rate limit') || errorMessage.toLowerCase().includes('timeout')) {
-        errorMessage = 'Too many pages were sent at once. Wait a minute, then try again with fewer files.';
+      let message = err.response?.data?.detail || 'The statement could not be read. Check the file is a Bank Millennium statement and try again.';
+      if (message.toLowerCase().includes('quota exceeded')) {
+        message = 'The monthly reading limit has been reached, so no more pages can be read this month. Try the sample statement instead.';
+      } else if (message.toLowerCase().includes('rate limit') || message.toLowerCase().includes('timeout')) {
+        message = 'Too many pages were sent at once. Wait a minute, then try again with fewer files.';
       }
-
-      setError(errorMessage);
+      setError(message);
     } finally {
       setProcessing(false);
-      setProgress({ current: 0, total: 0, uploadProgress: 0 });
     }
   };
 
-  const downloadFile = async (filename) => {
-    try {
-      const response = await api.get(`/files/download/${filename}`, { responseType: 'blob' });
-
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch (err) {
-      setError('The CSV could not be downloaded. Try again.');
-    }
-  };
-
-  const resetState = () => {
-    setFiles([]);
-    setResult(null);
+  const loadSample = () => {
     setError(null);
-    setProgress({ current: 0, total: 0, uploadProgress: 0 });
-    setTableData(null);
+    setFiles([]);
+    startReview(SAMPLE_STATEMENT.filename, null, SAMPLE_STATEMENT, true);
+  };
+
+  const setCell = (r, c, value) =>
+    setReview((prev) => ({ ...prev, rows: prev.rows.map((row, i) => (i === r ? row.map((cell, j) => (j === c ? value : cell)) : row)) }));
+
+  const revertCell = (r, c) => setCell(r, c, review.original[r][c]);
+
+  /** Back to adding files; asks first when corrections would be thrown away. */
+  const resetState = () => {
+    if (edits > 0 && !window.confirm(`Discard your ${edits} ${edits === 1 ? 'correction' : 'corrections'} to this statement?`)) return false;
+    setFiles([]);
+    setError(null);
+    setUploadProgress(0);
+    setReview(null);
+    return true;
   };
 
   return {
     files,
     processing,
-    result,
+    uploadProgress,
     error,
-    progress,
-    tableData,
-    lastFile,
+    review,
+    edits,
     getRootProps,
     getInputProps,
     isDragActive,
     onDrop,
     processDocument,
-    downloadFile,
-    resetState
+    loadSample,
+    setCell,
+    revertCell,
+    resetState,
   };
 }

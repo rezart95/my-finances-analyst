@@ -33,7 +33,7 @@ function SignedInApp({ user, token, logout }) {
   return (
     <Layout current={section} onSelect={select} user={user} onSignOut={logout}>
       {section === 'scan' ? (
-        <DocumentUpload canSave={Boolean(user?.canSave)} onSaved={data.reload} />
+        <DocumentUpload canSave={Boolean(user?.canSave)} onSaved={data.reload} onNavigate={select} />
       ) : (
         <Dashboard section={section} data={data} onNavigate={select} onSignOut={logout} />
       )}

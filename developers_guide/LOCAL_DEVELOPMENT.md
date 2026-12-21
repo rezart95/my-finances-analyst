@@ -66,4 +66,4 @@ Google Identity Services only works on origins listed under **Authorised JavaScr
 cd backend && pip install -r requirements-dev.txt && python -m pytest tests
 ```
 
-The frontend has no tests (`npm test` is CRA's unused default; `backend/app/scripts/test_categorizer.py` is a manual script). Before a release, build the frontend (`npm run build`) to catch compile errors, and check the affected screens by hand. The upload limits (2 files, the allowed formats) live in `backend/app/routers/documents.py` and are mirrored in `frontend/src/components/upload/useDocumentUpload.js`: change both together.
+Frontend tests: `cd frontend && CI=true npm test -- --watchAll=false` (Jest via react-scripts; so far the Scan page's statement helpers in `src/components/upload/statement.test.js`). `backend/app/scripts/test_categorizer.py` is a manual script, not a test. Before a release, build the frontend (`npm run build`) to catch compile errors, and check the affected screens by hand. The upload limits (2 files, the allowed formats) live in `backend/app/routers/documents.py` and are mirrored in `frontend/src/components/upload/useDocumentUpload.js`: change both together.

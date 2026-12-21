@@ -1,0 +1,50 @@
+/**
+ * A made-up March 2021 statement in the exact shape a real read returns, so a
+ * visitor without a Bank Millennium statement can try the review step.
+ * No real account, card or person is in it.
+ */
+const COLUMNS = [
+  'TRANSACTION DATE', 'EFFECTIVE DATE', 'TRANSACTION TYPE', 'BENEFICIARY', 'DESCRIPTION', 'CARD NUMBER',
+  'CARD HOLDER', 'AMOUNT POSTED', 'TRANSACTION AMOUNT', 'AMOUNT', 'DAILY TRANSACTION NUMBER', 'SOURCE ACCOUNT',
+  'ORIGINATOR', 'PAYER', 'BENEFICIARY BANK', 'DESTINATION ACCOUNT', 'TRANSACTION LOCATION',
+];
+
+// [day, type, beneficiary, description, amount, location]
+const LINES = [
+  [1, 'INTERNAL TRANSFER IN', 'EXAMPLE EMPLOYER SP. Z O.O.', 'WYNAGRODZENIE ZA LUTY 2021', '8500.00', ''],
+  [1, 'DOMESTIC TRANSFER', 'A. LANDLORD', 'CZYNSZ MARZEC 2021 UL. PRZYKLADOWA 12/4', '-2600.00', ''],
+  [2, 'CARD PAYMENT', '', 'JMP S.A. BIEDRONKA 4821 WARSZAWA POL', '-87.34', 'WARSZAWA'],
+  [3, 'CARD PAYMENT', '', 'ZABKA Z6860 K.1 WARSZAWA POL', '-14.99', 'WARSZAWA'],
+  [4, 'INTERNET BLIK PAYMENT', 'ALLEGRO.PL SP. Z O.O.', 'PAYU*ALLEGRO NR ZAM. 8373796 PAYMENT IDENTIFIER 01HX9K', '-129.00', ''],
+  [5, 'CARD PAYMENT', '', 'BOLT.EU/O/2103051912 TALLINN EST', '-23.40', 'TALLINN'],
+  [6, 'CARD PAYMENT', '', 'LIDL KASPROWICZA WARSZAWA POL', '-112.65', 'WARSZAWA'],
+  [8, 'CARD PAYMENT', '', 'NETFLIX.COM AMSTERDAM NLD', '-43.00', 'AMSTERDAM'],
+  [9, 'ATM CASH WITHDRAWAL', '', 'BANKOMAT MILLENNIUM WARSZAWA ZLOTE TARASY', '-200.00', 'WARSZAWA'],
+  [10, 'CARD PAYMENT', '', 'ROSSMANN 214 WARSZAWA POL', '-56.17', 'WARSZAWA'],
+  [12, 'DOMESTIC TRANSFER', 'EXAMPLE ENERGY S.A.', 'FAKTURA 03/2021 ENERGIA ELEKTRYCZNA', '-148.20', ''],
+  [13, 'CARD PAYMENT', '', 'JMP S.A. BIEDRONKA 4821 WARSZAWA POL', '-64.08', 'WARSZAWA'],
+  [15, 'TRANSFER TO MOBILE', 'K. FRIEND', 'BLIK TRANSFER TO MOBILE', '-60.00', ''],
+  [16, 'CARD PAYMENT', '', 'MCDONALDS 38 WARSZAWA POL', '-31.50', 'WARSZAWA'],
+  [18, 'CARD PAYMENT', '', 'ORLEN STACJA NR 4410 WARSZAWA POL', '-210.44', 'WARSZAWA'],
+  [19, 'CARD PAYMENT', '', 'BILET.INTERCITY.PL WARSZAWA POL', '-79.00', 'WARSZAWA'],
+  [20, 'TRANSFER TO MOBILE', 'K. FRIEND', 'BLIK TRANSFER TO MOBILE', '45.00', ''],
+  [22, 'CARD PAYMENT', '', 'LIDL KASPROWICZA WARSZAWA POL', '-96.12', 'WARSZAWA'],
+  [24, 'DOMESTIC TRANSFER', 'EXAMPLE TELECOM S.A.', 'ORANGE.PL FAKTURA NR 0321/2021', '-65.00', ''],
+  [26, 'CARD PAYMENT', '', 'DECATHLON WARSZAWA POL', '-189.99', 'WARSZAWA'],
+  [27, 'CARD PAYMENT', '', 'ZABKA Z4030 K. WARSZAWA POL', '-9.49', 'WARSZAWA'],
+  [29, 'CARD PAYMENT', '', 'UDEMY ONLINE COURSES SAN FRANCISCO USA', '-54.99', 'SAN FRANCISCO'],
+  [30, 'CARD PAYMENT', '', 'JMP S.A. BIEDRONKA 4821 WARSZAWA POL', '-71.26', 'WARSZAWA'],
+  [31, 'INTEREST', '', 'KAPITALIZACJA ODSETEK', '0.42', ''],
+];
+
+const ROWS = LINES.map(([day, type, beneficiary, description, amount, location], i) => {
+  const date = `2021-03-${String(day).padStart(2, '0')}`;
+  const card = type === 'CARD PAYMENT' || type === 'ATM CASH WITHDRAWAL';
+  return [
+    date, date, type, beneficiary, description, card ? '5375 XXXX XXXX 0000' : '', card ? 'SAMPLE HOLDER' : '',
+    amount, amount, amount, String(i + 1).padStart(6, '0'), 'PL00 0000 0000 0000 0000 0000 0000', '', '',
+    beneficiary ? 'BANK MILLENNIUM S.A.' : '', beneficiary ? 'PL00 1111 2222 3333 4444 5555 6666' : '', location,
+  ];
+});
+
+export const SAMPLE_STATEMENT = { filename: 'sample-statement-2021-03.pdf', columns: COLUMNS, rows: ROWS };

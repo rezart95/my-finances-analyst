@@ -18,7 +18,7 @@ export default function SelectedFilesList({ files }) {
             <span className="min-w-0 flex-1 truncate text-sm text-ink-800" title={file.name}>
               {file.name}
             </span>
-            <span className="font-figure text-[10px] uppercase tracking-[0.1em] text-ink-500">{file.name.split('.').pop()}</span>
+            <span className="font-figure text-[11px] uppercase tracking-[0.1em] text-ink-500">{file.name.split('.').pop()}</span>
             <span className="w-16 text-right font-figure text-[11px] text-ink-600">{size(file.size)}</span>
           </li>
         ))}

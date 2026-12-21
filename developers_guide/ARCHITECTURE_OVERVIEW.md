@@ -24,9 +24,10 @@ Statement Lens reads Bank Millennium statements, extracts every transaction, cat
 
 1. **Upload.** The Scan section sends up to two PDFs or phone photos at a time to the backend (`routers/documents.py`). Accounts that cannot save (visitors) may read 10 files a day, because every page read costs Azure quota.
 2. **Read.** `services/document_processor.py` runs the whole read and writes the result to a CSV in the user's export folder. Photos first go through `services/image_processor.py` (orientation fix, OCR preprocessing, conversion to PDF); `services/azure_document_service.py` sends each statement to Azure AI Document Intelligence and returns structured transaction rows.
-3. **Store raw.** `services/raw_transaction_service.py` writes the rows as read into the raw tables.
-4. **Curate and categorise.** `services/transaction_curator.py` cleans the rows; `services/transaction_categorizer.py` assigns a category with rules, and asks OpenAI (`gpt-3.5-turbo`) for the harder cases when `OPENAI_API_KEY` is set. Without the key it stays rule-based.
-5. **Serve.** `routers/transactions.py` serves the curated transactions; the frontend computes every analysis client-side (`frontend/src/utils/dataProcessing.js`) and draws the Overview, Prices, Habits and Merchants sections.
+3. **Review.** The Scan section shows the rows for checking in the browser: corrections are local until saved, the CSV download is built from the corrected rows, and only `WRITE_ALLOWED_EMAILS` accounts can save them (`/files/save-table`), which starts step 4. A made-up sample statement (`frontend/src/components/upload/sampleStatement.js`) runs the same review with no upload.
+4. **Store raw.** `services/raw_transaction_service.py` writes the saved rows, with the owner's corrections, into the raw tables.
+5. **Curate and categorise.** `services/transaction_curator.py` cleans the rows; `services/transaction_categorizer.py` assigns a category with rules, and asks OpenAI (`gpt-3.5-turbo`) for the harder cases when `OPENAI_API_KEY` is set. Without the key it stays rule-based.
+6. **Serve.** `routers/transactions.py` serves the curated transactions; the frontend computes every analysis client-side (`frontend/src/utils/dataProcessing.js`) and draws the Overview, Prices, Habits and Merchants sections.
 
 The headline yearly totals count spending only; salary income is excluded (owner decision, 2026-11-06).
 

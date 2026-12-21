@@ -34,7 +34,7 @@ export const SECTIONS = [
     icon: 'scan',
     title: 'Scan a statement',
     description:
-      'Upload a Bank Millennium statement as a PDF or a photo. Every transaction is read, categorised and ready to export.',
+      'Upload a Bank Millennium statement as a PDF or a photo. Every transaction is read into a table you can check, correct and export.',
   },
 ];
 
