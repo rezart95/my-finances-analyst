@@ -1,6 +1,6 @@
 /**
  * Reading the extracted table: which columns carry the date, words and money,
- * the statement's totals, and the CSV built from the rows as they stand now
+ * the statement's date range, and the CSV built from the rows as they stand now
  * (so the user's corrections are what gets exported).
  */
 
@@ -32,21 +32,11 @@ export function parseAmount(value) {
   return Number(s.includes(',') && !s.includes('.') ? s.replace(',', '.') : s.replace(/,/g, ''));
 }
 
-/** Money in, money out, net and the date range of the rows as they stand. */
-export function summarize(columns, rows) {
-  const key = keyColumns(columns);
-  let moneyIn = 0;
-  let moneyOut = 0;
-  const dates = [];
-  rows.forEach((row) => {
-    const n = parseAmount(row[amountIndex(row, key)]);
-    if (n > 0) moneyIn += n;
-    if (n < 0) moneyOut -= n;
-    const d = key.date >= 0 ? String(row[key.date] ?? '').trim() : '';
-    if (d) dates.push(d);
-  });
-  dates.sort(); // ISO dates from the backend sort as text
-  return { count: rows.length, moneyIn, moneyOut, net: moneyIn - moneyOut, from: dates[0], to: dates[dates.length - 1] };
+/** First and last transaction date of the rows as they stand. */
+export function dateRange(columns, rows) {
+  const at = keyColumns(columns).date;
+  const dates = at < 0 ? [] : rows.map((row) => String(row[at] ?? '').trim()).filter(Boolean).sort(); // ISO dates sort as text
+  return { from: dates[0], to: dates[dates.length - 1] };
 }
 
 const csvCell = (v) => {

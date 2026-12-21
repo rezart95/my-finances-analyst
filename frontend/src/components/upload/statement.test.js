@@ -1,4 +1,4 @@
-import { keyColumns, amountIndex, parseAmount, summarize, toCsv } from './statement';
+import { keyColumns, amountIndex, parseAmount, dateRange, toCsv } from './statement';
 
 const COLS = ['TRANSACTION DATE', 'TRANSACTION TYPE', 'DESCRIPTION', 'AMOUNT POSTED', 'AMOUNT'];
 
@@ -18,13 +18,13 @@ test('a row takes its money from the first amount column that has a value', () =
   expect(amountIndex(['2021-03-01', 'X', 'Y', '-7.00', '-5.00'], key)).toBe(3);
 });
 
-test('the summary splits money in from money out and finds the date range', () => {
+test('the date range runs from the first to the last transaction', () => {
   const rows = [
     ['2021-03-09', 'CARD', 'LIDL', '-20.00', ''],
     ['2021-03-01', 'TRANSFER IN', 'SALARY', '', '1000.00'],
     ['2021-03-31', 'CARD', 'ZABKA', '-5.50', ''],
   ];
-  expect(summarize(COLS, rows)).toEqual({ count: 3, moneyIn: 1000, moneyOut: 25.5, net: 974.5, from: '2021-03-01', to: '2021-03-31' });
+  expect(dateRange(COLS, rows)).toEqual({ from: '2021-03-01', to: '2021-03-31' });
 });
 
 test('the CSV keeps commas, quotes and line breaks inside their cells', () => {

@@ -8,8 +8,11 @@ Releases before 1.0.0 were not versioned.
 
 ## [1.3.1] - 2026-12-21
 
+### Removed
+- The totals strip (transactions, money in, money out, net) above the Scan page's review: it added little, and on a phone it pushed the transactions down.
+
 ### Fixed
-- The Scan page's totals counted a real statement's money as 0.00: amounts are read with their currency ("-9.90 PLN"), which the totals did not understand. The amounts now also show signed without the currency code. Saving was not affected.
+- Amounts read with their currency ("-9.90 PLN") now show signed, without the currency code, like the rest. Saving was not affected.
 
 ## [1.3.0] - 2026-12-21
 

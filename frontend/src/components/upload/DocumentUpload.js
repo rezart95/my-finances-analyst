@@ -9,8 +9,7 @@ import CameraCapture from './CameraCapture';
 import ErrorMessage from './ErrorMessage';
 import Icon from '../ui/Icon';
 import { btnPrimary, btnSecondary } from '../ui/buttons';
-import { money } from '../dashboard/chartKit';
-import { summarize, downloadCsv } from './statement';
+import { dateRange, downloadCsv } from './statement';
 
 const STEPS = [
   ['Add', 'Drop a statement PDF, or photograph each page. Two files at a time.'],
@@ -18,32 +17,11 @@ const STEPS = [
   ['Check', 'Correct anything misread, then download the transactions as a CSV.'],
 ];
 
-/** The statement's totals, set on rules: the visitor's payoff and the owner's sanity check. */
-function Totals({ columns, rows }) {
-  const s = summarize(columns, rows);
-  const items = [
-    ['Transactions', String(s.count)],
-    ['Money in', money(s.moneyIn)],
-    ['Money out', money(s.moneyOut)],
-    ['Net', `${s.net < 0 ? '−' : '+'}${money(Math.abs(s.net))}`],
-  ];
-  return (
-    <dl className="grid grid-cols-2 border-y border-paper-rule sm:grid-cols-4">
-      {items.map(([label, value], i) => (
-        <div key={label} className={`py-4 ${i % 2 ? 'pl-4' : ''} ${i > 1 ? 'border-t border-paper-rule sm:border-t-0' : ''} sm:pl-0 ${i ? 'sm:border-l sm:border-paper-rule sm:pl-5' : ''}`}>
-          <dt className="text-[11px] uppercase tracking-[0.14em] text-ink-600">{label}</dt>
-          <dd className="mt-1 font-figure text-xl text-ink-900">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /** Review of what was read: header, totals, the transactions and one action bar. */
 function Review({ review, edits, canSave, onCellChange, onRevert, onReset, onSaved, onNavigate }) {
   const heading = useRef(null);
   const [save, setSave] = useState({ state: 'idle', message: '' });
-  const s = summarize(review.columns, review.rows);
+  const s = dateRange(review.columns, review.rows);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -95,10 +73,6 @@ function Review({ review, edits, canSave, onCellChange, onRevert, onReset, onSav
           <Icon name="scan" size={18} />
           Scan another
         </button>
-      </div>
-
-      <div className="mt-5">
-        <Totals columns={review.columns} rows={review.rows} />
       </div>
 
       <p className="mb-3 mt-6 text-sm text-ink-600">
