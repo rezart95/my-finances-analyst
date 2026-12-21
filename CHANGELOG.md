@@ -6,6 +6,11 @@ Releases before 1.0.0 were not versioned.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-21
+
+### Fixed
+- The Scan page's totals counted a real statement's money as 0.00: amounts are read with their currency ("-9.90 PLN"), which the totals did not understand. The amounts now also show signed without the currency code. Saving was not affected.
+
 ## [1.3.0] - 2026-12-21
 
 ### Changed

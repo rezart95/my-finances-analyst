@@ -24,9 +24,10 @@ export function amountIndex(row, key) {
   return key.amounts.find((i) => String(row[i] ?? '').trim() !== '') ?? key.amounts[0] ?? -1;
 }
 
-/** "-1 234,56" or "−12.50" → number; NaN when the cell is not an amount. */
+/** "-9.90 PLN", "-1 234,56" or "−12.50" → number; NaN when the cell is not an amount. */
 export function parseAmount(value) {
-  const s = String(value ?? '').trim().replace(/\s/g, '').replace('−', '-');
+  // Real reads carry the currency ("-9.90 PLN"); keep only the sign, digits and separators.
+  const s = String(value ?? '').replace('−', '-').replace(/[^\d,.+-]/g, '');
   if (!s) return NaN;
   return Number(s.includes(',') && !s.includes('.') ? s.replace(',', '.') : s.replace(/,/g, ''));
 }

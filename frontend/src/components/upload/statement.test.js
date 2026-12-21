@@ -6,6 +6,9 @@ test('amounts parse in the forms a statement prints them', () => {
   expect(parseAmount('-12.50')).toBe(-12.5);
   expect(parseAmount('-1 234,56')).toBeCloseTo(-1234.56);
   expect(parseAmount('1,234.56')).toBeCloseTo(1234.56);
+  expect(parseAmount('-9.90 PLN')).toBe(-9.9); // as a real Bank Millennium read returns it
+  expect(parseAmount('1 234,56 EUR')).toBeCloseTo(1234.56);
+  expect(parseAmount('PLN')).toBeNaN();
   expect(parseAmount('')).toBeNaN();
 });
 
